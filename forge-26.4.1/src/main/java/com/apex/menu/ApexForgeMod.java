@@ -10,7 +10,7 @@ import net.minecraftforge.fml.common.Mod;
  * ships Mixin and reads the config from mods.toml), and this class is only the
  * entry point that starts the mod.
  */
-@Mod(value = ApexMenu.MOD_ID, dist = Dist.CLIENT)
+@Mod(ApexMenu.MOD_ID)
 public class ApexForgeMod {
    public ApexForgeMod() {
       ApexMenu.init();
