@@ -34,7 +34,8 @@ def fetch(url, path, expect=None):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     for attempt in range(4):
         try:
-            with urllib.request.urlopen(url, timeout=90) as r, open(path, "wb") as f:
+            req = urllib.request.Request(url, headers={"User-Agent": "apex-record/1.0"})
+            with urllib.request.urlopen(req, timeout=90) as r, open(path, "wb") as f:
                 f.write(r.read())
             if expect is not None and os.path.getsize(path) != expect:
                 raise IOError("size %d != %d" % (os.path.getsize(path), expect))
@@ -97,7 +98,7 @@ objs = [("https://resources.download.minecraft.net/%s/%s" % (o["hash"][:2], o["h
          os.path.join(ASSETS, "objects", o["hash"][:2], o["hash"]), o.get("size"))
         for o in index["objects"].values()]
 print("[loader-runtime] %d libraries, %d asset objects" % (len(want), len(objs)))
-with concurrent.futures.ThreadPoolExecutor(max_workers=24) as ex:
+with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
     list(ex.map(lambda a: fetch(*a), want + objs))
 
 # ---- the loader's own installer
@@ -113,14 +114,17 @@ if rc != 0:
     sys.exit("the %s installer failed" % LOADER)
 
 # ---- the profile it installed
-prefix = "%s-%s-" % (MCVER, LOADER)
-profiles = [d for d in os.listdir(VERS) if d.startswith(prefix)]
+# the installed profile's directory is named by the loader itself (neoforge uses
+# neoforge-<version>, forge uses <mc>-forge-<version>), so take whatever the
+# installer added next to the vanilla version
+profiles = [d for d in os.listdir(VERS) if d != MCVER and os.path.isdir(os.path.join(VERS, d))]
 if not profiles:
     sys.exit("no %s profile under %s" % (LOADER, VERS))
-prof = sorted(profiles)[-1]
+prof = max(profiles, key=lambda d: os.path.getmtime(os.path.join(VERS, d)))
+print("[loader-runtime] installed profiles: %s -> using %s" % (profiles, prof))
 pj = json.load(open(os.path.join(VERS, prof, prof + ".json")))
 print("[loader-runtime] profile %s (%d libraries)" % (prof, len(pj.get("libraries", []))))
-with concurrent.futures.ThreadPoolExecutor(max_workers=24) as ex:
+with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
     list(ex.map(lambda a: fetch(*a), lib_paths(pj.get("libraries", []))))
 
 cp = [os.path.join(LIBS, (l.get("downloads") or {})["artifact"]["path"])
