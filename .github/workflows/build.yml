@@ -97,6 +97,36 @@ jobs:
           name: fabric-1.21.11
           path: fabric-1.21.11/build/libs/*.jar
 
+  fabric-26-3:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: build
+        run: bash scripts/build-2641.sh 26.3 fabric-26.3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fabric-26.3
+          path: fabric-26.3/build/libs/*.jar
+
+  fabric-26-1-2:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: build
+        run: bash scripts/build-2641.sh 26.1.2 fabric-26.1.2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fabric-26.1.2
+          path: fabric-26.1.2/build/libs/*.jar
+
   fabric-26-4-1:
     runs-on: ubuntu-latest
     steps:

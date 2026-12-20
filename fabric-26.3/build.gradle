@@ -1,0 +1,34 @@
+plugins {
+    id 'fabric-loom' version '1.20.2'
+    id 'java'
+}
+version = '1.1.0'
+group = 'com.apex'
+base { archivesName = 'apexmenu-26.4.1' }
+repositories { mavenCentral() }
+dependencies {
+    minecraft "com.mojang:minecraft:26.4.1"
+    // 26.4.1 ships unobfuscated: the client jar already contains
+    // net/minecraft/client/Minecraft.class with real names, and Mojang publishes
+    // no proguard mappings for it, which is why officialMojangMappings() fails.
+    // An identity mapping (named -> named) tells Loom to use the jar as it is.
+    mappings files('mappings/identity.jar')
+    modImplementation "net.fabricmc:fabric-loader:0.20.1"
+}
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+
+// The hot-load bridge needs java.lang.instrument. Declaring the agent class here
+// is what lets the JDK hand instrumentation to a game that was started without it.
+jar {
+    manifest {
+        attributes(
+            'Premain-Class': 'com.apex.menu.hotload.ApexAgent',
+            'Agent-Class': 'com.apex.menu.hotload.ApexAgent',
+            'Launcher-Agent-Class': 'com.apex.menu.hotload.ApexAgent',
+            'Can-Redefine-Classes': 'true',
+            'Can-Retransform-Classes': 'true'
+        )
+    }
+}
