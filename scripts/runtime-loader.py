@@ -145,22 +145,74 @@ open(os.path.join(GAME, "options.txt"), "w").write(
     "narrator:0\npauseOnLostFocus:false\n")
 
 main = pj["mainClass"]
-fml = []
-for k, v in (("forgeVersion", LOADERVER), ("mcVersion", MCVER)):
-    fml += ["--fml." + k, v]
-fml += ["--fml.forgeGroup", "net.minecraftforge", "--fml.mcpVersion", MCVER]
+natives = os.path.join(WORK, "natives")
+os.makedirs(natives, exist_ok=True)
 
-args = [
-    "java", "-Xmx2g", "-Djava.net.preferIPv6Addresses=system",
-    "-XX:+UseCompactObjectHeaders", "-XX:StackShadowPages=32",
+# the profile's own arguments are what the official launcher passes, so use them
+# instead of guessing the launch target: both loaders name theirs differently.
+subs = {
+    "classpath": ":".join(ordered),
+    "classpath_separator": ":",
+    "library_directory": LIBS,
+    "version_name": prof,
+    "launcher_name": "apex-record",
+    "launcher_version": "1",
+    "natives_directory": natives,
+    "auth_player_name": "Apex",
+    "game_directory": GAME,
+    "assets_root": ASSETS,
+    "assets_index_name": str(ai["id"]),
+    "auth_uuid": "00000000000000000000000000000001",
+    "auth_access_token": "0",
+    "auth_session": "0",
+    "clientid": "0",
+    "auth_xuid": "0",
+    "user_type": "legacy",
+    "version_type": "release",
+    "resolution_width": "854",
+    "resolution_height": "480",
+}
+
+
+def expand(value):
+    for k, v in subs.items():
+        value = value.replace("${%s}" % k, v)
+    return value
+
+
+def plain(arglist):
+    out = []
+    for a in arglist or []:
+        if isinstance(a, str):
+            out.append(expand(a))
+        elif isinstance(a, dict):
+            if not allowed(a.get("rules")):
+                continue
+            v = a.get("value")
+            if isinstance(v, str):
+                out.append(expand(v))
+            elif isinstance(v, list):
+                out += [expand(x) for x in v if isinstance(x, str)]
+    return out
+
+
+pargs = pj.get("arguments") or {}
+jvm = plain(pargs.get("jvm"))
+game = plain(pargs.get("game"))
+if not game:
+    # the 26.x profiles are small and name only the launch target; fill the rest
+    game = ["--username", "Apex", "--version", prof, "--gameDir", GAME,
+            "--assetsDir", ASSETS, "--assetIndex", str(ai["id"]),
+            "--uuid", "00000000000000000000000000000001", "--accessToken", "0",
+            "--clientId", "0", "--xuid", "0", "--userType", "legacy",
+            "--versionType", "release"]
+print("[loader-runtime] profile args: %d jvm, %d game" % (len(jvm), len(game)))
+
+args = ["java", "-Xmx2g"] + jvm + [
+    "-Djava.net.preferIPv6Addresses=system",
+    "-Dorg.lwjgl.system.SharedLibraryExtractPath=" + natives,
     "-cp", ":".join(ordered), main,
-    "--launchTarget", "%s_client" % LOADER,
-] + fml + [
-    "--username", "Apex", "--version", prof, "--gameDir", GAME,
-    "--assetsDir", ASSETS, "--assetIndex", str(ai["id"]),
-    "--uuid", "00000000000000000000000000000001", "--accessToken", "0",
-    "--clientId", "0", "--xuid", "0", "--userType", "legacy", "--versionType", "release",
-]
+] + game
 
 script = "/tmp/launch-%s-%s.sh" % (LOADER, MCVER)
 with open(script, "w") as f:
