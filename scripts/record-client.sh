@@ -236,16 +236,14 @@ click_ui() { # vx vy in the 690x336 virtual space
   local vx=$1 vy=$2
   local g=${GUISCALE:-1}
   local w=$(( ${APEX_WIDTH:-854} / g )) h=$(( ${APEX_HEIGHT:-480} / g ))
+  # awk, not python: the runner image does not always carry python3 and a
+  # missing interpreter killed the whole capture at the first tab click
   local out
-  out=$(python3 - "$vx" "$vy" "$w" "$h" "$g" <<'PYEOF'
-import sys
-vx, vy, w, h, g = [float(x) for x in sys.argv[1:6]]
-u = min(1.0, (w - 24.0) / 690.0, (h - 16.0 - 44.0) / 336.0)
-px = (w / u - 690.0) / 2.0
-py = (h / u - 336.0) / 2.0
-print(int(round((px + vx * u) * g)), int(round((py + vy * u) * g)))
-PYEOF
-)
+  out=$(awk -v vx="$vx" -v vy="$vy" -v w="$w" -v h="$h" -v g="$g" 'BEGIN{
+    u = (w-24)/690; if ((h-16-44)/336 < u) u = (h-16-44)/336; if (u > 1) u = 1;
+    px = (w/u - 690)/2; py = (h/u - 336)/2;
+    printf "%d %d", (px + vx*u)*g + 0.5, (py + vy*u)*g + 0.5
+  }')
   local wx=$(echo "$out" | cut -d' ' -f1) wy=$(echo "$out" | cut -d' ' -f2)
   [ -n "$W" ] && xdotool windowfocus "$W" 2>/dev/null
   xdotool mousemove $((X + wx)) $((Y + wy))
