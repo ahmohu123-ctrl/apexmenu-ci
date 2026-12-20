@@ -222,6 +222,9 @@ STD = [("--username", "Apex"), ("--version", prof), ("--gameDir", GAME),
 for flag, value in STD:
     if flag not in game:
         game += [flag, value]
+# the window size is a game argument; options.txt override fields are not applied
+# on every version, and a still that has to be 1920x1080 needs the real window
+game += ["--width", W, "--height", H]
 print("[loader-runtime] profile args: %d jvm, %d game" % (len(jvm), len(game)))
 
 args = ["java", "-Xmx2g"] + jvm + [
