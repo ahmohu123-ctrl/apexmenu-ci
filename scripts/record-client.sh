@@ -131,13 +131,16 @@ done
 echo "in world: $IN_WORLD"
 
 xdotool windowactivate "$W" 2>/dev/null; sleep 1
+eval "$(xdotool getwindowgeometry --shell "$W")"
+GEOM="$X,$Y,$WIDTH,$HEIGHT"
+echo "game window geometry: $GEOM (xvfb screen 1280x800)"
 
 # ------------------------------------------------------------------ 5. frames
 (
   i=0
   while :; do
     n=$(printf 'f%04d' "$i")
-    scrot -o -a 0,0,854,480 "$FRAMES/$n.png" 2>/dev/null || break
+    scrot -o -a "$GEOM" "$FRAMES/$n.png" 2>/dev/null || break
     i=$((i+1))
     sleep 0.07
   done
@@ -149,28 +152,14 @@ echo "first frame at $FIRST_FRAME"
 
 # ------------------------------------------------------------- 6. the walk
 sleep 2
-xdotool key Escape; sleep 3            # pause screen
-scrot -o -a 0,0,854,480 "$SHOTS/still-pause.png" 2>/dev/null || true
-xdotool mousemove 427 188; sleep 1     # hover BACK TO GAME
-xdotool mousemove 427 217; sleep 1     # hover APEX CLIENT SETTINGS
-xdotool click 1; sleep 2               # open the settings screen
-xdotool mousemove 500 340; sleep 1     # hover a row
-xdotool mousemove 262 118; sleep 1     # HUD OVERLAYS tab
-xdotool click 1; sleep 2
-xdotool mousemove 300 118; sleep 1     # PERFORMANCE tab
-xdotool click 1; sleep 2
-xdotool mousemove 160 104; sleep 1     # MODS tab
-xdotool click 1; sleep 2
+xdotool key Escape; sleep 5            # pause screen, rest here so he can read it
+scrot -o -a "$GEOM" "$SHOTS/still-pause.png" 2>/dev/null || true
+xdotool mousemove 427 217; sleep 2     # hover APEX CLIENT SETTINGS
+xdotool click 1; sleep 4               # settings screen
+scrot -o -a "$GEOM" "$SHOTS/still-settings.png" 2>/dev/null || true
+xdotool mousemove 262 118; sleep 2     # HUD OVERLAYS tab
+xdotool click 1; sleep 4
 
-# the download browser: search results, then one row picked
-rm -f run/mods/fabric-api-*.jar
-xdotool mousemove 355 365; sleep 1     # Download mods
-xdotool click 1; sleep 12              # let the Modrinth search come back
-scrot -o -a 0,0,854,480 "$SHOTS/browser-mods.png" 2>/dev/null || true
-xdotool mousemove 355 138; sleep 1     # first result row
-xdotool click 1; sleep 14
-scrot -o -a 0,0,854,480 "$SHOTS/mod-installed.png" 2>/dev/null || true
-echo "browser shots: $(ls "$SHOTS"/browser-mods.png "$SHOTS"/mod-installed.png 2>/dev/null | wc -l)/2"
 xdotool key Escape; sleep 1
 xdotool key Escape; sleep 1
 kill $FPID 2>/dev/null
