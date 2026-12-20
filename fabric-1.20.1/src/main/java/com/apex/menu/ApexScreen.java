@@ -149,7 +149,7 @@ public class ApexScreen extends Screen {
       this.drawHeader(var1, var6);
       this.drawTabs(var1, var4);
       this.drawSidebar(var1, var4);
-      this.drawPanelBody(var1);
+      this.drawPanelBody(var1, var6);
       float var10 = var5 ? (1.0F - Ease.outCubic(this.anim.getOrDefault("tab", 1.0F))) * 12.0F : 0.0F;
       var1.pose().pushPose();
       var1.pose().translate(var10, 0.0F, 0.0F);
@@ -174,9 +174,9 @@ public class ApexScreen extends Screen {
    }
 
    private void drawPanel(GuiGraphics var1, float var2) {
-      float var3 = this.cfg().num("cosm.opacity", 88) / 100.0F;
+      float var3 = this.cfg().num("cosm.opacity", 88) / 88.0F;
       Draw.roundedRectGradient(
-         var1, this.px, this.py, this.pw, this.ph, this.rad() + 3, Theme.withAlpha(0xFF12141A, 0.82F * var2), Theme.withAlpha(0xFF12141A, 0.70F * var2)
+         var1, this.px, this.py, this.pw, this.ph, this.rad() + 3, Theme.withAlpha(0xFF12141A, Math.min(1.0F, 0.82F * var3) * var2), Theme.withAlpha(0xFF12141A, Math.min(1.0F, 0.70F * var3) * var2)
       );
       Draw.roundedBorder(var1, this.px, this.py, this.pw, this.ph, this.rad() + 3, Theme.withAlpha(-14339541, var2));
       Draw.roundedRect(var1, this.px + 1, this.py + 1, this.pw - 2, 1, 0, Theme.withAlpha(587202559, var2));
@@ -450,8 +450,8 @@ public class ApexScreen extends Screen {
       }
    }
 
-   private void drawPanelBody(GuiGraphics var1) {
-      Draw.roundedRect(var1, this.panelX, this.panelY, this.panelW, this.panelH, this.rad(), 1494226708);
+   private void drawPanelBody(GuiGraphics var1, float var2) {
+      Draw.roundedRect(var1, this.panelX, this.panelY, this.panelW, this.panelH, this.rad(), Theme.withAlpha(0xFF101014, 0.46F * var2));
       Draw.roundedBorder(var1, this.panelX, this.panelY, this.panelW, this.panelH, this.rad(), Theme.withAlpha(-14339541, 0.8F));
    }
 
