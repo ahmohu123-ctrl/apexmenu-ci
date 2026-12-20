@@ -5,10 +5,9 @@ import net.minecraft.client.Minecraft;
 
 public class ApexMenu {
    public static final String MOD_ID = "apexmenu";
-   public static final String VERSION = "1.1.0";
+   public static final String VERSION = "1.7.0";
    // APEX Client product version: the one the screens print. One place, one story.
-   public static final String PRODUCT = "1.7.0";
-   public static final String MC = "26.4.1";
+   public static final String MC = "1.20.1";
    public static final String[] CHANGELOG = {
       "Seven tabs: MODS, HUD, PERFORMANCE, KEYS, COSMETICS, BINDS, PROFILES",
       "Sidebar groups with icons and live values",

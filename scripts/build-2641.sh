@@ -58,7 +58,9 @@ say "compiling $(find "$TREE/src/main/java" -name '*.java' | wc -l) source files
 javac --release 25 -encoding UTF-8 -nowarn -d "$WORK/out" -cp "$WORK/libs/*" $(find "$TREE/src/main/java" -name '*.java')
 cp -r "$TREE/src/main/resources/." "$WORK/out/"
 
-JAR="$TREE/build/libs/apexmenu-$MCVER-1.1.0.jar"
+# the jar name comes from version.txt, never typed here
+VER=$(tr -d ' \n\r' < "$(dirname "$0")/../version.txt")
+JAR="$TREE/build/libs/apexmenu-$MCVER-$VER.jar"
 ( cd "$WORK/out" && jar --create --file "$WORK/apexmenu.jar" . )
 cp "$WORK/apexmenu.jar" "$JAR"
 say "jar: $JAR ($(stat -c%s "$JAR") bytes)"

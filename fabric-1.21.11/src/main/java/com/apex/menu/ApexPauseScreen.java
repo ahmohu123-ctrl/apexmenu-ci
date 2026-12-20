@@ -224,9 +224,9 @@ public class ApexPauseScreen extends Screen {
       var1.pose().scale(ws, ws);
       Draw.text(var1, this.font, right, 0, 0, -1379860);
       var1.pose().popMatrix();
-      Draw.textCentered(var1, this.font, "v" + ApexMenu.PRODUCT, var6, this.py + 40, -13721408);
+      Draw.textCentered(var1, this.font, "v" + ApexMenu.VERSION, var6, this.py + 40, -13721408);
       Minecraft var7 = Minecraft.getInstance();
-      String var8 = "Apex Client v" + ApexMenu.PRODUCT + "  |  "
+      String var8 = "Apex Client v" + ApexMenu.VERSION + "  |  "
          + (var7.level == null ? "Main Menu" : (var7.hasSingleplayerServer() ? "Connected to Singleplayer World" : "Connected to Server"));
       Draw.textCentered(var1, this.font, Draw.truncate(this.font, var8, this.pw - 24), var6, this.py + this.ph - 16, -13721408);
       if (lanStatus != null && System.currentTimeMillis() - lanStatusAt < 8000L) {
