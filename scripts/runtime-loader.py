@@ -210,6 +210,16 @@ if not game:
             "--uuid", "00000000000000000000000000000001", "--accessToken", "0",
             "--clientId", "0", "--xuid", "0", "--userType", "legacy",
             "--versionType", "release"]
+# the profile names only the launch target; the launcher normally adds the
+# session arguments, so anything missing here is added now
+STD = [("--username", "Apex"), ("--version", prof), ("--gameDir", GAME),
+       ("--assetsDir", ASSETS), ("--assetIndex", str(ai["id"])),
+       ("--uuid", "00000000000000000000000000000001"), ("--accessToken", "0"),
+       ("--clientId", "0"), ("--xuid", "0"), ("--userType", "legacy"),
+       ("--versionType", "release")]
+for flag, value in STD:
+    if flag not in game:
+        game += [flag, value]
 print("[loader-runtime] profile args: %d jvm, %d game" % (len(jvm), len(game)))
 
 args = ["java", "-Xmx2g"] + jvm + [

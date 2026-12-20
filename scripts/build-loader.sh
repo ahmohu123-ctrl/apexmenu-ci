@@ -15,7 +15,7 @@ OUT="${3:-$TREE/build/libs}"
 CP=$(find "$WORK/libraries" -name "*.jar" | grep -v -- "-shim.jar" | tr '\n' ':')
 CLS=/tmp/build-$(basename "$TREE")
 rm -rf "$CLS"; mkdir -p "$CLS" "$OUT"
-javac --release 21 -nowarn -d "$CLS" -cp "$CP" $(find "$TREE/src/main/java" -name "*.java")
+javac --release 21 -nowarn -proc:none -d "$CLS" -cp "$CP" $(find "$TREE/src/main/java" -name "*.java")
 cp -r "$TREE/src/main/resources/." "$CLS/"
 JAR="$OUT/$(basename "$TREE")-1.1.0.jar"
 MF=/tmp/manifest-$(basename "$TREE").mf
