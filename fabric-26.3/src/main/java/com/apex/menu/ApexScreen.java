@@ -200,7 +200,7 @@ public class ApexScreen extends Screen {
       Draw.text(var1, this.font, "APEX", var3 + 17, this.py + 14, -1379860);
       Draw.text(var1, this.font, "CLIENT SETTINGS", var3 + 19 + this.font.width("APEX "), this.py + 14, -7891572);
       int var4 = this.px + this.pw - 14;
-      String var5 = "v1.1.0";
+      String var5 = "v" + ApexMenu.VERSION;
       Draw.textRight(var1, this.font, var5, var4, this.py + 14, -10720670);
       int var6 = this.font.width("UPDATE") + 12;
       int var7 = var4 - this.font.width(var5) - 10 - var6;
