@@ -11,7 +11,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.achievement.StatsScreen;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
-import net.minecraft.client.gui.screens.OptionsScreen;
+import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.GameType;
@@ -135,7 +135,7 @@ public class ApexPauseScreen extends Screen {
    }
 
    @Override
-   public void renderBackground(GuiGraphics var1) {
+   public void renderBackground(GuiGraphics var1, int mouseX, int mouseY, float partialTick) {
    }
 
    @Override

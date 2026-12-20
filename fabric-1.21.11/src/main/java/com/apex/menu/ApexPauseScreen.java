@@ -11,7 +11,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.achievement.StatsScreen;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
-import net.minecraft.client.gui.screens.OptionsScreen;
+import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.GameType;
@@ -135,7 +135,7 @@ public class ApexPauseScreen extends Screen {
    }
 
    @Override
-   public void renderBackground(GuiGraphics var1) {
+   public void renderBackground(GuiGraphics var1, int mouseX, int mouseY, float partialTick) {
    }
 
    @Override
@@ -151,11 +151,11 @@ public class ApexPauseScreen extends Screen {
       }
       float var3 = this.px + this.pw / 2.0F;
       float var4 = this.py + this.ph / 2.0F;
-      var1.pose().pushPose();
+      var1.pose().pushMatrix();
       float var5 = 0.94F + 0.06F * var2;
-      var1.pose().translate(var3, var4, 0.0F);
-      var1.pose().scale(var5, var5, 1.0F);
-      var1.pose().translate(-var3, -var4, 0.0F);
+      var1.pose().translate(var3, var4);
+      var1.pose().scale(var5, var5);
+      var1.pose().translate(-var3, -var4);
       Draw.roundedRectGradient(var1, this.px, this.py, this.pw, this.ph, 8, Theme.withAlpha(0xFF12141A, 0.50F * var2), Theme.withAlpha(0xFF12141A, 0.35F * var2));
       Draw.roundedRect(var1, this.px + 1, this.py + 1, this.pw - 2, 1, 0, Theme.withAlpha(872415231, var2));
       Draw.roundedBorder(var1, this.px, this.py, this.pw, this.ph, 8, Theme.withAlpha(-14339541, var2));
@@ -173,17 +173,17 @@ public class ApexPauseScreen extends Screen {
       int total = lw + gap + mark + gap + rw;
       int x0 = var6 - total / 2;
       int y0 = this.py + 16;
-      var1.pose().pushPose();
-      var1.pose().translate(x0, y0, 0.0F);
-      var1.pose().scale(ws, ws, 1.0F);
+      var1.pose().pushMatrix();
+      var1.pose().translate(x0, y0);
+      var1.pose().scale(ws, ws);
       Draw.text(var1, this.font, left, 0, 0, -1379860);
-      var1.pose().popPose();
+      var1.pose().popMatrix();
       Draw.triangle(var1, x0 + lw + gap + mark / 2, y0 + 2, mark, -11214726);
-      var1.pose().pushPose();
-      var1.pose().translate(x0 + lw + gap + mark + gap, y0, 0.0F);
-      var1.pose().scale(ws, ws, 1.0F);
+      var1.pose().pushMatrix();
+      var1.pose().translate(x0 + lw + gap + mark + gap, y0);
+      var1.pose().scale(ws, ws);
       Draw.text(var1, this.font, right, 0, 0, -1379860);
-      var1.pose().popPose();
+      var1.pose().popMatrix();
       Draw.textCentered(var1, this.font, "v" + ApexMenu.VERSION, var6, this.py + 40, -10720670);
       int gearX = this.px + 30;
       int gearY = this.py + 70 + 22 + 7 + 11;
@@ -201,7 +201,7 @@ public class ApexPauseScreen extends Screen {
          Draw.textCentered(var1, this.font, Draw.truncate(this.font, lanStatus, this.pw - 24), var6, this.py + this.ph - 30,
                  lanStatus.startsWith("LAN world") || lanStatus.startsWith("LAN sharing") ? -11214726 : -4173750);
       }
-      var1.pose().popPose();
+      var1.pose().popMatrix();
    }
 
    @Override
