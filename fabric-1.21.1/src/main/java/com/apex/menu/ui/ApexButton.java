@@ -58,7 +58,7 @@ public class ApexButton extends AbstractWidget {
          Draw.roundedBorder(var1, var5, var6, var7, var8, 4, Theme.mix(-8504779, -4173750, this.hover));
       } else {
          Draw.roundedRect(var1, var5, var6, var7, var8, 4, Theme.withAlpha(0xFF0E1014, (0.25F + 0.10F * this.hover) * var14));
-         Draw.roundedBorder(var1, var5, var6, var7, var8, 4, Theme.mix(-13879248, -11771563, this.hover));
+         Draw.roundedBorder(var1, var5 + 1, var6 + 1, var7 - 2, var8 - 2, 4, Theme.mix(-13879248, -11771563, this.hover));
          if (this.hover > 0.01F) {
             int var16 = (int)(var7 * this.hover);
             Draw.roundedRectGradient(var1, var5, var6, var16, var8, 4, Theme.withAlpha(-11214726, 0.22F * this.hover * var14), Theme.withAlpha(-11214726, 0.05F * this.hover * var14));

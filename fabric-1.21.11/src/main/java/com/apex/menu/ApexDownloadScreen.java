@@ -48,6 +48,7 @@ public class ApexDownloadScreen extends Screen {
    private int busy;
    private int hovered = -1;
    private float uiScale = 1.0F;
+   private boolean bgPainted;
 
    public ApexDownloadScreen(Screen var1) {
       super(Component.literal("DOWNLOAD MODS"));
@@ -155,9 +156,24 @@ public class ApexDownloadScreen extends Screen {
    }
 
    @Override
+   public void renderBackground(GuiGraphics var1, int mouseX, int mouseY, float partialTick) {
+      if (this.bgPainted) {
+         return;
+      }
+
+      this.bgPainted = true;
+      if (ApexMenu.config.bool("cosm.blur", true)) {
+         super.renderBackground(var1, mouseX, mouseY, partialTick);
+      }
+
+   }
+
+   @Override
    public void render(GuiGraphics var1, int var2, int var3, float var4) {
       var1.pose().pushMatrix();
       var1.pose().scale(this.uiScale, this.uiScale);
+      this.bgPainted = false;
+      this.renderBackground(var1, var2, var3, var4);
       var2 = (int)(var2 / this.uiScale);
       var3 = (int)(var3 / this.uiScale);
       long var5 = System.nanoTime();

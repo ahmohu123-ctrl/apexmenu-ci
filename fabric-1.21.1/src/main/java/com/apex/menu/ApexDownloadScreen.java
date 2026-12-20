@@ -45,6 +45,7 @@ public class ApexDownloadScreen extends Screen {
    private int busy;
    private int hovered = -1;
    private float uiScale = 1.0F;
+   private boolean bgPainted;
 
    public ApexDownloadScreen(Screen var1) {
       super(Component.literal("DOWNLOAD MODS"));
@@ -152,9 +153,24 @@ public class ApexDownloadScreen extends Screen {
    }
 
    @Override
+   public void renderBackground(GuiGraphics var1, int mouseX, int mouseY, float partialTick) {
+      if (this.bgPainted) {
+         return;
+      }
+
+      this.bgPainted = true;
+      if (ApexMenu.config.bool("cosm.blur", true)) {
+         super.renderBackground(var1, mouseX, mouseY, partialTick);
+      }
+
+   }
+
+   @Override
    public void render(GuiGraphics var1, int var2, int var3, float var4) {
       var1.pose().pushPose();
       var1.pose().scale(this.uiScale, this.uiScale, 1.0F);
+      this.bgPainted = false;
+      this.renderBackground(var1, var2, var3, var4);
       var2 = (int)(var2 / this.uiScale);
       var3 = (int)(var3 / this.uiScale);
       long var5 = System.nanoTime();
@@ -267,9 +283,9 @@ public class ApexDownloadScreen extends Screen {
    }
 
    @Override
-   public boolean mouseScrolled(double var1, double var3, double var5, double scrollY) {
+   public boolean mouseScrolled(double var1, double var3, double var5, double var7) {
       int var7 = Math.max(0, this.results.size() * 22 - (this.ph - 86));
-      this.scroll = (int)Ease.clamp((float)this.scroll - (float)scrollY * 22.0F, 0.0F, (float)var7);
+      this.scroll = (int)Ease.clamp((float)this.scroll - (float)var7 * 22.0F, 0.0F, (float)var7);
       return true;
    }
 
