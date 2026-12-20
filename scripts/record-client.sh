@@ -253,13 +253,26 @@ BACK_X=708; BACK_Y=387
 shot still-pause
 # open the APEX settings screen. At guiScale 2 the button sits lower than the
 # centre mapping predicts: 222 was measured on the scale-2 pause still.
+# 207 is measured off the scale-2 pause still itself: the button's centre sits
+# there, and 222 (the previous value) was below its bottom edge, so the click
+# landed on nothing and the still below was the pause screen under a settings
+# name. Measured, not mapped.
 if [ "$GUISCALE" = "2" ]; then
-  # 222 is a window-pixel measurement from the scale-2 pause still, so it must
-  # not go through the scale mapping a second time
-  click_at_raw $SETTINGS_BTN_X 222; sleep 3
+  click_at_raw $SETTINGS_BTN_X 207; sleep 3
 else
   click_at $SETTINGS_BTN_X $SETTINGS_BTN_Y; sleep 3
 fi
+# a capture that photographs the wrong screen is worse than no capture: the
+# screen must say it opened before anything is shot under its name
+if ! grep -q "\[APEX LAYOUT\]" /tmp/client.log 2>/dev/null; then
+  click_at $SETTINGS_BTN_X $SETTINGS_BTN_Y; sleep 3
+fi
+if ! grep -q "\[APEX LAYOUT\]" /tmp/client.log 2>/dev/null; then
+  echo "::error:: the settings screen never opened - still-settings would have been a photo of the pause screen"
+  tail -20 /tmp/client.log 2>/dev/null || true
+  exit 1
+fi
+grep "\[APEX LAYOUT\]" /tmp/client.log | tail -1
 shot still-settings
 
 # the download screen, over the world: this is the frame that shows whether the
