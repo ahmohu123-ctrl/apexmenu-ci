@@ -82,7 +82,9 @@ print("[runtime %s] libraries: %d" % (MCVER, len(paths)))
 ai = vj["assetIndex"]
 index_path = fetch(ai["url"], os.path.join(ASSETS, "indexes", ai["id"] + ".json"))
 index = json.load(open(index_path))
-objs = [(o["url"], os.path.join(ASSETS, "objects", o["hash"][:2], o["hash"]), o.get("size"))
+# the index carries a hash and a size, not a url: the object url is derived
+objs = [("https://resources.download.minecraft.net/%s/%s" % (o["hash"][:2], o["hash"]),
+         os.path.join(ASSETS, "objects", o["hash"][:2], o["hash"]), o.get("size"))
         for o in index["objects"].values()]
 print("[runtime %s] assets: %d objects" % (MCVER, len(objs)))
 with concurrent.futures.ThreadPoolExecutor(max_workers=32) as ex:
