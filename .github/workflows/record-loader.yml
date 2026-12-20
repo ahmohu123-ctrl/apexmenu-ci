@@ -30,7 +30,10 @@ jobs:
           java-version: ${{ startsWith(inputs.mcver, '1.21') && '21' || '25' }}
       - name: system deps
         run: |
-          sudo apt-get update
+          # a broken third-party list (packages.microsoft.com answers 403 on some
+          # runners) must not stop the install of what the capture needs
+          sudo rm -f /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/*azure* || true
+          sudo apt-get update -o Acquire::Retries=3 || true
           sudo apt-get install -y xvfb scrot imagemagick libopenal1 libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils x11-utils jq
       - name: assemble a ${{ inputs.loader }} ${{ inputs.mcver }} client
         run: |
