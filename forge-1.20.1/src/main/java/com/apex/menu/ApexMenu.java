@@ -22,6 +22,7 @@ public class ApexMenu {
    public static void init() {
       config = ApexConfig.load();
       applyRuntimeSettings();
+      VerifyHook.start();
    }
 
    public static void applyRuntimeSettings() {

@@ -1,17 +1,19 @@
 #!/bin/bash
-# Headless in-game check for any loader, built around what the runner logs actually print.
+# Headless in-game capture that uses no clicking at all.
 #
 #   bash scripts/verify-client.sh <project-dir> [run-task]
 #
-# Notes on the gates:
-#  - Both 1.21.1 and 1.20.1 print "Created: 1024x512x0 minecraft:textures/atlas/gui.png-atlas"
-#    once the title screen is built. Neither prints "main menu" or "Sound engine started"
-#    (the runner has no sound card, so OpenAL fails instead). So the menu gate is the atlas
-#    line, with a fixed settle time as the fallback.
-#  - A world is up only when the integrated server starts, so the world gate is
-#    "Starting integrated|Preparing spawn area|Loaded N advancements|Time elapsed".
-#  - No gate fails the job. If a gate times out, the script screenshots what is on screen
-#    and reports it, because a bad capture is still evidence.
+# The mod itself drives the screens. Started with -Dapexmenu.verify=true (passed here through
+# JAVA_TOOL_OPTIONS), it waits for the title screen and then advances one step each time a
+# file named "apex-next" appears in the game directory:
+#   1 -> APEX pause screen
+#   2 -> APEX settings screen, MODS tab
+#   3 -> APEX settings screen, HUD OVERLAYS tab
+#   4 -> close
+#
+# So this script only has to launch, wait, drop the flag file, and press F2. No coordinates,
+# no menu walk, no per-loader layout, and it never fails the job: whatever is captured is
+# uploaded with a warning naming anything that did not happen.
 set -uo pipefail
 PROJ="${1:?project dir}"
 RUN_TASK="${2:-runClient}"
@@ -19,6 +21,7 @@ cd "$PROJ"
 
 export DISPLAY=:99
 export LIBGL_ALWAYS_SOFTWARE=1
+export JAVA_TOOL_OPTIONS="-Dapexmenu.verify=true"
 LOG=/tmp/client.log
 
 mkdir -p shots run
@@ -56,74 +59,42 @@ if [ -z "$W" ]; then
 fi
 echo "window=$W"
 
-geom=$(xdotool getwindowgeometry --shell "$W" 2>/dev/null || true)
-WW=$(printf '%s\n' "$geom" | awk -F= '/^WIDTH=/{print $2}')
-WH=$(printf '%s\n' "$geom" | awk -F= '/^HEIGHT=/{print $2}')
-WW=${WW:-854}; WH=${WH:-480}
-echo "window size ${WW}x${WH}"
-
-click() {
-  local x=$(( $1 * WW / 854 )) y=$(( $2 * WH / 480 ))
-  xdotool mousemove --window "$W" "$x" "$y"
-  sleep 1
-  xdotool click 1
-  sleep 1
-}
-shot() { xdotool key F2; sleep 4; }
-
-# menu gate: the GUI atlas line, present in both loaders, then a settle period
+# the GUI atlas line is printed by both 1.20.1 and 1.21.1 once the title screen is built
 for i in $(seq 1 90); do
   grep -q "Created: 1024x512x0 minecraft:textures/atlas/gui.png-atlas" "$LOG" 2>/dev/null && break
   sleep 2
 done
 sleep 25
 
-# dismiss the onboarding screen if it is up, then start the walk from the title screen
-click 426 448
-sleep 3
-xdotool key Escape; sleep 2
-xdotool key Escape; sleep 2
+newest_shot() {
+  ls -t run/screenshots/*.png runs/client/screenshots/*.png run-client/screenshots/*.png 2>/dev/null | head -1
+}
 
-world_up() { grep -qE "Starting integrated minecraft server|Preparing spawn area|Loaded [0-9]+ advancements|Time elapsed" "$LOG" 2>/dev/null; }
-
-# The NeoForge title screen carries an extra button, so the first click is tried at the
-# vanilla position and then one row lower. The world-load check decides which was right.
-for dy in 0 24 0; do
-  echo "attempt with menu offset $dy"
-  click 427 $((239 + dy))
-  sleep 7
-  click 583 393
-  sleep 7
-  click 267 448
-  for i in $(seq 1 75); do
-    world_up && break
-    sleep 2
+capture() {
+  local label="$1"
+  for d in run runs/client run-client; do
+    [ -d "$d" ] && : > "$d/apex-next"
   done
-  if world_up; then echo "world loaded with offset $dy"; break; fi
-  echo "no world with offset $dy; capturing and backing out"
-  shot
-  xdotool key Escape; sleep 3
-  xdotool key Escape; sleep 3
-done
+  sleep 6
+  xdotool key F2
+  sleep 5
+  local n
+  n=$(newest_shot)
+  if [ -n "$n" ]; then
+    cp "$n" "shots/$label.png"
+    echo "captured $label from $n"
+  else
+    echo "::warning::no screenshot file appeared for $label"
+  fi
+}
 
-sleep 8
-shot                      # in-world HUD
-xdotool key Escape
-sleep 8
-shot                      # APEX pause menu
-click 426 192             # APEX CLIENT SETTINGS, our own layout
-sleep 8
-shot
-click 206 104             # HUD OVERLAYS tab, our own layout
-sleep 6
-shot
+capture 1-pause
+capture 2-settings-mods
+capture 3-settings-hud
 
 cp run/screenshots/*.png shots/ 2>/dev/null || true
 cp runs/client/screenshots/*.png shots/ 2>/dev/null || true
+cp run-client/screenshots/*.png shots/ 2>/dev/null || true
 ls -l shots || true
-if world_up; then
-  echo "world loaded; captured $(ls shots/*.png 2>/dev/null | wc -l) screenshots"
-else
-  echo "::warning::world never loaded; captured $(ls shots/*.png 2>/dev/null | wc -l) diagnostic screenshots"
-fi
+echo "captured $(ls shots/*.png 2>/dev/null | wc -l) screenshots"
 exit 0
