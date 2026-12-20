@@ -51,7 +51,7 @@ echo "options.txt pinned to 854x480 guiScale $GUISCALE"
 if [ "${APEX_HOTLOAD:-0}" = "1" ]; then
   rm -rf /tmp/testmod && mkdir -p /tmp/testmod/classes
   cp -r "$PROJ/../scripts/testmod/apexprobe" /tmp/testmod/src 2>/dev/null || cp -r scripts/testmod/apexprobe /tmp/testmod/src
-  javac -d /tmp/testmod/classes /tmp/testmod/src/Probe.java || echo "::warning::probe mod did not compile"
+  javac --release 21 -d /tmp/testmod/classes /tmp/testmod/src/Probe.java || echo "::warning::probe mod did not compile"
   cp "$PROJ/../scripts/testmod/fabric.mod.json" /tmp/testmod/ 2>/dev/null || cp scripts/testmod/fabric.mod.json /tmp/testmod/
   ( cd /tmp/testmod && jar --create --file apexprobe.jar fabric.mod.json -C classes . )
   ls -l /tmp/testmod/apexprobe.jar
