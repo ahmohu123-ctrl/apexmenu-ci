@@ -112,7 +112,7 @@ public class ApexScreen extends Screen {
    @Override
    public void renderBackground(GuiGraphics var1, int mouseX, int mouseY, float partialTick) {
       if (this.cfg().bool("cosm.blur", true)) {
-         super.renderBackground(var1);
+         super.renderBackground(var1, mouseX, mouseY, partialTick);
       }
 
    }
