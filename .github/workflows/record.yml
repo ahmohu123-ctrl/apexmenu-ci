@@ -17,7 +17,7 @@ jobs:
       - name: system deps
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb xdotool scrot ffmpeg imagemagick libopenal1 libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils jq bc
+          sudo apt-get install -y xvfb xdotool scrot ffmpeg imagemagick libopenal1 libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils x11-utils jq bc
       - name: record
         run: bash scripts/record-client.sh neoforge-1.21.1 runClient 1.21.1
       - uses: actions/upload-artifact@v4
@@ -50,7 +50,7 @@ jobs:
       - name: system deps
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb xdotool scrot ffmpeg imagemagick libopenal1 libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils jq bc
+          sudo apt-get install -y xvfb xdotool scrot ffmpeg imagemagick libopenal1 libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils x11-utils jq bc
       - name: record
         run: bash scripts/record-client.sh forge-1.20.1 runClient 1.20.1
       - uses: actions/upload-artifact@v4
@@ -84,7 +84,7 @@ jobs:
       - name: system deps
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb xdotool scrot ffmpeg imagemagick libopenal1 libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils jq bc
+          sudo apt-get install -y xvfb xdotool scrot ffmpeg imagemagick libopenal1 libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils x11-utils jq bc
       - name: record at GUI scale 2
         env:
           APEX_GUI_SCALE: '2'
@@ -119,7 +119,7 @@ jobs:
       - name: system deps
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb xdotool scrot ffmpeg imagemagick libopenal1 libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils jq bc
+          sudo apt-get install -y xvfb xdotool scrot ffmpeg imagemagick libopenal1 libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils x11-utils jq bc
       - name: record and load a mod live
         env:
           APEX_HOTLOAD: '1'

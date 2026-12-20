@@ -121,7 +121,7 @@ CPID=$!
 trap 'kill $CPID 2>/dev/null; kill $XPID 2>/dev/null' EXIT
 
 W=""
-for i in $(seq 1 150); do
+for i in $(seq 1 900); do
   W=$(xdotool search --name "Minecraft" 2>/dev/null | head -1 || true)
   # some versions title the window differently; fall back to the biggest visible one
   if [ -z "$W" ]; then
