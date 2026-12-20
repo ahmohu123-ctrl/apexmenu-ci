@@ -40,7 +40,7 @@ public class ApexPauseScreen extends Screen {
       int var0rowH = 22;
       int var0gap = 7;
       this.ph = var0head + var0rows * var0rowH + (var0rows - 1) * var0gap + 28;
-      int var0avail = this.height - 16 - 26; // keep clear of the hotbar and hearts
+      int var0avail = this.height - 16 - 52; // the hotbar and the hearts row are drawn in the same units
 
       while (this.ph > var0avail && var0rowH > 15) {
          var0rowH--;

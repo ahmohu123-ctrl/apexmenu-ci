@@ -91,7 +91,7 @@ public class ApexScreen extends Screen {
    }
 
    private void computeLayout() {
-      float var0s = Math.min(1.0F, Math.min((this.width - 24.0F) / 690.0F, (this.height - 16.0F) / 336.0F));
+      float var0s = Math.min(1.0F, Math.min((this.width - 24.0F) / 690.0F, (this.height - 16.0F - 44.0F) / 336.0F));
       this.uiScale = var0s;
       this.pw = 690;
       this.ph = 336;
