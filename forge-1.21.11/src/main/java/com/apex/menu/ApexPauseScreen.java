@@ -124,6 +124,12 @@ public class ApexPauseScreen extends Screen {
 
       Sfx.open();
       System.out.println("[apex-layout] pause screen " + this.width + "x" + this.height + " panel " + this.px + "," + this.py + " " + this.pw + "x" + this.ph + " buttons=" + this.children().size());
+      for (Object apexChild : this.children()) {
+         if (apexChild instanceof ApexButton) {
+            ApexButton apexB = (ApexButton) apexChild;
+            System.out.println("[apex-button] " + apexB.getMessage().getString() + " " + apexB.getX() + "," + apexB.getY() + " " + apexB.getWidth() + "x" + apexB.getHeight());
+         }
+      }
    }
 
    // Every button on this screen is a real widget, but a click that reaches the

@@ -86,6 +86,33 @@ for k in $(seq 1 12); do
 done
 FRAME="$BEST"
 echo "best frame $FRAME mean=$BESTMEAN"
+# 4. click every button for real, one at a time, and keep what happened: the
+#    layout line gives the GUI size and the button rects, the window geometry
+#    gives the factor between them, and the screen logs every click it receives.
+if [ "${APEX_CLICK:-1}" = "1" ] && [ -n "$GEOM" ]; then
+  GW=$(grep -o "pause screen [0-9]*x[0-9]*" "$LOG" | head -1 | awk '{print $3}' | cut -dx -f1)
+  GH=$(grep -o "pause screen [0-9]*x[0-9]*" "$LOG" | head -1 | awk '{print $3}' | cut -dx -f2)
+  WW=$(echo "$GEOM" | cut -d, -f3); WH=$(echo "$GEOM" | cut -d, -f4)
+  OX=$(echo "$GEOM" | cut -d, -f1); OY=$(echo "$GEOM" | cut -d, -f2)
+  echo "click pass: gui ${GW}x${GH} window ${WW}x${WH} at ${OX},${OY}"
+  n=0
+  grep "\[apex-button\]" "$LOG" | sed 's/.*\[apex-button\] //' | while read -r name rect; do
+    n=$((n+1))
+    bx=$(echo "$rect" | cut -d, -f1); rest=$(echo "$rect" | cut -d, -f2)
+    by=$(echo "$rest" | cut -d' ' -f1); bw=$(echo "$rest" | cut -d' ' -f2 | cut -dx -f1); bh=$(echo "$rest" | cut -d' ' -f2 | cut -dx -f2)
+    cx=$(( OX + (bx + bw / 2) * WW / GW ))
+    cy=$(( OY + (by + bh / 2) * WH / GH ))
+    echo "--- click $n: $name at gui $(( bx + bw / 2 )),$(( by + bh / 2 )) -> screen ${cx},${cy}"
+    xdotool mousemove "$cx" "$cy"; sleep 0.4; xdotool click 1; sleep 2
+    scrot -o "$SHOTS/after-$LABEL-$n.png" 2>/dev/null || true
+    grep "\[apex-click\]" "$LOG" | tail -2
+    if grep -q "\[apex-layout\]" "$LOG" && [ "$(grep -c "\[apex-layout\]" "$LOG")" -gt 1 ]; then
+      echo "screen changed after $name"
+      tail -1 "$(grep -l . /dev/null 2>/dev/null || echo /dev/null)" 2>/dev/null || true
+    fi
+  done
+fi
+
 echo "----- apex lines"
 grep -E "apex-forge|apex-neo|apex-verify|apex-layout|apex-click" "$LOG" | tail -30 || true
 echo "----- log tail"
