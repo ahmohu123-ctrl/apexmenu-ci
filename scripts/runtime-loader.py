@@ -146,7 +146,7 @@ for jar in MODJARS:
 W = os.environ.get("APEX_W", "854")
 H = os.environ.get("APEX_H", "480")
 open(os.path.join(GAME, "options.txt"), "w").write(
-    "version:3955\nguiScale:1\noverrideWidth:%s\noverrideHeight:%s\n" % (W, H) +
+    "version:3955\nguiScale:%s\n" % os.environ.get("APEX_GUI_SCALE", "1") + "overrideWidth:%s\noverrideHeight:%s\n" % (W, H) +
     "onboardAccessibility:false\ntutorialStep:none\nskipMultiplayerWarning:true\n"
     "narrator:0\npauseOnLostFocus:false\n")
 

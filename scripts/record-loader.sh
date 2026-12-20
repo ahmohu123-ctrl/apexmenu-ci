@@ -46,13 +46,15 @@ grep -E "apex-forge|apex-neo|apex-verify" "$LOG" | head -20 || true
 # 2. the hook advances one screen per apex-next file: stage 1 -> the APEX pause
 #    screen, stage 2 -> the settings screen. Touch it until the layout is drawn.
 DRAWN=0
-for round in $(seq 1 3); do
-  for i in $(seq 1 40); do
-    touch "$GAMEDIR/apex-next"
+# one touch per stage: touching again while a screen is still being drawn walks
+# past it (that is how a settings screen was captured under a pause-screen name)
+for round in $(seq 1 4); do
+  touch "$GAMEDIR/apex-next"
+  for i in $(seq 1 15); do
     if grep -q "\[apex-layout\]" "$LOG"; then DRAWN=1; break; fi
     sleep 1
   done
-  grep -q "\[apex-layout\]" "$LOG" && break
+  [ "$DRAWN" = "1" ] && break
 done
 
 # 3. stills. A single grab can land before the client has painted (a black root),

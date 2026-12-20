@@ -43,6 +43,7 @@ jobs:
         env:
           APEX_W: ${{ startsWith(inputs.screen, '1920') && '1920' || '854' }}
           APEX_H: ${{ startsWith(inputs.screen, '1920') && '1080' || '480' }}
+          APEX_GUI_SCALE: ${{ startsWith(inputs.screen, '1920') && '2' || '1' }}
         run: |
           python3 scripts/runtime-loader.py "${{ inputs.loader }}" "${{ inputs.mcver }}" "${{ inputs.loaderver }}" /tmp/mcrt
       - name: build the mod against that runtime
