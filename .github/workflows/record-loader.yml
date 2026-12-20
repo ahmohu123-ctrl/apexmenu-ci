@@ -32,15 +32,14 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y xvfb scrot imagemagick libopenal1 libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils x11-utils jq
-      - name: build the mod
-        working-directory: ${{ inputs.tree }}
-        run: |
-          JH=$(dirname "$(dirname "$(readlink -f "$(which java)")")")
-          gradle build --no-daemon --stacktrace -Dorg.gradle.java.home="$JH"
-          ls -l build/libs
       - name: assemble a ${{ inputs.loader }} ${{ inputs.mcver }} client
         run: |
-          python3 scripts/runtime-loader.py "${{ inputs.loader }}" "${{ inputs.mcver }}" "${{ inputs.loaderver }}" /tmp/mcrt "${{ inputs.tree }}"/build/libs/*.jar
+          python3 scripts/runtime-loader.py "${{ inputs.loader }}" "${{ inputs.mcver }}" "${{ inputs.loaderver }}" /tmp/mcrt
+      - name: build the mod against that runtime
+        run: |
+          bash scripts/build-loader.sh "${{ inputs.tree }}" /tmp/mcrt
+          cp "${{ inputs.tree }}"/build/libs/*.jar /tmp/mcrt/game/mods/
+          ls -l /tmp/mcrt/game/mods/
       - name: record the pause screen
         run: |
           bash scripts/record-loader.sh "/tmp/launch-${{ inputs.loader }}-${{ inputs.mcver }}.sh" "${{ inputs.loader }}-${{ inputs.mcver }}" "/tmp/mcrt/game"
