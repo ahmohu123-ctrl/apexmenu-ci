@@ -68,6 +68,11 @@ done
 #    so take several and keep the one with the most content.
 GEOM=""
 W=$(xdotool search --name "Minecraft" 2>/dev/null | head -1 || true)
+if [ -z "$W" ]; then
+  # some versions title the window differently; take the biggest non-root window
+  W=$(xwininfo -root -tree 2>/dev/null | awk '/0x[0-9a-f]+/ { for (i=1;i<=NF;i++) if ($i ~ /^[0-9]+x[0-9]+\+/ ) { split($i,a,"+"); split(a[1],b,"x"); if (b[1] >= 400 && b[2] >= 300) { print $1; exit } } }')
+  echo "window from xwininfo: ${W:-none}"
+fi
 if [ -n "$W" ]; then
   eval "$(xdotool getwindowgeometry --shell "$W" 2>/dev/null)"
   GEOM="$X,$Y,$WIDTH,$HEIGHT"
