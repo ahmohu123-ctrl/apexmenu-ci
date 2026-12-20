@@ -123,11 +123,11 @@ public class ApexPauseScreen extends Screen {
       }
 
       Sfx.open();
-      System.out.println("[apex-layout] pause screen " + this.width + "x" + this.height + " panel " + this.px + "," + this.py + " " + this.pw + "x" + this.ph + " buttons=" + this.children().size());
+      if (ApexMenu.DEBUG) System.out.println("[apex-layout] pause screen " + this.width + "x" + this.height + " panel " + this.px + "," + this.py + " " + this.pw + "x" + this.ph + " buttons=" + this.children().size());
       for (Object apexChild : this.children()) {
          if (apexChild instanceof ApexButton) {
             ApexButton apexB = (ApexButton) apexChild;
-            System.out.println("[apex-button] " + apexB.getMessage().getString() + " " + apexB.getX() + "," + apexB.getY() + " " + apexB.getWidth() + "x" + apexB.getHeight());
+            if (ApexMenu.DEBUG) System.out.println("[apex-button] " + apexB.getMessage().getString() + " " + apexB.getX() + "," + apexB.getY() + " " + apexB.getWidth() + "x" + apexB.getHeight());
          }
       }
    }
@@ -196,9 +196,9 @@ public class ApexPauseScreen extends Screen {
       var1.pose().scale(ws, ws, 1.0F);
       Draw.text(var1, this.font, right, 0, 0, -1379860);
       var1.pose().popPose();
-      Draw.textCentered(var1, this.font, "v" + ApexMenu.VERSION, var6, this.py + 40, -13721408);
+      Draw.textCentered(var1, this.font, "v" + ApexMenu.PRODUCT, var6, this.py + 40, -13721408);
       Minecraft var7 = Minecraft.getInstance();
-      String var8 = "Apex Client v" + ApexMenu.VERSION + "  |  "
+      String var8 = "Apex Client v" + ApexMenu.PRODUCT + "  |  "
          + (var7.level == null ? "Main Menu" : (var7.hasSingleplayerServer() ? "Connected to Singleplayer World" : "Connected to Server"));
       Draw.textCentered(var1, this.font, Draw.truncate(this.font, var8, this.pw - 24), var6, this.py + this.ph - 16, -13721408);
       if (lanStatus != null && System.currentTimeMillis() - lanStatusAt < 8000L) {

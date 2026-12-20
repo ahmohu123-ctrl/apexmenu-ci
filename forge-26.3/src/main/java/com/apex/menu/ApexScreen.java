@@ -113,7 +113,7 @@ public class ApexScreen extends Screen {
       this.panelH = this.contentH;
       this.rx = this.panelX + 7;
       this.rw = this.panelW - 14;
-      System.out.println("[APEX LAYOUT] screen=" + this.width + "x" + this.height
+      if (ApexMenu.DEBUG) System.out.println("[APEX LAYOUT] screen=" + this.width + "x" + this.height
          + " uiScale=" + this.uiScale + " pw=" + this.pw + " ph=" + this.ph
          + " panelX=" + this.panelX + " panelW=" + this.panelW + " panelH=" + this.panelH
          + " rx=" + this.rx + " rw=" + this.rw + " compact=" + this.compact
@@ -259,7 +259,7 @@ public class ApexScreen extends Screen {
          }
 
          int var16 = var11;
-         System.out.println("[apex-tab] " + var12 + " " + (var9 - 3) + "," + (var10 - 4) + " " + (var13 + 6) + "x16");
+         if (ApexMenu.DEBUG) System.out.println("[apex-tab] " + var12 + " " + (var9 - 3) + "," + (var10 - 4) + " " + (var13 + 6) + "x16");
          this.hits.add(new ApexScreen.Hit(var9 - 3, var10 - 4, var13 + 6, 16, () -> {
             if (this.tab != var16) {
                this.tab = var16;
@@ -478,8 +478,9 @@ public class ApexScreen extends Screen {
       int var7 = this.panelH - 12;
       float var8 = Math.max(0, var6 - var7);
       this.scrollTarget = Ease.clamp(this.scrollTarget, 0.0F, var8);
-      var1.enableScissor(this.rx, this.panelY + 6, this.rx + this.rw, this.panelY + 6 + var7);
       int var9 = this.panelY + 6 - Math.round(this.scroll);
+      var1.enableScissor(this.rx, this.panelY + 6, this.rx + this.rw, this.panelY + 6 + var7);
+      try {
 
       for (Settings.Def var11 : var3) {
          if (var9 + var4 >= this.panelY && var9 <= this.panelY + this.panelH) {
@@ -489,7 +490,9 @@ public class ApexScreen extends Screen {
          var9 += var4 + var5;
       }
 
-      var1.disableScissor();
+      } finally {
+         var1.disableScissor();
+      }
       if (var8 > 0.5F) {
          int var12 = Math.max(14, (int)(var7 * ((float)var7 / var6)));
          int var13 = this.panelY + 6 + (int)((var7 - var12) * (this.scroll / var8));
@@ -534,6 +537,7 @@ public class ApexScreen extends Screen {
             this.press("t" + var2.id);
             this.click();
             ApexMenu.applyRuntimeSettings();
+            ApexMenu.applyPerfSettings(var2.id);
          }));
       } else if (var2.kind == 1) {
          String var18 = this.cfg().str(var2.id, var2.def);
@@ -561,6 +565,7 @@ public class ApexScreen extends Screen {
             this.press("r" + var2.id);
             this.click();
             ApexMenu.applyRuntimeSettings();
+            ApexMenu.applyPerfSettings(var2.id);
          }));
       } else if (var2.kind == 2) {
          byte var19 = 96;
@@ -615,6 +620,7 @@ public class ApexScreen extends Screen {
       int var5 = Math.round(var1.min + var4 * (var1.max - var1.min));
       this.cfg().set(var1.id, Integer.toString(var5));
       ApexMenu.applyRuntimeSettings();
+      ApexMenu.applyPerfSettings(var1.id);
    }
 
    private void runAction(Settings.Def var1) {
@@ -683,6 +689,7 @@ public class ApexScreen extends Screen {
       float var17 = Math.max(0, var16 - var23);
       this.scrollTarget = Ease.clamp(this.scrollTarget, 0.0F, var17);
       var1.enableScissor(var5, var22, var5 + var7, var22 + var23);
+      try {
       int var18 = var22 - Math.round(this.scroll);
 
       for (ModEntry var20 : var21) {
@@ -693,7 +700,9 @@ public class ApexScreen extends Screen {
          var18 += var14 + var15;
       }
 
-      var1.disableScissor();
+      } finally {
+         var1.disableScissor();
+      }
       if (var17 > 0.5F) {
          int var24 = Math.max(14, (int)(var23 * ((float)var23 / var16)));
          int var26 = var22 + (int)((var23 - var24) * (this.scroll / var17));
@@ -784,12 +793,14 @@ public class ApexScreen extends Screen {
          ApexMenu.config.values.clear();
          ApexMenu.config.save();
          ApexMenu.applyRuntimeSettings();
+         ApexMenu.applyPerfSettings();
       });
       this.button(var1, "BACK TO MENU", this.px + this.pw - 12 - var5, var3, var5, var4, false, "back", () -> Minecraft.getInstance().disconnect(new net.minecraft.client.gui.screens.TitleScreen(), false));
       int var6 = this.px + this.pw - 12 - var5 * 2 - 6;
       this.button(var1, "SAVE & APPLY", var6, var3, var5, var4, true, "save", () -> {
          ApexMenu.config.save();
          ApexMenu.applyRuntimeSettings();
+         ApexMenu.applyPerfSettings();
          this.press("save");
          this.savedNanos = System.nanoTime();
          System.out.println("[APEX SAVE] saved and applied");
@@ -884,9 +895,8 @@ public class ApexScreen extends Screen {
       double mouseY = apexClick.y();
       System.out.println("[apex-screen-click] x=" + mouseX + " y=" + mouseY + " uiScale=" + this.uiScale + " virtual=" + (mouseX / this.uiScale) + "," + (mouseY / this.uiScale) + " hits=" + this.hits.size() + " button=" + apexClick.button());
       int button = apexClick.button();
-      // 26.x reports the left button as 1, older versions as 0: a click test on 0
-      // alone makes every row on this screen dead
-      if (button == 0 || button == 1) {
+      if (apexClick.isLeftMouse()) { // the API answers which button this is; no numbering to guess
+         // (0-or-1 let a right-click fire the row under the cursor, incl. Reset to Default)
          double var3 = mouseX / this.uiScale;
          double var5 = mouseY / this.uiScale;
          boolean var7 = this.searchFocused;

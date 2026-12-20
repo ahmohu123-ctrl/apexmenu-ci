@@ -53,6 +53,8 @@ public class ApexConfig {
             GSON.toJson(this, var2);
          }
       } catch (Exception var7) {
+         // A settings change that cannot be written must not look saved.
+         System.err.println("[apex-config] could not write the settings file: " + var7);
       }
    }
 
@@ -85,6 +87,8 @@ public class ApexConfig {
             GSON.toJson(this, var2);
          }
       } catch (Exception var7) {
+         // A settings change that cannot be written must not look saved.
+         System.err.println("[apex-config] could not write the settings file: " + var7);
       }
    }
 

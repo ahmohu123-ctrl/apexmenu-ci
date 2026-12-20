@@ -6,6 +6,8 @@ import net.minecraft.client.Minecraft;
 public class ApexMenu {
    public static final String MOD_ID = "apexmenu";
    public static final String VERSION = "1.1.0";
+   // APEX Client product version: the one the screens print. One place, one story.
+   public static final String PRODUCT = "1.7.0";
    public static final String MC = "26.4.1";
    public static final String[] CHANGELOG = {
       "Seven tabs: MODS, HUD, PERFORMANCE, KEYS, COSMETICS, BINDS, PROFILES",
@@ -18,9 +20,14 @@ public class ApexMenu {
       "Update screen with changelog and update check"
    };
    public static ApexConfig config = new ApexConfig();
+   // Per-frame logging is off in the build a player gets: it cost frame time and
+   // buried the real error in the log we ask him to send. Set "debug": "true" in
+   // config/apexmenu.json to get it back.
+   public static boolean DEBUG = false;
 
    public static void init() {
       config = ApexConfig.load();
+      DEBUG = config.bool("debug", false);
       applyRuntimeSettings();
       VerifyHook.start();
    }
@@ -45,15 +52,27 @@ public class ApexMenu {
             Theme.ACCENT_DIM = -13721993;
       }
 
+   }
+
+   // The PERFORMANCE rows are this mod's; the vanilla video settings are the
+   // player's. Writing our defaults into vanilla options on every config change
+   // reset his render distance and particles whenever he touched an unrelated
+   // switch, and Reset to Default pushed distance 8 and particles All. Only a
+   // perf row he changes is applied, and only keys he actually set.
+   public static void applyPerfSettings() {
+      applyPerfSettings((String)null);
+   }
+
+   public static void applyPerfSettings(String id) {
       try {
          Minecraft var1 = Minecraft.getInstance();
-         if (var1 != null && var1.options != null) {
-            var1.options.framerateLimit().set(config.num("perf.fpscap", 120));
-            var1.options.renderDistance().set(config.num("perf.dist", 8));
-            var1.options.entityShadows().set(config.bool("perf.shadows", true));
-            var1.options.bobView().set(config.bool("perf.bob", true));
-         }
+         if (var1 == null || var1.options == null) return;
+            if ((id == null || "perf.fpscap".equals(id)) && config.values.containsKey("perf.fpscap")) var1.options.framerateLimit().set(config.num("perf.fpscap", 120));
+            if ((id == null || "perf.dist".equals(id)) && config.values.containsKey("perf.dist")) var1.options.renderDistance().set(config.num("perf.dist", 8));
+            if ((id == null || "perf.shadows".equals(id)) && config.values.containsKey("perf.shadows")) var1.options.entityShadows().set(config.bool("perf.shadows", true));
+            if ((id == null || "perf.bob".equals(id)) && config.values.containsKey("perf.bob")) var1.options.bobView().set(config.bool("perf.bob", true));
       } catch (Throwable var4) {
       }
    }
+
 }

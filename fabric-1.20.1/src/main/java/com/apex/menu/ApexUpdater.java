@@ -27,13 +27,15 @@ public final class ApexUpdater {
 
       String var12 = feedUrl();
       if (var12.isEmpty()) {
+         // Nothing to check against: say that, instead of "you are up to date".
+         var0.error = "No update feed is configured for this build";
          return var0;
       } else {
          try {
             HttpURLConnection var13 = (HttpURLConnection)URI.create(var12).toURL().openConnection();
             var13.setConnectTimeout(3000);
             var13.setReadTimeout(3000);
-            var13.setRequestProperty("User-Agent", "APEX-Client/1.1.0");
+            var13.setRequestProperty("User-Agent", "APEX-Client/" + ApexMenu.VERSION);
 
             try (InputStreamReader var14 = new InputStreamReader(var13.getInputStream(), StandardCharsets.UTF_8)) {
                JsonElement var15 = JsonParser.parseReader(var14);
@@ -59,7 +61,7 @@ public final class ApexUpdater {
                      }
                   }
 
-                  var0.newer = compare(var0.version, "1.1.0") > 0;
+                  var0.newer = compare(var0.version, ApexMenu.VERSION) > 0;
                }
             }
          } catch (Exception var11) {

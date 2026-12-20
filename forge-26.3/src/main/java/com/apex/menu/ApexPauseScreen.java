@@ -125,11 +125,11 @@ public class ApexPauseScreen extends Screen {
       }
 
       Sfx.open();
-      System.out.println("[apex-layout] pause screen " + this.width + "x" + this.height + " panel " + this.px + "," + this.py + " " + this.pw + "x" + this.ph + " buttons=" + this.children().size());
+      if (ApexMenu.DEBUG) System.out.println("[apex-layout] pause screen " + this.width + "x" + this.height + " panel " + this.px + "," + this.py + " " + this.pw + "x" + this.ph + " buttons=" + this.children().size());
       for (Object apexChild : this.children()) {
          if (apexChild instanceof ApexButton) {
             ApexButton apexB = (ApexButton) apexChild;
-            System.out.println("[apex-button] " + apexB.getMessage().getString() + " " + apexB.getX() + "," + apexB.getY() + " " + apexB.getWidth() + "x" + apexB.getHeight());
+            if (ApexMenu.DEBUG) System.out.println("[apex-button] " + apexB.getMessage().getString() + " " + apexB.getX() + "," + apexB.getY() + " " + apexB.getWidth() + "x" + apexB.getHeight());
          }
       }
    }
@@ -142,6 +142,11 @@ public class ApexPauseScreen extends Screen {
    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent apexClick, boolean apexDoubled) {
       double mx = apexClick.x();
       double my = apexClick.y();
+      // Only the real left button acts here. This handler used to ignore the
+      // button entirely, so a right-click on DISCONNECT quit the world.
+      if (!apexClick.isLeftMouse()) {
+         return super.mouseClicked(apexClick, apexDoubled);
+      }
       String hit = "none";
       for (Object child : this.children()) {
          if (child instanceof ApexButton) {
@@ -216,9 +221,9 @@ public class ApexPauseScreen extends Screen {
       var1.pose().scale(ws, ws);
       Draw.text(var1, this.font, right, 0, 0, -1379860);
       var1.pose().popMatrix();
-      Draw.textCentered(var1, this.font, "v" + ApexMenu.VERSION, var6, this.py + 40, -13721408);
+      Draw.textCentered(var1, this.font, "v" + ApexMenu.PRODUCT, var6, this.py + 40, -13721408);
       Minecraft var7 = Minecraft.getInstance();
-      String var8 = "Apex Client v" + ApexMenu.VERSION + "  |  "
+      String var8 = "Apex Client v" + ApexMenu.PRODUCT + "  |  "
          + (var7.level == null ? "Main Menu" : (var7.hasSingleplayerServer() ? "Connected to Singleplayer World" : "Connected to Server"));
       Draw.textCentered(var1, this.font, Draw.truncate(this.font, var8, this.pw - 24), var6, this.py + this.ph - 16, -13721408);
       if (lanStatus != null && System.currentTimeMillis() - lanStatusAt < 8000L) {
