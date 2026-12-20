@@ -22,6 +22,13 @@ SHOTS="$PWD/shots"
 WAV=/tmp/apex-audio.wav
 OUT=/tmp/apex-record.mp4
 mkdir -p "$FRAMES" "$SHOTS" run
+if [ "${APEX_SEED_MODS:-0}" -gt 0 ]; then
+  mkdir -p run/mods
+  for i in $(seq 1 "$APEX_SEED_MODS"); do
+    printf 'PK\005\006%s' "$i" > "run/mods/seed-mod-$i.jar"
+  done
+  echo "seeded $APEX_SEED_MODS jars into run/mods"
+fi
 rm -f "$FRAMES"/*.png "$WAV" "$OUT"
 
 # ---------------------------------------------------------------- 1. GUI size
@@ -31,8 +38,8 @@ SUF=""
 
 seed="version:3955
 guiScale:$GUISCALE
-overrideWidth:854
-overrideHeight:480
+overrideWidth:${APEX_WIDTH:-854}
+overrideHeight:${APEX_HEIGHT:-480}
 onboardAccessibility:false
 tutorialStep:none
 skipMultiplayerWarning:true
@@ -109,7 +116,7 @@ else
 fi
 
 # ------------------------------------------------------------------ 4. client
-Xvfb :99 -screen 0 1280x800x24 > /tmp/xvfb.log 2>&1 &
+Xvfb :99 -screen 0 "${APEX_XVFB:-1280x800}"x24 > /tmp/xvfb.log 2>&1 &
 XPID=$!
 sleep 3
 : > "$LOG"
