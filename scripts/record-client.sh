@@ -158,8 +158,22 @@ xdotool mousemove 262 118; sleep 1     # HUD OVERLAYS tab
 xdotool click 1; sleep 2
 xdotool mousemove 300 118; sleep 1     # PERFORMANCE tab
 xdotool click 1; sleep 2
-xdotool mousemove 214 118; sleep 1     # MODS tab
+xdotool mousemove 160 104; sleep 1     # MODS tab
 xdotool click 1; sleep 2
+
+# the download browser: search results, then one row picked
+rm -f run/mods/fabric-api-*.jar
+SHOTS_BEFORE=$(ls run/screenshots/*.png 2>/dev/null | wc -l)
+xdotool mousemove 355 365; sleep 1     # Download mods
+xdotool click 1; sleep 10              # let the Modrinth search come back
+xdotool key F2; sleep 3
+xdotool mousemove 355 138; sleep 1     # first result row
+xdotool click 1; sleep 12
+xdotool key F2; sleep 3
+SHOTS_AFTER=$(ls -t run/screenshots/*.png 2>/dev/null)
+cp $(echo "$SHOTS_AFTER" | sed -n '2p') "$SHOTS/browser-mods.png" 2>/dev/null
+cp $(echo "$SHOTS_AFTER" | sed -n '1p') "$SHOTS/mod-installed.png" 2>/dev/null
+echo "browser shots: $(ls "$SHOTS"/browser-mods.png "$SHOTS"/mod-installed.png 2>/dev/null | wc -l)/2"
 xdotool key Escape; sleep 1
 xdotool key Escape; sleep 1
 kill $FPID 2>/dev/null
