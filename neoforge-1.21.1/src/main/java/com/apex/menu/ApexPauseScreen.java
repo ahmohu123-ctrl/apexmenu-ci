@@ -29,15 +29,17 @@ public class ApexPauseScreen extends Screen {
    @Override
    protected void init() {
       this.openNanos = System.nanoTime();
-      this.pw = 272;
-      this.ph = 236;
+      Minecraft var0 = Minecraft.getInstance();
+      int var0rows = 2 + (var0.player != null ? 1 : 0) + 1 + (var0.hasSingleplayerServer() ? 1 : 0) + 1;
+      this.pw = 300;
+      this.ph = 70 + var0rows * 22 + (var0rows - 1) * 7 + 12 + 16;
       this.px = (this.width - this.pw) / 2;
       this.py = (this.height - this.ph) / 2;
-      int var1 = this.px + 22;
-      int var2 = this.pw - 44;
-      int var3 = this.py + 58;
-      byte var4 = 20;
-      byte var5 = 6;
+      int var1 = this.px + 18;
+      int var2 = this.pw - 36;
+      int var3 = this.py + 70;
+      byte var4 = 22;
+      byte var5 = 7;
       Minecraft var6 = Minecraft.getInstance();
       this.addRenderableWidget(new ApexButton(var1, var3, var2, var4, "BACK TO GAME", ApexButton.Style.NORMAL, () -> {
          var6.setScreen(null);
@@ -92,7 +94,7 @@ public class ApexPauseScreen extends Screen {
    @Override
    public void renderBackground(GuiGraphics var1, int mouseX, int mouseY, float partialTick) {
       super.renderBackground(var1, mouseX, mouseY, partialTick);
-      var1.fill(0, 0, this.width, this.height, -2013265920);
+      var1.fill(0, 0, this.width, this.height, 872415232);
    }
 
    @Override
@@ -106,27 +108,49 @@ public class ApexPauseScreen extends Screen {
       var1.pose().scale(var5, var5, 1.0F);
       var1.pose().translate(-var3, -var4, 0.0F);
       Draw.roundedRect(var1, this.px + 2, this.py + 6, this.pw - 4, this.ph - 2, 10, 1426063360);
-      Draw.roundedRect(var1, this.px, this.py, this.pw, this.ph, 8, -16446968);
-      Draw.roundedRectGradient(var1, this.px, this.py, this.pw, this.ph, 8, Theme.withAlpha(-301264369, var2), Theme.withAlpha(-234419447, var2));
+      Draw.roundedRectGradient(var1, this.px, this.py, this.pw, this.ph, 8, Theme.withAlpha(-301264369, 0.62F * var2), Theme.withAlpha(-234419447, 0.62F * var2));
       Draw.roundedRect(var1, this.px + 1, this.py + 1, this.pw - 2, 1, 0, Theme.withAlpha(872415231, var2));
       Draw.roundedBorder(var1, this.px, this.py, this.pw, this.ph, 8, Theme.withAlpha(-14339541, var2));
       Draw.roundedBorder(var1, this.px - 1, this.py - 1, this.pw + 2, this.ph + 2, 9, Theme.withAlpha(575987834, var2));
       int var6 = this.px + this.pw / 2;
-      var1.fill(this.px + 20, this.py + 50, this.px + this.pw - 20, this.py + 51, Theme.withAlpha(-14339541, 0.8F));
+      var1.fill(this.px + 16, this.py + 58, this.px + this.pw - 16, this.py + 59, Theme.withAlpha(-14339541, 0.8F));
       super.render(var1, mouseX, mouseY, partialTick);
-      Draw.triangle(var1, var6 - 46, this.py + 16, 16, -11214726);
+      float ws = 1.6F;
+      String left = "APEX";
+      String right = "CLIENT";
+      int lw = (int)(this.font.width(left) * ws);
+      int rw = (int)(this.font.width(right) * ws);
+      int mark = 12;
+      int gap = Math.max(4, mark / 2);
+      int total = lw + gap + mark + gap + rw;
+      int x0 = var6 - total / 2;
+      int y0 = this.py + 16;
       var1.pose().pushPose();
-      var1.pose().translate(var6 - 26, this.py + 14, 0.0F);
-      var1.pose().scale(1.35F, 1.35F, 1.0F);
-      Draw.text(var1, this.font, "APEX", 0, 0, -1379860);
+      var1.pose().translate(x0, y0, 0.0F);
+      var1.pose().scale(ws, ws, 1.0F);
+      Draw.text(var1, this.font, left, 0, 0, -1379860);
       var1.pose().popPose();
-      Draw.text(var1, this.font, "CLIENT", var6 - 26 + (int)(this.font.width("APEX") * 1.35F) + 6, this.py + 14, -7891572);
-      Draw.textCentered(var1, this.font, "v1.1.0", var6, this.py + 36, -10720670);
+      Draw.triangle(var1, x0 + lw + gap + mark / 2, y0 + 2, mark, -11214726);
+      var1.pose().pushPose();
+      var1.pose().translate(x0 + lw + gap + mark + gap, y0, 0.0F);
+      var1.pose().scale(ws, ws, 1.0F);
+      Draw.text(var1, this.font, right, 0, 0, -1379860);
+      var1.pose().popPose();
+      Draw.textCentered(var1, this.font, "v" + ApexMenu.VERSION, var6, this.py + 40, -10720670);
+      int gearX = this.px + 30;
+      int gearY = this.py + 70 + 22 + 7 + 11;
+      var1.fill(gearX - 3, gearY - 1, gearX + 3, gearY + 1, -16052467);
+      var1.fill(gearX - 1, gearY - 3, gearX + 1, gearY + 3, -16052467);
+      var1.fill(gearX - 4, gearY + 2, gearX - 2, gearY + 4, -16052467);
+      var1.fill(gearX + 2, gearY + 2, gearX + 4, gearY + 4, -16052467);
+      var1.fill(gearX - 4, gearY - 4, gearX - 2, gearY - 2, -16052467);
+      var1.fill(gearX + 2, gearY - 4, gearX + 4, gearY - 2, -16052467);
       Minecraft var7 = Minecraft.getInstance();
-      String var8 = "Apex Client v1.1.0  |  " + (var7.hasSingleplayerServer() ? "Singleplayer" : (var7.level != null ? "Multiplayer" : "Main Menu"));
-      Draw.textCentered(var1, this.font, Draw.truncate(this.font, var8, this.pw - 30), var6, this.py + this.ph - 18, -10720670);
+      String var8 = "Apex Client v" + ApexMenu.VERSION + "  |  "
+         + (var7.level == null ? "Main Menu" : (var7.hasSingleplayerServer() ? "Connected to Singleplayer World" : "Connected to Server"));
+      Draw.textCentered(var1, this.font, Draw.truncate(this.font, var8, this.pw - 24), var6, this.py + this.ph - 21, -10720670);
       if (lanStatus != null && System.currentTimeMillis() - lanStatusAt < 8000L) {
-         Draw.textCentered(var1, this.font, Draw.truncate(this.font, lanStatus, this.pw - 30), var6, this.py + this.ph - 32,
+         Draw.textCentered(var1, this.font, Draw.truncate(this.font, lanStatus, this.pw - 24), var6, this.py + this.ph - 30,
                  lanStatus.startsWith("LAN world") || lanStatus.startsWith("LAN sharing") ? -11214726 : -4173750);
       }
       var1.pose().popPose();

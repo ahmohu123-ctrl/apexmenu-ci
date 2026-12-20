@@ -84,8 +84,8 @@ public class ApexScreen extends Screen {
    }
 
    private void computeLayout() {
-      this.pw = Math.min(this.width - 12, 560);
-      this.ph = Math.min(this.height - 12, 330);
+      this.pw = Math.min(this.width - 20, 690);
+      this.ph = Math.min(this.height - 14, 336);
       this.px = (this.width - this.pw) / 2;
       this.py = (this.height - this.ph) / 2;
       this.compact = this.ph < 250 || this.pw < 420;
@@ -109,7 +109,7 @@ public class ApexScreen extends Screen {
          super.renderBackground(var1, mouseX, mouseY, partialTick);
       }
 
-      var1.fill(0, 0, this.width, this.height, 1711276032);
+      var1.fill(0, 0, this.width, this.height, 872415232);
    }
 
    @Override
@@ -160,9 +160,8 @@ public class ApexScreen extends Screen {
    private void drawPanel(GuiGraphics var1, float var2) {
       float var3 = this.cfg().num("cosm.opacity", 88) / 100.0F;
       Draw.roundedRect(var1, this.px + 1, this.py + 4, this.pw - 2, this.ph - 2, this.rad() + 3, 1426063360);
-      Draw.roundedRect(var1, this.px, this.py, this.pw, this.ph, this.rad() + 3, Theme.withAlpha(-16315640, var3 * var2));
       Draw.roundedRectGradient(
-         var1, this.px, this.py, this.pw, this.ph, this.rad() + 3, Theme.withAlpha(-234089968, var3 * var2), Theme.withAlpha(-234485240, var3 * var2)
+         var1, this.px, this.py, this.pw, this.ph, this.rad() + 3, Theme.withAlpha(-234089968, 0.62F * var2), Theme.withAlpha(-234485240, 0.62F * var2)
       );
       Draw.roundedBorder(var1, this.px, this.py, this.pw, this.ph, this.rad() + 3, Theme.withAlpha(-14339541, var2));
       Draw.roundedRect(var1, this.px + 1, this.py + 1, this.pw - 2, 1, 0, Theme.withAlpha(587202559, var2));
@@ -255,7 +254,7 @@ public class ApexScreen extends Screen {
       String[] var3 = Settings.groups(this.tab);
       int var4 = var3.length;
       int var5 = this.compact ? 4 : 5;
-      int var6 = Math.min(this.compact ? 26 : 34, (this.sideH - var5 * (var4 - 1)) / var4);
+      int var6 = Math.min(this.compact ? 30 : 46, (this.sideH - var5 * (var4 - 1)) / var4);
       int var7 = this.sideY;
 
       for (int var8 = 0; var8 < var4; var8++) {
@@ -329,10 +328,9 @@ public class ApexScreen extends Screen {
       }
 
       int var15 = var9 ? Theme.ACCENT : Theme.mix(-10720670, -7891572, var13);
-      this.icon(var1, var6 % 7, var2 + 8, var14 + var5 / 2 - 5, var15);
-      Draw.text(var1, this.font, Draw.truncate(this.font, var7, var4 - 30), var2 + 24, var14 + (this.compact ? 5 : 7), var9 ? -1 : -3353906);
+      Draw.text(var1, this.font, Draw.truncate(this.font, var7, var4 - 14), var2 + 7, var14 + 6, var9 ? -1 : -3353906);
       if (!this.compact) {
-         Draw.text(var1, this.font, Draw.truncate(this.font, var8, var4 - 30), var2 + 24, var14 + 19, var9 ? Theme.ACCENT : -7891572);
+         this.cardPreview(var1, var7, var8, var2, var14, var4, var5, var9);
       }
 
       if (var12) {
@@ -343,6 +341,49 @@ public class ApexScreen extends Screen {
          this.press(var10);
          this.click();
       }));
+   }
+
+   private void cardPreview(GuiGraphics var1, String var2, String var3, int var4, int var5, int var6, int var7, boolean var8) {
+      int var9 = var8 ? Theme.ACCENT : -8421505;
+      int var10 = var5 + var7 - 6;
+      int var11 = var4 + var6 / 2;
+      String var12 = var2.toLowerCase();
+      if (var12.startsWith("keystrokes")) {
+         byte var13 = 7;
+         int var14 = var10 - 18;
+         this.keyCap(var1, var11 - var13 / 2, var14, var13, var9);
+         this.keyCap(var1, var11 - var13 - 2, var14 + var13 + 2, var13, var9);
+         this.keyCap(var1, var11 - var13 / 2, var14 + var13 + 2, var13, var9);
+         this.keyCap(var1, var11 + var13 / 2 + 2, var14 + var13 + 2, var13, var9);
+         Draw.roundedRect(var1, var11 - 16, var10 - 3, 32, 2, 1, var9);
+      } else if (var12.startsWith("fps")) {
+         Draw.textCentered(var1, this.font, var3, var11, var10 - 10, var9);
+      } else if (var12.startsWith("minimap")) {
+         Draw.roundedRect(var1, var11 - 11, var10 - 16, 22, 14, 2, 855638016);
+         Draw.roundedBorder(var1, var11 - 11, var10 - 16, 22, 14, 2, var9);
+         var1.fill(var11 - 2, var10 - 11, var11, var10 - 9, var9);
+         var1.fill(var11 + 4, var10 - 6, var11 + 5, var10 - 5, var9);
+      } else if (var12.startsWith("armor")) {
+         for (int var18 = 0; var18 < 3; var18++) {
+            int var19 = var11 - 17 + var18 * 12;
+            var1.fill(var19, var10 - 12, var19 + 8, var10 - 10, var9);
+            var1.fill(var19 + 1, var10 - 10, var19 + 7, var10 - 4, var9);
+            var1.fill(var19 + 2, var10 - 4, var19 + 6, var10 - 2, var9);
+         }
+      } else if (var12.startsWith("crosshair")) {
+         int var20 = var10 - 8;
+         var1.fill(var11 - 1, var20 - 6, var11 + 1, var20 - 2, var9);
+         var1.fill(var11 - 1, var20 + 2, var11 + 1, var20 + 6, var9);
+         var1.fill(var11 - 6, var20 - 1, var11 - 2, var20 + 1, var9);
+         var1.fill(var11 + 2, var20 - 1, var11 + 6, var20 + 1, var9);
+      } else {
+         Draw.textCentered(var1, this.font, var3, var11, var10 - 10, var9);
+      }
+   }
+
+   private void keyCap(GuiGraphics var1, int var2, int var3, int var4, int var5) {
+      Draw.roundedRect(var1, var2, var3, var4, var4, 2, 855638016);
+      Draw.roundedBorder(var1, var2, var3, var4, var4, 2, Theme.withAlpha(var5, 0.8F));
    }
 
    private void icon(GuiGraphics var1, int var2, int var3, int var4, int var5) {
@@ -391,7 +432,7 @@ public class ApexScreen extends Screen {
 
    private void drawRows(GuiGraphics var1, float var2) {
       List<Settings.Def> var3 = Settings.defs(this.tab);
-      int var4 = this.compact ? 24 : 30;
+      int var4 = this.compact ? 28 : 42;
       int var5 = this.compact ? 3 : 4;
       int var6 = var3.size() * (var4 + var5);
       int var7 = this.panelH - 12;
@@ -431,8 +472,8 @@ public class ApexScreen extends Screen {
       }
 
       if (var2.kind == 0) {
-         byte var17 = 24;
-         byte var12 = 12;
+         byte var17 = 36;
+         byte var12 = 14;
          int var13 = var3 + var5 - var17 - 9;
          int var14 = var4 + (var6 - var12) / 2;
          boolean var15 = this.cfg().bool(var2.id, "true".equals(var2.def));
@@ -444,6 +485,7 @@ public class ApexScreen extends Screen {
          float var16 = Ease.approach(this.anim.getOrDefault("t" + var2.id, var15 ? 1.0F : 0.0F), var15 ? 1.0F : 0.0F, var7, 0.12F);
          this.anim.put("t" + var2.id, var16);
          Draw.toggle(var1, var13, var14, var17, var12, var16, var9);
+         Draw.textCentered(var1, this.font, var15 ? "ON" : "OFF", var13 + var17 / 2, var14 + 4, var15 ? -16052467 : -10720670);
          this.hits.add(new ApexScreen.Hit(var13 - 6, var4, var17 + 14, var6, () -> {
             this.cfg().set(var2.id, Boolean.toString(!var15));
             this.cfg().save();
@@ -691,20 +733,27 @@ public class ApexScreen extends Screen {
    }
 
    private void drawFooter(GuiGraphics var1, float var2) {
-      int var3 = this.py + this.ph - (this.compact ? 22 : 26);
-      int var4 = this.compact ? 15 : 17;
-      int var5 = this.compact ? 88 : 92;
-      this.button(var1, "RESET", this.px + 12, var3, var5, var4, false, "reset", () -> {
+      int var3 = this.py + this.ph - (this.compact ? 24 : 30);
+      int var4 = this.compact ? 16 : 18;
+      int var5 = this.compact ? 84 : 100;
+      this.button(var1, "Reset to Default", this.px + 12, var3, var5 + 20, var4, false, "reset", () -> {
          ApexMenu.config.values.clear();
          ApexMenu.config.save();
          ApexMenu.applyRuntimeSettings();
       });
-      this.button(var1, this.compact ? "BACK" : "BACK TO MENU", this.px + this.pw - 12 - var5, var3, var5, var4, false, "back", () -> this.onClose());
-      this.button(var1, "SAVE & APPLY", this.px + this.pw - 12 - var5 * 2 - 6, var3, var5, var4, true, "save", () -> {
+      this.button(var1, "BACK TO MENU", this.px + this.pw - 12 - var5, var3, var5, var4, false, "back", () -> this.onClose());
+      int var6 = this.px + this.pw - 12 - var5 * 2 - 6;
+      this.button(var1, "SAVE & APPLY", var6, var3, var5, var4, true, "save", () -> {
          ApexMenu.config.save();
          ApexMenu.applyRuntimeSettings();
          this.press("save");
       });
+      int var7 = 16;
+      int var8 = 10;
+      int var9 = var6 + var5 - var7 - 6;
+      int var10 = var3 + (var4 - var8) / 2;
+      Draw.roundedRect(var1, var9, var10, var7, var8, 3, -16118240);
+      Draw.textCentered(var1, this.font, "ON", var9 + var7 / 2, var10 + 1, -11214726);
    }
 
    private void button(GuiGraphics var1, String var2, int var3, int var4, int var5, int var6, boolean var7, String var8, Runnable var9) {
