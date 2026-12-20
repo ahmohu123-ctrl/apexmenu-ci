@@ -27,7 +27,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '25'
+          java-version: ${{ startsWith(inputs.mcver, '1.21') && '21' || '25' }}
       - name: system deps
         run: |
           sudo apt-get update
