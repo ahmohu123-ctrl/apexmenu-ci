@@ -13,6 +13,9 @@ import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
@@ -856,7 +859,10 @@ public class ApexScreen extends Screen {
    }
 
    @Override
-   public boolean mouseClicked(double mouseX, double mouseY, int button) {
+   public boolean mouseClicked(MouseButtonEvent apexClick, boolean apexDoubled) {
+      double mouseX = apexClick.x();
+      double mouseY = apexClick.y();
+      int button = apexClick.button();
       if (button == 0) {
          double var3 = mouseX / this.uiScale;
          double var5 = mouseY / this.uiScale;
@@ -876,18 +882,24 @@ public class ApexScreen extends Screen {
          }
       }
 
-      return super.mouseClicked(mouseX, mouseY, button);
+      return super.mouseClicked(apexClick, apexDoubled);
    }
 
    @Override
-   public boolean mouseReleased(double mouseX, double mouseY, int button) {
+   public boolean mouseReleased(MouseButtonEvent apexClick) {
+      double mouseX = apexClick.x();
+      double mouseY = apexClick.y();
+      int button = apexClick.button();
       this.draggingSlider = null;
-      return super.mouseReleased(mouseX, mouseY, button);
+      return super.mouseReleased(apexClick);
    }
 
    @Override
-   public boolean mouseDragged(double mouseX, double mouseY, int button, double dx, double dy) {
-      return this.draggingSlider != null ? true : super.mouseDragged(mouseX, mouseY, button, dx, dy);
+   public boolean mouseDragged(MouseButtonEvent apexClick, double dx, double dy) {
+      double mouseX = apexClick.x();
+      double mouseY = apexClick.y();
+      int button = apexClick.button();
+      return this.draggingSlider != null ? true : super.mouseDragged(apexClick, dx, dy);
    }
 
    @Override
@@ -897,7 +909,9 @@ public class ApexScreen extends Screen {
    }
 
    @Override
-   public boolean charTyped(char codePoint, int modifiers) {
+   public boolean charTyped(CharacterEvent apexChar) {
+      char codePoint = (char)apexChar.codepoint();
+      int modifiers = 0;
       if (this.searchFocused) {
          char var2 = codePoint;
          if (var2 >= ' ' && var2 != 127 && this.query.length() < 40) {
@@ -908,12 +922,15 @@ public class ApexScreen extends Screen {
 
          return true;
       } else {
-         return super.charTyped(codePoint, modifiers);
+         return super.charTyped(apexChar);
       }
    }
 
    @Override
-   public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+   public boolean keyPressed(KeyEvent apexKey) {
+      int keyCode = apexKey.key();
+      int scanCode = 0;
+      int modifiers = apexKey.modifiers();
       if (this.awaitingKey != null) {
          if (keyCode == 256) {
             this.awaitingKey = null;
@@ -950,7 +967,7 @@ public class ApexScreen extends Screen {
             this.onClose();
             return true;
          } else {
-            return super.keyPressed(keyCode, scanCode, modifiers);
+            return super.keyPressed(apexKey);
          }
       }
    }

@@ -13,6 +13,9 @@ import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -245,7 +248,10 @@ public class ApexDownloadScreen extends Screen {
    }
 
    @Override
-   public boolean mouseClicked(double var1, double var3, int var5) {
+   public boolean mouseClicked(MouseButtonEvent apexClick, boolean apexDoubled) {
+      double var1 = apexClick.x();
+      double var3 = apexClick.y();
+      int var5 = apexClick.button();
       var1 = var1 / this.uiScale;
       var3 = var3 / this.uiScale;
       int var6 = this.px + 14;
@@ -262,7 +268,7 @@ public class ApexDownloadScreen extends Screen {
          this.install(this.results.get(this.hovered));
          return true;
       } else {
-         return super.mouseClicked(var1, var3, var5);
+         return super.mouseClicked(apexClick, apexDoubled);
       }
    }
 
@@ -274,9 +280,11 @@ public class ApexDownloadScreen extends Screen {
    }
 
    @Override
-   public boolean charTyped(char var1, int var2) {
+   public boolean charTyped(CharacterEvent apexChar) {
+      char var1 = (char)apexChar.codepoint();
+      int var2 = 0;
       if (!this.searchFocused) {
-         return super.charTyped(var1, var2);
+         return super.charTyped(apexChar);
       } else {
          if (var1 >= ' ' && var1 != 127 && this.query.length() < 40) {
             this.query = this.query + var1;
@@ -288,7 +296,10 @@ public class ApexDownloadScreen extends Screen {
    }
 
    @Override
-   public boolean keyPressed(int var1, int var2, int var3) {
+   public boolean keyPressed(KeyEvent apexKey) {
+      int var1 = apexKey.key();
+      int var2 = 0;
+      int var3 = apexKey.modifiers();
       if (this.searchFocused) {
          if (var1 == 259 && !this.query.isEmpty()) {
             this.query = this.query.substring(0, this.query.length() - 1);
@@ -303,7 +314,7 @@ public class ApexDownloadScreen extends Screen {
          }
       }
 
-      return super.keyPressed(var1, var2, var3);
+      return super.keyPressed(apexKey);
    }
 
    @Override
