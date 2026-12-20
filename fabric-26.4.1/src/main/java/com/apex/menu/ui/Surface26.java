@@ -30,6 +30,9 @@ public final class Surface26 implements Surface {
 
    @Override
    public void enableScissor(int x1, int y1, int x2, int y2) {
+      // 26.x takes the scissor in the same space the pose draws in, so a caller
+      // that multiplies by uiScale clips the right and bottom edges off. That is
+      // what hid the mod toggles: the row drew, the toggle was cut away.
       this.ext.enableScissor(x1, y1, x2, y2);
    }
 

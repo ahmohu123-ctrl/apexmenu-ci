@@ -39,12 +39,17 @@ def allowed(rules):
     for r in rules:
         action = r.get("action")
         osr = r.get("os")
+        feats = r.get("features")
         match = True
         if osr:
             if "name" in osr and osr["name"] != "linux":
                 match = False
             if "arch" in osr and osr["arch"] not in ("x86_64", "amd64"):
                 match = False
+        if feats:
+            # a feature-gated argument is for a session this is not: --demo is the
+            # one that matters, and passing it makes the game run in demo mode
+            match = False
         if match:
             ok = (action == "allow")
     return ok

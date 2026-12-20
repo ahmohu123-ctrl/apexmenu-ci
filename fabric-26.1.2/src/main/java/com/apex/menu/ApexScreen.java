@@ -477,7 +477,7 @@ public class ApexScreen extends Screen {
       int var7 = this.panelH - 12;
       float var8 = Math.max(0, var6 - var7);
       this.scrollTarget = Ease.clamp(this.scrollTarget, 0.0F, var8);
-      var1.enableScissor((int)(this.rx * this.uiScale), (int)((this.panelY + 6) * this.uiScale), (int)((this.rx + this.rw) * this.uiScale), (int)((this.panelY + 6 + var7) * this.uiScale));
+      var1.enableScissor(this.rx, this.panelY + 6, this.rx + this.rw, this.panelY + 6 + var7);
       int var9 = this.panelY + 6 - Math.round(this.scroll);
 
       for (Settings.Def var11 : var3) {
@@ -681,7 +681,7 @@ public class ApexScreen extends Screen {
       int var16 = var21.size() * (var14 + var15);
       float var17 = Math.max(0, var16 - var23);
       this.scrollTarget = Ease.clamp(this.scrollTarget, 0.0F, var17);
-      var1.enableScissor((int)(var5 * this.uiScale), (int)(var22 * this.uiScale), (int)((var5 + var7) * this.uiScale), (int)((var22 + var23) * this.uiScale));
+      var1.enableScissor(var5, var22, var5 + var7, var22 + var23);
       int var18 = var22 - Math.round(this.scroll);
 
       for (ModEntry var20 : var21) {
