@@ -47,7 +47,7 @@ public final class ApexAgent {
          Path self = Path.of(ApexAgent.class.getProtectionDomain().getCodeSource().getLocation().toURI());
          ClassLoader system = ClassLoader.getSystemClassLoader();
 
-         MethodHandlesLookup trusted = MethodHandlesLookup.trusted();
+         java.lang.invoke.MethodHandles.Lookup trusted = trustedLookup();
 
          // the system loader must be able to hand the jar to the instrumentation API
          Method append = trusted.findVirtual(system.getClass(), "appendToClassPathForInstrumentation", String.class);
@@ -79,17 +79,9 @@ public final class ApexAgent {
    }
 
    /** A lookup with private access, which is what reaches sun.instrument. */
-   private static final class MethodHandlesLookup {
-      private static java.lang.invoke.MethodHandles.Lookup cached;
-
-      static java.lang.invoke.MethodHandles.Lookup trusted() throws Exception {
-         if (cached != null) {
-            return cached;
-         }
-         Field impl = java.lang.invoke.MethodHandles.Lookup.class.getDeclaredField("IMPL_LOOKUP");
-         impl.setAccessible(true);
-         cached = (java.lang.invoke.MethodHandles.Lookup)impl.get(null);
-         return cached;
-      }
+   private static java.lang.invoke.MethodHandles.Lookup trustedLookup() throws Exception {
+      Field impl = java.lang.invoke.MethodHandles.Lookup.class.getDeclaredField("IMPL_LOOKUP");
+      impl.setAccessible(true);
+      return (java.lang.invoke.MethodHandles.Lookup)impl.get(null);
    }
 }
