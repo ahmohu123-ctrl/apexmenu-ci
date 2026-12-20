@@ -281,12 +281,26 @@ click_at 316 386; sleep 4
 shot still-download
 xdotool key Escape; sleep 2
 
-# walk the tabs
-click_at $HUD_X $TAB_Y; sleep 2; shot still-hud
-click_at $PERF_X $TAB_Y; sleep 2; shot still-performance
-click_at $KEYS_X $TAB_Y; sleep 2; shot still-keystrokes
-click_at $BINDS_X $TAB_Y; sleep 2; shot still-keybinds
-click_at $MODS_X $TAB_Y; sleep 2; shot still-mods
+# walk the tabs. A click that misses leaves the previous tab on screen and the
+# still then lies about what it shows, so every tab click is checked against the
+# layout line in the client log and retried a few pixels either side.
+click_tab() { # x  tab-name
+  local x=$1 name=$2 dx
+  for dx in 0 -10 10 -20 20 -30 30; do
+    click_at $(( x + dx )) $TAB_Y; sleep 1
+    if grep -q "tab=[0-9](.*$name" /tmp/client.log 2>/dev/null; then
+      echo "tab $name reached at x=$(( x + dx ))"
+      return 0
+    fi
+  done
+  echo "::warning::tab $name never opened"
+  return 1
+}
+click_tab $HUD_X "HUD OVERLAYS" && shot still-hud
+click_tab $PERF_X "PERFORMANCE" && shot still-performance
+click_tab $KEYS_X "KEYSTROKES" && shot still-keystrokes
+click_tab $BINDS_X "KEYBINDS" && shot still-keybinds
+click_tab $MODS_X "MODS" && shot still-mods
 # the FPS Counter item in the left column
 click_at $FPS_ITEM_X $FPS_ITEM_Y; sleep 2; shot still-fps
 # back to the pause screen, then back into the world
