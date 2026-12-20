@@ -149,7 +149,8 @@ echo "first frame at $FIRST_FRAME"
 
 # ------------------------------------------------------------- 6. the walk
 sleep 2
-xdotool key Escape; sleep 2            # pause screen
+xdotool key Escape; sleep 3            # pause screen
+scrot -o -a 0,0,854,480 "$SHOTS/still-pause.png" 2>/dev/null || true
 xdotool mousemove 427 188; sleep 1     # hover BACK TO GAME
 xdotool mousemove 427 217; sleep 1     # hover APEX CLIENT SETTINGS
 xdotool click 1; sleep 2               # open the settings screen
@@ -163,16 +164,12 @@ xdotool click 1; sleep 2
 
 # the download browser: search results, then one row picked
 rm -f run/mods/fabric-api-*.jar
-SHOTS_BEFORE=$(ls run/screenshots/*.png 2>/dev/null | wc -l)
 xdotool mousemove 355 365; sleep 1     # Download mods
-xdotool click 1; sleep 10              # let the Modrinth search come back
-xdotool key F2; sleep 3
+xdotool click 1; sleep 12              # let the Modrinth search come back
+scrot -o -a 0,0,854,480 "$SHOTS/browser-mods.png" 2>/dev/null || true
 xdotool mousemove 355 138; sleep 1     # first result row
-xdotool click 1; sleep 12
-xdotool key F2; sleep 3
-SHOTS_AFTER=$(ls -t run/screenshots/*.png 2>/dev/null)
-cp $(echo "$SHOTS_AFTER" | sed -n '2p') "$SHOTS/browser-mods.png" 2>/dev/null
-cp $(echo "$SHOTS_AFTER" | sed -n '1p') "$SHOTS/mod-installed.png" 2>/dev/null
+xdotool click 1; sleep 14
+scrot -o -a 0,0,854,480 "$SHOTS/mod-installed.png" 2>/dev/null || true
 echo "browser shots: $(ls "$SHOTS"/browser-mods.png "$SHOTS"/mod-installed.png 2>/dev/null | wc -l)/2"
 xdotool key Escape; sleep 1
 xdotool key Escape; sleep 1
