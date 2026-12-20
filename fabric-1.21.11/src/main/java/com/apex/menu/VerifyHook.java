@@ -94,6 +94,15 @@ public final class VerifyHook {
    private static void step(Minecraft var0) {
       try {
          if (stage == 0) {
+            // A client started straight into a world (quickPlay, or the launcher's own
+            // launch) never shows a TitleScreen, and the old check waited for one
+            // forever: the hook stayed silent and a capture job could pass without it.
+            if (var0.level != null && !worldTried) {
+               worldTried = true;
+               System.out.println("[apex-verify] stage 0: already in a world, continuing over terrain");
+               stage = 1;
+               return;
+            }
             if (var0.screen != null && var0.screen.getClass().getSimpleName().equals("TitleScreen")) {
                if (!worldTried) {
                   worldTried = true;

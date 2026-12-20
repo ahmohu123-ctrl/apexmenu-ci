@@ -82,6 +82,7 @@ public final class ApexHotLoad {
 
          JsonObject meta;
          boolean hasMixins;
+         ApexMixinScan.Result mixins = null;
          try (JarFile jar = new JarFile(target.toFile())) {
             JarEntry entry = jar.getJarEntry("fabric.mod.json");
             if (entry == null) {
@@ -90,7 +91,7 @@ public final class ApexHotLoad {
             try (InputStream in = jar.getInputStream(entry)) {
                meta = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
             }
-            ApexMixinScan.Result mixins = ApexMixinScan.scan(jar, meta);
+            mixins = ApexMixinScan.scan(jar, meta);
             hasMixins = mixins.touchesGame();
          }
 
