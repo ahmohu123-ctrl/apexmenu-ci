@@ -23,6 +23,14 @@ public class ApexForgeMod {
          }
       }
 
+      @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.HIGHEST)
+      public static void onRenderGuiPre(RenderGuiEvent.Pre var0) {
+         net.minecraft.client.Minecraft var1 = net.minecraft.client.Minecraft.getInstance();
+         if (var1 != null && (var1.screen instanceof ApexScreen || var1.screen instanceof ApexPauseScreen)) {
+            var0.setCanceled(true);
+         }
+      }
+
       @SubscribeEvent
       public static void onRenderGuiPost(RenderGuiEvent.Post var0) {
          Overlays.render(var0.getGuiGraphics());

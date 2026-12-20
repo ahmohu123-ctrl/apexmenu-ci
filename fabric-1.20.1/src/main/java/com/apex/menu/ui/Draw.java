@@ -79,7 +79,7 @@ public final class Draw {
    }
 
    public static void toggle(GuiGraphics var0, int var1, int var2, int var3, int var4, float var5, float var6) {
-      int var7 = Theme.mix(-14406104, -13857710, var5);
+      int var7 = Theme.mix(-14406104, Theme.withAlpha(Theme.ACCENT, 1.0F), var5);
       if (var5 > 0.01F) {
          roundedRect(var0, var1 - 1, var2 - 1, var3 + 2, var4 + 2, (var4 + 2) / 2, Theme.withAlpha(1431625850, 0.35F + 0.45F * var5));
       }
