@@ -111,7 +111,7 @@ public class ApexPauseScreen extends Screen {
       }
 
       this.addRenderableWidget(
-         new ApexButton(var1, var3, var2, var4, "DISCONNECT / QUIT TO TITLE", ApexButton.Style.DANGER, () -> var6.disconnect(new TitleScreen()))
+         new ApexButton(var1, var3, var2, var4, "DISCONNECT / QUIT TO TITLE", ApexButton.Style.DANGER, () -> var6.disconnect(new TitleScreen(), false))
       );
 
       int var20 = 0;
