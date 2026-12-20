@@ -28,6 +28,7 @@ public final class ApexHotLoadProbe implements ClientModInitializer {
                return;
             }
             Thread.sleep(8000L);
+            System.out.println("[APEX AGENT] " + ApexAgent.status());
             Path jar = Path.of(Files.readString(request).trim());
             Path mods = Path.of("mods");
             ApexHotLoad.Result result = ApexHotLoad.add(jar, mods);

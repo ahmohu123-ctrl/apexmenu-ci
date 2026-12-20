@@ -13,3 +13,18 @@ dependencies {
 }
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+
+// The hot-load bridge needs java.lang.instrument. Declaring the agent class here
+// is what lets the JDK hand instrumentation to a game that was started without it.
+jar {
+    manifest {
+        attributes(
+            'Premain-Class': 'com.apex.menu.hotload.ApexAgent',
+            'Agent-Class': 'com.apex.menu.hotload.ApexAgent',
+            'Launcher-Agent-Class': 'com.apex.menu.hotload.ApexAgent',
+            'Can-Redefine-Classes': 'true',
+            'Can-Retransform-Classes': 'true'
+        )
+    }
+}
