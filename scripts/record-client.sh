@@ -133,7 +133,14 @@ for i in $(seq 1 900); do
   [ -n "$W" ] && break
   sleep 2
 done
-if [ -z "$W" ]; then
+if [ -z "$W" ] && [ "${APEX_GEOM_FALLBACK:-0}" = "1" ]; then
+  # No window is discoverable on this version, but the client is rendering on a
+  # dedicated Xvfb screen: pin the geometry to the size the client was told to
+  # use and grab that rectangle. Nothing else shares the screen.
+  GEOM="0,0,${APEX_GEOM_WIDTH:-854},${APEX_GEOM_HEIGHT:-480}"
+  echo "::warning::no window found; using fixed geometry $GEOM"
+  xwininfo -root -tree 2>/dev/null | head -40 || true
+elif [ -z "$W" ]; then
   echo "::warning::no Minecraft window appeared"
   xwininfo -root -tree 2>/dev/null | head -40 || true
   tail -60 "$LOG" || true
@@ -159,9 +166,14 @@ echo "in world: $IN_WORLD"
 
 # no window manager on the runner: windowactivate fails, so give the window the
 # input focus directly (XSetInputFocus works without a WM) before any event.
-xdotool windowfocus "$W" 2>/dev/null; sleep 1
-eval "$(xdotool getwindowgeometry --shell "$W")"
-GEOM="$X,$Y,$WIDTH,$HEIGHT"
+if [ -z "${GEOM:-}" ]; then
+  xdotool windowfocus "$W" 2>/dev/null; sleep 1
+  eval "$(xdotool getwindowgeometry --shell "$W")"
+  GEOM="$X,$Y,$WIDTH,$HEIGHT"
+  X="${GEOM%%,*}"; rest="${GEOM#*,}"; Y="${rest%%,*}"
+else
+  X=0; Y=0
+fi
 echo "game window geometry: $GEOM (xvfb screen 1280x800)"
 
 # ------------------------------------------------------------------ 5. frames
@@ -191,7 +203,7 @@ scrot -o -a "$GEOM" "$SHOTS/still-pause${SUF}.png" 2>/dev/null || true
 # (windowactivate needs a WM and there is none on the runner) and the click is
 # then sent at absolute screen coordinates, window origin + offset.
 click_at() { # x y
-  xdotool windowfocus "$W" 2>/dev/null
+  [ -n "$W" ] && xdotool windowfocus "$W" 2>/dev/null
   xdotool mousemove $((X + $1)) $((Y + $2))
   sleep 0.3
   xdotool click 1

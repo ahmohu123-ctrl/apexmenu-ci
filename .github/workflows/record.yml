@@ -123,6 +123,7 @@ jobs:
       - name: record and load a mod live
         env:
           APEX_HOTLOAD: '1'
+          APEX_GEOM_FALLBACK: '1'
         run: bash scripts/record-client.sh fabric-1.21.11 runClient 1.21.11
       - uses: actions/upload-artifact@v4
         if: always()
