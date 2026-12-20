@@ -152,17 +152,20 @@ echo "first frame at $FIRST_FRAME"
 
 # ------------------------------------------------------------- 6. the walk
 sleep 2
-# the mod's own verify hook drives the screens: one apex-next file per stage,
-# no coordinates, no window focus. Stage 1 is the pause screen over the world.
-next() { : > run/apex-next; sleep "$1"; }
-next 6
+# window-relative clicks: the window sits at $X,$Y on the xvfb screen, so every
+# coordinate below is offset by it (this is what made the earlier click miss)
+click() { xdotool mousemove $((X + $1)) $((Y + $2)); sleep 1; xdotool click 1; sleep "$3"; }
+hover() { xdotool mousemove $((X + $1)) $((Y + $2)); sleep "$3"; }
+xdotool key Escape; sleep 6            # pause screen, rest so he can read it
 scrot -o -a "$GEOM" "$SHOTS/still-pause.png" 2>/dev/null || true
-next 4
+hover 427 217 2                        # hover APEX CLIENT SETTINGS
+click 427 217 5                        # open the settings screen
 scrot -o -a "$GEOM" "$SHOTS/still-settings.png" 2>/dev/null || true
-next 4
+click 262 118 4                        # HUD OVERLAYS tab
 scrot -o -a "$GEOM" "$SHOTS/still-tab.png" 2>/dev/null || true
-next 2
-echo "hook stages driven: $(grep -c 'apex-verify' "$LOG" 2>/dev/null) log lines"
+click 300 118 4                        # PERFORMANCE tab
+xdotool key Escape; sleep 1
+xdotool key Escape; sleep 1
 kill $FPID 2>/dev/null
 sleep 0.5
 
