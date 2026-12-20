@@ -891,8 +891,8 @@ public class ApexScreen extends Screen {
    }
 
    @Override
-   public boolean mouseScrolled(double var1, double var3, double var5) {
-      this.scrollTarget = Ease.clamp(this.scrollTarget - (float)var5 * 22.0F, 0.0F, 100000.0F);
+   public boolean mouseScrolled(double var1, double var3, double var5, double var7) {
+      this.scrollTarget = Ease.clamp(this.scrollTarget - (float)var7 * 22.0F, 0.0F, 100000.0F);
       return true;
    }
 
