@@ -13,7 +13,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
-import net.minecraftforge.fml.loading.FMLPaths;
+import net.neoforged.fml.loading.FMLPaths;
 
 public final class ModsFolder {
    private ModsFolder() {
@@ -48,7 +48,7 @@ public final class ModsFolder {
                String var8 = null;
 
                try (ZipFile var9 = new ZipFile(var4.toFile())) {
-                  ZipEntry var10 = var9.getEntry("META-INF/mods.toml");
+                  ZipEntry var10 = var9.getEntry("META-INF/neoforge.mods.toml");
                   if (var10 != null) {
                      try (InputStreamReader var11 = new InputStreamReader(var9.getInputStream(var10), StandardCharsets.UTF_8)) {
                         JsonObject var12 = JsonParser.parseReader(var11).getAsJsonObject();
