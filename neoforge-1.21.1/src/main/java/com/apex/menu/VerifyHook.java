@@ -85,7 +85,7 @@ public final class VerifyHook {
          }
 
          System.out.println("[apex-verify] stage 0: loading save '" + var2 + "'");
-         var0.createWorldOpenFlows().openWorld(var0.screen, var2);
+         var0.createWorldOpenFlows().openWorld(var2, var0.screen);
       } catch (Throwable var5) {
          System.out.println("[apex-verify] stage 0: could not enter a world: " + var5);
       }
