@@ -68,7 +68,10 @@ for lib in vj["libraries"]:
     if not allowed(lib.get("rules")):
         continue
     art = lib.get("downloads", {}).get("artifact")
-    if not art:
+    if not art or not art.get("url"):
+        # a few entries are name-only (natives metadata or a bundled resource):
+        # nothing to download, and the game finds them in the jar it has
+        print("[runtime %s] skipped a library with no download: %s" % (MCVER, lib.get("name")))
         continue
     want.append((art["url"], os.path.join(LIBS, art["path"]), art.get("size")))
 with concurrent.futures.ThreadPoolExecutor(max_workers=16) as ex:
