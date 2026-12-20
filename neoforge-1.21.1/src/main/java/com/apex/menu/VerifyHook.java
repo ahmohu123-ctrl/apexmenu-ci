@@ -2,14 +2,16 @@ package com.apex.menu;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
 
 /**
  * Screenshot hook for automated checks. Completely inert unless the JVM is started with
  * -Dapexmenu.verify=true, which no player does.
  *
- * It waits for the title screen, then advances one step each time a file named "apex-next"
- * appears in the game directory:
+ * Stage 0 gets the client into a world so the screens are checked over real terrain instead of
+ * the title screen. Stages 1-4 then advance one step each time a file named "apex-next" appears
+ * in the game directory:
  *   1 -> APEX pause screen
  *   2 -> APEX settings screen, MODS tab
  *   3 -> APEX settings screen, HUD OVERLAYS tab
@@ -20,6 +22,7 @@ import net.minecraft.client.Minecraft;
 public final class VerifyHook {
    private static final boolean ENABLED = Boolean.getBoolean("apexmenu.verify");
    private static boolean started;
+   private static boolean worldTried;
    private static int stage;
 
    private VerifyHook() {
@@ -51,11 +54,58 @@ public final class VerifyHook {
       }
    }
 
+   /**
+    * Stage 0 helper: get the client into a world. Loads the first save it finds. If there is no
+    * save, or the load throws, it logs that plainly and the hook carries on from the title screen,
+    * so a failed world load never looks like a pass.
+    */
+   private static void enterWorld(Minecraft var0) {
+      try {
+         if (var0.level != null) {
+            System.out.println("[apex-verify] stage 0: already in a world");
+            return;
+         }
+
+         Path var1 = var0.gameDirectory.toPath().resolve("saves");
+         String var2 = null;
+         if (Files.isDirectory(var1)) {
+            try (Stream<Path> var3 = Files.list(var1)) {
+               var2 = var3.filter(Files::isDirectory)
+                  .filter(var4 -> Files.exists(var4.resolve("level.dat")))
+                  .map(var4 -> var4.getFileName().toString())
+                  .sorted()
+                  .findFirst()
+                  .orElse(null);
+            }
+         }
+
+         if (var2 == null) {
+            System.out.println("[apex-verify] stage 0: no save under " + var1 + ", staying on the title screen");
+            return;
+         }
+
+         System.out.println("[apex-verify] stage 0: loading save '" + var2 + "'");
+         var0.createWorldOpenFlows().loadLevel(var0.screen, var2);
+      } catch (Throwable var5) {
+         System.out.println("[apex-verify] stage 0: could not enter a world: " + var5);
+      }
+   }
+
    private static void step(Minecraft var0) {
       try {
          if (stage == 0) {
             if (var0.screen != null && var0.screen.getClass().getSimpleName().equals("TitleScreen")) {
-               stage = 1;
+               if (!worldTried) {
+                  worldTried = true;
+                  enterWorld(var0);
+                  return;
+               }
+
+               if (var0.level != null) {
+                  stage = 1;
+               }
+
+               return;
             }
 
             return;

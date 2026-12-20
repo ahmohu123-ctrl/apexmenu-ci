@@ -1,0 +1,70 @@
+name: record
+on:
+  workflow_dispatch:
+jobs:
+  record-neoforge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.10'
+      - name: system deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xdotool scrot ffmpeg imagemagick libopenal1 libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils jq bc
+      - name: record
+        run: bash scripts/record-client.sh neoforge-1.21.1 runClient 1.21.1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: neoforge-1.21.1-recording
+          path: |
+            neoforge-1.21.1/shots/apex-record.mp4
+            neoforge-1.21.1/shots/apex-audio.wav
+            neoforge-1.21.1/shots/still-*.png
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: neoforge-1.21.1-recordlog
+          path: /tmp/client.log
+          if-no-files-found: warn
+  record-forge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.8'
+      - name: system deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xdotool scrot ffmpeg imagemagick libopenal1 libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils jq bc
+      - name: record
+        run: bash scripts/record-client.sh forge-1.20.1 runClient 1.20.1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forge-1.20.1-recording
+          path: |
+            forge-1.20.1/shots/apex-record.mp4
+            forge-1.20.1/shots/apex-audio.wav
+            forge-1.20.1/shots/still-*.png
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forge-1.20.1-recordlog
+          path: /tmp/client.log
+          if-no-files-found: warn

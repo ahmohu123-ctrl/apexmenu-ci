@@ -3,6 +3,7 @@ package com.apex.menu;
 import com.apex.menu.ui.ApexButton;
 import com.apex.menu.ui.Draw;
 import com.apex.menu.ui.Ease;
+import com.apex.menu.ui.Sfx;
 import com.apex.menu.ui.Theme;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -17,6 +18,8 @@ import net.minecraft.world.level.GameType;
 
 public class ApexPauseScreen extends Screen {
    private long openNanos;
+   private boolean closing;
+   private long closeNanos;
    private int px;
    private int py;
    private int pw;
@@ -89,6 +92,25 @@ public class ApexPauseScreen extends Screen {
       this.addRenderableWidget(
          new ApexButton(var1, var3, var2, var4, "DISCONNECT / QUIT TO TITLE", ApexButton.Style.DANGER, () -> var6.setScreen(new TitleScreen()))
       );
+
+      int var20 = 0;
+
+      for (Object var21 : this.children()) {
+         if (var21 instanceof ApexButton) {
+            ((ApexButton)var21).setRevealDelay(var20++ * 30);
+         }
+      }
+
+      Sfx.open();
+   }
+
+   @Override
+   public void onClose() {
+      if (!this.closing) {
+         this.closing = true;
+         this.closeNanos = System.nanoTime();
+         Sfx.close();
+      }
    }
 
    @Override
@@ -99,6 +121,14 @@ public class ApexPauseScreen extends Screen {
    @Override
    public void render(GuiGraphics var1, int mouseX, int mouseY, float partialTick) {
       float var2 = Ease.outCubic(Math.min(1.0F, (float)(System.nanoTime() - this.openNanos) / 1.8E8F));
+      if (this.closing) {
+         float var20 = 1.0F - Ease.clamp((float)(System.nanoTime() - this.closeNanos) / 1.6E8F, 0.0F, 1.0F);
+         var2 = var20;
+         if (var20 <= 0.001F) {
+            super.onClose();
+            return;
+         }
+      }
       float var3 = this.px + this.pw / 2.0F;
       float var4 = this.py + this.ph / 2.0F;
       var1.pose().pushPose();

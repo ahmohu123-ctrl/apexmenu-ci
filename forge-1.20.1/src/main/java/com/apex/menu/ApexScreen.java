@@ -3,6 +3,7 @@ package com.apex.menu;
 import com.apex.menu.hud.Overlays;
 import com.apex.menu.ui.Draw;
 import com.apex.menu.ui.Ease;
+import com.apex.menu.ui.Sfx;
 import com.apex.menu.ui.Theme;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -21,6 +22,8 @@ public class ApexScreen extends Screen {
    private static final int TAB_MODS = 0;
    private static final int TAB_PROFILES = 6;
    private int tab;
+   private long tabSwitchNanos = System.nanoTime();
+   private long lastTickNanos;
    private long openNanos;
    private long lastNanos;
    private long caretNanos;
@@ -169,7 +172,9 @@ public class ApexScreen extends Screen {
 
    private void drawHeader(GuiGraphics var1, float var2) {
       int var3 = this.px + 16;
-      Draw.triangle(var1, var3 + 5, this.py + 11, 13, Theme.ACCENT);
+      float var20 = 0.78F + 0.22F * (float)Math.sin(System.currentTimeMillis() / 700.0);
+      Draw.roundedRect(var1, var3 + 1, this.py + 8, 9, 9, 4, Theme.withAlpha(-11214726, 0.16F * var20 * var2));
+      Draw.triangle(var1, var3 + 5, this.py + 11, 13, Theme.withAlpha(Theme.ACCENT, 0.72F + 0.28F * var20));
       Draw.text(var1, this.font, "APEX", var3 + 17, this.py + 14, -1379860);
       Draw.text(var1, this.font, "CLIENT SETTINGS", var3 + 19 + this.font.width("APEX "), this.py + 14, -7891572);
       int var4 = this.px + this.pw - 14;
@@ -235,6 +240,8 @@ public class ApexScreen extends Screen {
          this.hits.add(new ApexScreen.Hit(var9 - 3, var10 - 4, var13 + 6, 16, () -> {
             if (this.tab != var16) {
                this.tab = var16;
+               this.tabSwitchNanos = System.nanoTime();
+               Sfx.tab();
                this.anim.put("tab", 0.0F);
                this.scroll = 0.0F;
                this.scrollTarget = 0.0F;
@@ -251,6 +258,10 @@ public class ApexScreen extends Screen {
    }
 
    private void drawSidebar(GuiGraphics var1, float var2) {
+      float var90 = Ease.clamp((float)(System.nanoTime() - this.tabSwitchNanos) / 1.5E8F, 0.0F, 1.0F);
+      var1.pose().pushPose();
+      var1.pose().translate((1.0F - var90 * var90 * (3.0F - 2.0F * var90)) * 12.0F, 0.0F, 0.0F);
+
       String[] var3 = Settings.groups(this.tab);
       int var4 = var3.length;
       int var5 = this.compact ? 4 : 5;
@@ -262,6 +273,8 @@ public class ApexScreen extends Screen {
          this.card(var1, this.sideX, var7, this.sideW, var6, var8, var9, this.sidebarValue(var9), var8 == 0, "sc" + var8, var2);
          var7 += var6 + var5;
       }
+   
+      var1.pose().popPose();
    }
 
    private String sidebarValue(String var1) {
@@ -431,6 +444,10 @@ public class ApexScreen extends Screen {
    }
 
    private void drawRows(GuiGraphics var1, float var2) {
+      float var90 = Ease.clamp((float)(System.nanoTime() - this.tabSwitchNanos) / 1.5E8F, 0.0F, 1.0F);
+      var1.pose().pushPose();
+      var1.pose().translate((1.0F - var90 * var90 * (3.0F - 2.0F * var90)) * 12.0F, 0.0F, 0.0F);
+
       List<Settings.Def> var3 = Settings.defs(this.tab);
       int var4 = this.compact ? 28 : 42;
       int var5 = this.compact ? 3 : 4;
@@ -456,6 +473,8 @@ public class ApexScreen extends Screen {
          Draw.roundedRect(var1, this.panelX + this.panelW - 4, this.panelY + 6, 2, var7, 1, 855638016);
          Draw.roundedRect(var1, this.panelX + this.panelW - 4, var13, 2, var12, 1, Theme.withAlpha(Theme.ACCENT_DIM, 0.9F));
       }
+   
+      var1.pose().popPose();
    }
 
    private void row(GuiGraphics var1, Settings.Def var2, int var3, int var4, int var5, int var6, float var7) {
@@ -789,6 +808,11 @@ public class ApexScreen extends Screen {
 
    private void press(String var1) {
       this.press.put(var1, System.nanoTime());
+      long var2 = System.nanoTime();
+      if (var2 - this.lastTickNanos > 120000000L) {
+         this.lastTickNanos = var2;
+         Sfx.tick();
+      }
    }
 
    private boolean isPressed(String var1) {
@@ -797,7 +821,7 @@ public class ApexScreen extends Screen {
    }
 
    private void click() {
-      Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+      Sfx.click();
    }
 
    private static String keyName(int var0) {
