@@ -12,6 +12,9 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -126,21 +129,21 @@ public class ApexScreen extends Screen {
       boolean var5 = this.cfg().bool("perf.anim", true);
       float var6 = var5 ? Ease.outCubic(Math.min(1.0F, (float)(var2 - this.openNanos) / 2.0E8F)) : 1.0F;
       this.hits.clear();
-      var1.pose().pushPose();
+      var1.pose().pushMatrix();
       float var7 = var5 ? 0.97F + 0.03F * var6 : 1.0F;
       float var8 = this.px + this.pw / 2.0F;
       float var9 = this.py + this.ph / 2.0F;
-      var1.pose().translate(var8, var9, 0.0F);
-      var1.pose().scale(var7, var7, 1.0F);
-      var1.pose().translate(-var8, -var9, 0.0F);
+      var1.pose().translate(var8, var9);
+      var1.pose().scale(var7, var7);
+      var1.pose().translate(-var8, -var9);
       this.drawPanel(var1, var6);
       this.drawHeader(var1, var6);
       this.drawTabs(var1, var4);
       this.drawSidebar(var1, var4);
       this.drawPanelBody(var1);
       float var10 = var5 ? (1.0F - Ease.outCubic(this.anim.getOrDefault("tab", 1.0F))) * 12.0F : 0.0F;
-      var1.pose().pushPose();
-      var1.pose().translate(var10, 0.0F, 0.0F);
+      var1.pose().pushMatrix();
+      var1.pose().translate(var10, 0.0F);
       if (this.tab == 0) {
          this.drawMods(var1, var2, var4);
       } else if (this.tab == 6) {
@@ -149,9 +152,9 @@ public class ApexScreen extends Screen {
          this.drawRows(var1, var4);
       }
 
-      var1.pose().popPose();
+      var1.pose().popMatrix();
       this.drawFooter(var1, var4);
-      var1.pose().popPose();
+      var1.pose().popMatrix();
       this.anim.put("tab", Ease.approach(this.anim.getOrDefault("tab", 0.0F), 1.0F, var4, 0.18F));
       this.scroll = Ease.lerp(this.scroll, this.scrollTarget, Math.min(1.0F, var4 * 18.0F));
       if (Math.abs(this.scroll - this.scrollTarget) < 0.2F) {
@@ -224,11 +227,11 @@ public class ApexScreen extends Screen {
             this.anim.getOrDefault("th" + var11, 0.0F), !var14 && !this.isHover(var9 - 3, var10 - 4, var13 + 6, 16) ? 0.0F : 1.0F, var2, 0.15F
          );
          this.anim.put("th" + var11, var15);
-         var1.pose().pushPose();
-         var1.pose().translate(var9, var10, 0.0F);
-         var1.pose().scale(var19, var19, 1.0F);
+         var1.pose().pushMatrix();
+         var1.pose().translate(var9, var10);
+         var1.pose().scale(var19, var19);
          Draw.text(var1, this.font, var12, 0, 0, var14 ? -1379860 : Theme.mix(-10720670, -7891572, var15));
-         var1.pose().popPose();
+         var1.pose().popMatrix();
          if (var14) {
             Draw.roundedRect(var1, var9 - 1, var10 + 10, var13 + 2, 3, 2, Theme.withAlpha(1431625850, 0.55F));
             Draw.roundedRect(var1, var9, var10 + 11, var13, 2, 1, Theme.ACCENT);
@@ -257,8 +260,8 @@ public class ApexScreen extends Screen {
 
    private void drawSidebar(GuiGraphics var1, float var2) {
       float var90 = Ease.clamp((float)(System.nanoTime() - this.tabSwitchNanos) / 1.5E8F, 0.0F, 1.0F);
-      var1.pose().pushPose();
-      var1.pose().translate((1.0F - var90 * var90 * (3.0F - 2.0F * var90)) * 12.0F, 0.0F, 0.0F);
+      var1.pose().pushMatrix();
+      var1.pose().translate((1.0F - var90 * var90 * (3.0F - 2.0F * var90)) * 12.0F, 0.0F);
 
       String[] var3 = Settings.groups(this.tab);
       int var4 = var3.length;
@@ -272,7 +275,7 @@ public class ApexScreen extends Screen {
          var7 += var6 + var5;
       }
    
-      var1.pose().popPose();
+      var1.pose().popMatrix();
    }
 
    private String sidebarValue(String var1) {
@@ -443,8 +446,8 @@ public class ApexScreen extends Screen {
 
    private void drawRows(GuiGraphics var1, float var2) {
       float var90 = Ease.clamp((float)(System.nanoTime() - this.tabSwitchNanos) / 1.5E8F, 0.0F, 1.0F);
-      var1.pose().pushPose();
-      var1.pose().translate((1.0F - var90 * var90 * (3.0F - 2.0F * var90)) * 12.0F, 0.0F, 0.0F);
+      var1.pose().pushMatrix();
+      var1.pose().translate((1.0F - var90 * var90 * (3.0F - 2.0F * var90)) * 12.0F, 0.0F);
 
       List<Settings.Def> var3 = Settings.defs(this.tab);
       int var4 = this.compact ? 28 : 42;
@@ -472,7 +475,7 @@ public class ApexScreen extends Screen {
          Draw.roundedRect(var1, this.panelX + this.panelW - 4, var13, 2, var12, 1, Theme.withAlpha(Theme.ACCENT_DIM, 0.9F));
       }
    
-      var1.pose().popPose();
+      var1.pose().popMatrix();
    }
 
    private void row(GuiGraphics var1, Settings.Def var2, int var3, int var4, int var5, int var6, float var7) {
@@ -879,20 +882,20 @@ public class ApexScreen extends Screen {
    }
 
    @Override
-   public boolean mouseDragged(double mouseX, double mouseY, int button, double dx, double dy) {
-      return this.draggingSlider != null ? true : super.mouseDragged(mouseX, mouseY, button, dx, dy);
+   public boolean mouseDragged(MouseButtonEvent var1, double var2, double var4) {
+      return this.draggingSlider != null ? true : super.mouseDragged(var1, var2, var4);
    }
 
    @Override
    public boolean mouseScrolled(double var1, double var3, double var5, double var7) {
-      this.scrollTarget = Ease.clamp(this.scrollTarget - (float)var5 * 22.0F, 0.0F, 100000.0F);
+      this.scrollTarget = Ease.clamp(this.scrollTarget - (float)var7 * 22.0F, 0.0F, 100000.0F);
       return true;
    }
 
    @Override
-   public boolean charTyped(char codePoint, int modifiers) {
+   public boolean charTyped(CharacterEvent var1) {
       if (this.searchFocused) {
-         char var2 = codePoint;
+         char var2 = (char)var1.codepoint();
          if (var2 >= ' ' && var2 != 127 && this.query.length() < 40) {
             this.query = this.query + var2;
             this.caretNanos = System.nanoTime();
@@ -901,21 +904,21 @@ public class ApexScreen extends Screen {
 
          return true;
       } else {
-         return super.charTyped(codePoint, modifiers);
+         return super.charTyped(var1);
       }
    }
 
    @Override
-   public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+   public boolean keyPressed(KeyEvent var1) {
       if (this.awaitingKey != null) {
-         if (keyCode == 256) {
+         if (var1.key() == 256) {
             this.awaitingKey = null;
             return true;
          } else {
             Settings.Def var2 = Settings.find(this.tab, this.awaitingKey);
             if (var2 != null) {
-               String var3 = keyName(keyCode);
-               this.cfg().set(var2.id, var3 == null ? "KEY " + keyCode : var3.toUpperCase());
+               String var3 = keyName(var1.key());
+               this.cfg().set(var2.id, var3 == null ? "KEY " + var1.key() : var3.toUpperCase());
                this.cfg().save();
             }
 
@@ -924,7 +927,7 @@ public class ApexScreen extends Screen {
          }
       } else {
          if (this.searchFocused) {
-            if (keyCode == 259) {
+            if (var1.key() == 259) {
                if (!this.query.isEmpty()) {
                   this.query = this.query.substring(0, this.query.length() - 1);
                }
@@ -933,17 +936,17 @@ public class ApexScreen extends Screen {
                return true;
             }
 
-            if (keyCode == 257 || keyCode == 335) {
+            if (var1.key() == 257 || var1.key() == 335) {
                this.searchFocused = false;
                return true;
             }
          }
 
-         if (keyCode == 256) {
+         if (var1.key() == 256) {
             this.onClose();
             return true;
          } else {
-            return super.keyPressed(keyCode, scanCode, modifiers);
+            return super.keyPressed(var1);
          }
       }
    }
