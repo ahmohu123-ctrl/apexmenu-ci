@@ -1,0 +1,28 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.151'
+}
+repositories {
+    maven { url = 'https://libraries.minecraft.net/' }
+    maven { url = 'https://maven.neoforged.net/releases' }
+    mavenCentral()
+}
+version = '1.1.0'
+group = 'com.apex'
+base { archivesName = 'apexmenu-26.4.1-neoforge' }
+neoForge {
+    version = '26.4.1.4-beta'
+    runs { client { client(); jvmArgument '-Xmx3g' } }
+    mods { apexmenu { sourceSet sourceSets.main } }
+}
+// the mod's own bytecode is 21 so mixin 0.8.7 accepts it; the neoform
+// tasks still run on 25 through the JavaExec launcher below
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+// the 26.x loader runtimes (neoform) must run on Java 25, not on whatever JVM the
+// daemon happens to be
+tasks.withType(JavaExec).configureEach {
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+

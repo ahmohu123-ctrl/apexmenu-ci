@@ -30,7 +30,7 @@ public class ApexPauseButton extends AbstractWidget {
       Draw.triangle(var1, var3 + 3, var4 - 5, 9, -11214726);
       Minecraft var5 = Minecraft.getInstance();
       Draw.text(var1, var5.font, "APEX MENU", this.getX() + 24, this.getY() + (this.height - 8) / 2, Theme.mix(-1379860, -1, this.hover));
-      Draw.textRight(var1, var5.font, "MODS  ·  HUD", this.getX() + this.width - 10, this.getY() + (this.height - 8) / 2, -10720670);
+      Draw.textRight(var1, var5.font, "MODS  |  HUD", this.getX() + this.width - 10, this.getY() + (this.height - 8) / 2, -13721408);
    }
 
    @Override

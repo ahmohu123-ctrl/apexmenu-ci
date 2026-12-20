@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "com.apex.menu.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "PauseScreenMixin",
+    "HudMixin",
+    "GuiMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "minVersion": "0.8"
+}

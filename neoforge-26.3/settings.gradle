@@ -1,0 +1,17 @@
+pluginManagement {
+    repositories {
+        maven { url = 'https://maven.neoforged.net/releases' }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+// 26.x depends on Mojang's own library coordinates (the -mojang classifiers), which
+// only live in Mojang's library maven
+dependencyResolutionManagement {
+    repositories {
+        maven { url = 'https://libraries.minecraft.net/' }
+        maven { url = 'https://maven.neoforged.net/releases' }
+        mavenCentral()
+    }
+}
+rootProject.name = 'apexmenu-neoforge-2641'

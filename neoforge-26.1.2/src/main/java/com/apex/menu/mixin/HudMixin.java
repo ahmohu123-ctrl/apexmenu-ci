@@ -1,0 +1,38 @@
+package com.apex.menu.mixin;
+
+import com.apex.menu.ApexPauseScreen;
+import com.apex.menu.ApexScreen;
+import com.apex.menu.hud.Overlays;
+import com.apex.menu.ui.Surface;
+import com.apex.menu.ui.Surface26;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.gui.Gui;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/**
+ * 26.x moved the HUD out of Gui and into Hud, and drawing became extracting:
+ * the frame is recorded and rendered afterwards, so this hooks the recorder.
+ */
+@Mixin({Gui.class})
+public class HudMixin {
+   // the vanilla HUD - hotbar, hearts, the lot - is extracted behind a screen, so
+   // a translucent panel let it read straight through the footer
+   @Inject(method = {"extractRenderState"}, at = {@At("HEAD")}, cancellable = true)
+   private void apex$hideVanillaHud(GuiGraphicsExtractor var1, DeltaTracker var1b, CallbackInfo var3) {
+      Minecraft var4 = Minecraft.getInstance();
+      if (var4 != null && (var4.screen instanceof ApexScreen || var4.screen instanceof ApexPauseScreen)) {
+         var3.cancel();
+      }
+   }
+
+   @Inject(method = {"extractRenderState"}, at = {@At("TAIL")})
+   private void apex$renderOverlays(GuiGraphicsExtractor var1, DeltaTracker var1b, CallbackInfo var3) {
+      Surface var2 = new Surface26(var1);
+      Overlays.render(var2);
+   }
+}

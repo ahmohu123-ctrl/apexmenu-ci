@@ -1,0 +1,36 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '[7.0.17,8)'
+}
+version = '1.1.0'
+group = 'com.apex'
+base { archivesName = 'apexmenu-26.4.1-forge' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+minecraft {
+    runs {
+        configureEach { workingDir = layout.projectDirectory.dir('run') }
+        register('client')
+    }
+}
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+}
+dependencies {
+    implementation minecraft.dependency('net.minecraftforge:forge:26.4.1-68.0.1')
+    annotationProcessor 'net.minecraftforge:eventbus-validator:7.0.6'
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+// the 26.x loader runtimes (neoform) must run on Java 25, not on whatever JVM the
+// daemon happens to be
+tasks.withType(JavaExec).configureEach {
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+
+// Forge 26.x reads the mixin config list from the jar manifest (MixinConfigs),
+// not only from the mods.toml section
+tasks.jar { manifest { attributes 'MixinConfigs': 'apexmenu.mixins.json' } }
+

@@ -193,7 +193,7 @@ public class ApexPauseScreen extends Screen {
       var1.pose().translate(var3, var4);
       var1.pose().scale(var5, var5);
       var1.pose().translate(-var3, -var4);
-      Draw.roundedRectGradient(var1, this.px, this.py, this.pw, this.ph, 8, Theme.withAlpha(0xFF12141A, 0.86F * var2), Theme.withAlpha(0xFF12141A, 0.74F * var2));
+      Draw.roundedRectGradient(var1, this.px, this.py, this.pw, this.ph, 8, Theme.withAlpha(0xFF12141A, 1.0F), Theme.withAlpha(0xFF12141A, 1.0F));
       Draw.roundedRect(var1, this.px + 1, this.py + 1, this.pw - 2, 1, 0, Theme.withAlpha(872415231, var2));
       Draw.roundedBorder(var1, this.px, this.py, this.pw, this.ph, 8, Theme.withAlpha(-14339541, var2));
       Draw.roundedBorder(var1, this.px - 1, this.py - 1, this.pw + 2, this.ph + 2, 9, Theme.withAlpha(575987834, var2));
@@ -221,7 +221,7 @@ public class ApexPauseScreen extends Screen {
       var1.pose().scale(ws, ws);
       Draw.text(var1, this.font, right, 0, 0, -1379860);
       var1.pose().popMatrix();
-      Draw.textCentered(var1, this.font, "v" + ApexMenu.VERSION, var6, this.py + 40, -10720670);
+      Draw.textCentered(var1, this.font, "v" + ApexMenu.VERSION, var6, this.py + 40, -13721408);
       int gearX = this.px + 30;
       int gearY = this.py + 70 + 22 + 7 + 11;
       var1.fill(gearX - 3, gearY - 1, gearX + 3, gearY + 1, -16052467);
@@ -233,7 +233,7 @@ public class ApexPauseScreen extends Screen {
       Minecraft var7 = Minecraft.getInstance();
       String var8 = "Apex Client v" + ApexMenu.VERSION + "  |  "
          + (var7.level == null ? "Main Menu" : (var7.hasSingleplayerServer() ? "Connected to Singleplayer World" : "Connected to Server"));
-      Draw.textCentered(var1, this.font, Draw.truncate(this.font, var8, this.pw - 24), var6, this.py + this.ph - 16, -10720670);
+      Draw.textCentered(var1, this.font, Draw.truncate(this.font, var8, this.pw - 24), var6, this.py + this.ph - 16, -13721408);
       if (lanStatus != null && System.currentTimeMillis() - lanStatusAt < 8000L) {
          Draw.textCentered(var1, this.font, Draw.truncate(this.font, lanStatus, this.pw - 24), var6, this.py + this.ph - 30,
                  lanStatus.startsWith("LAN world") || lanStatus.startsWith("LAN sharing") ? -11214726 : -4173750);
