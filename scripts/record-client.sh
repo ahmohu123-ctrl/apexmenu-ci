@@ -8,7 +8,7 @@
 # ffmpeg. It never fails the job - whatever was captured is uploaded, and a
 # warning names each step that did not happen.
 set -uo pipefail
-PROJ="${1:?project dir}"
+PROJ="$(cd "${1:?project dir}" && pwd)"
 RUN_TASK="${2:-runClient}"
 MCVER="${3:-1.20.1}"
 cd "$PROJ" || exit 0
