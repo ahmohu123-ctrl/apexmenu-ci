@@ -141,6 +141,10 @@ for a in vj["arguments"]["jvm"]:
     for piece in expand(a):
         if piece.startswith("-XstartOnFirstThread"):
             continue
+        if "${" in piece:
+            # the natives placeholders are for a launcher that unpacks them into a
+            # directory; here the natives jars are on the classpath already
+            continue
         jvm_args.append(piece)
 
 launcher = os.path.join("/tmp", "launch-%s.sh" % MCVER.replace(".", ""))
