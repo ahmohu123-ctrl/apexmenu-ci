@@ -790,7 +790,7 @@ public class ApexScreen extends Screen {
          ApexMenu.config.save();
          ApexMenu.applyRuntimeSettings();
       });
-      this.button(var1, "BACK TO MENU", this.px + this.pw - 12 - var5, var3, var5, var4, false, "back", () -> Minecraft.getInstance().gui.setScreen(new net.minecraft.client.gui.screens.TitleScreen()));
+      this.button(var1, "BACK TO MENU", this.px + this.pw - 12 - var5, var3, var5, var4, false, "back", () -> Minecraft.getInstance().disconnect(new net.minecraft.client.gui.screens.TitleScreen(), false));
       int var6 = this.px + this.pw - 12 - var5 * 2 - 6;
       this.button(var1, "SAVE & APPLY", var6, var3, var5, var4, true, "save", () -> {
          ApexMenu.config.save();
