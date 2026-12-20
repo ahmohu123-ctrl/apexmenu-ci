@@ -90,7 +90,8 @@ public final class ApexHotLoad {
             try (InputStream in = jar.getInputStream(entry)) {
                meta = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
             }
-            hasMixins = jar.getJarEntry("mixins.json") != null || meta.has("mixins");
+            ApexMixinScan.Result mixins = ApexMixinScan.scan(jar, meta);
+            hasMixins = mixins.touchesGame();
          }
 
          modId = meta.has("id") ? meta.get("id").getAsString() : "?";
@@ -98,7 +99,7 @@ public final class ApexHotLoad {
          version = meta.has("version") ? meta.get("version").getAsString() : "?";
          if (hasMixins) {
             // the jar is installed for the next launch, but it is not running now
-            return new Result(Outcome.MIXINS_NEED_RESTART, modId, name, version, List.of(), "mixins declared");
+            return new Result(Outcome.MIXINS_NEED_RESTART, modId, name, version, List.of(), mixins.line());
          }
 
          FabricLauncherBase.getLauncher().addToClassPath(target);
