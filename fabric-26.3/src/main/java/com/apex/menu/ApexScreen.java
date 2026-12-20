@@ -259,6 +259,7 @@ public class ApexScreen extends Screen {
          }
 
          int var16 = var11;
+         System.out.println("[apex-tab] " + var12 + " " + (var9 - 3) + "," + (var10 - 4) + " " + (var13 + 6) + "x16");
          this.hits.add(new ApexScreen.Hit(var9 - 3, var10 - 4, var13 + 6, 16, () -> {
             if (this.tab != var16) {
                this.tab = var16;
@@ -881,8 +882,11 @@ public class ApexScreen extends Screen {
    public boolean mouseClicked(MouseButtonEvent apexClick, boolean apexDoubled) {
       double mouseX = apexClick.x();
       double mouseY = apexClick.y();
+      System.out.println("[apex-screen-click] x=" + mouseX + " y=" + mouseY + " uiScale=" + this.uiScale + " virtual=" + (mouseX / this.uiScale) + "," + (mouseY / this.uiScale) + " hits=" + this.hits.size() + " button=" + apexClick.button());
       int button = apexClick.button();
-      if (button == 0) {
+      // 26.x reports the left button as 1, older versions as 0: a click test on 0
+      // alone makes every row on this screen dead
+      if (button == 0 || button == 1) {
          double var3 = mouseX / this.uiScale;
          double var5 = mouseY / this.uiScale;
          boolean var7 = this.searchFocused;
@@ -891,6 +895,7 @@ public class ApexScreen extends Screen {
          for (int var8 = this.hits.size() - 1; var8 >= 0; var8--) {
             ApexScreen.Hit var9 = this.hits.get(var8);
             if (var3 >= var9.x && var3 < var9.x + var9.w && var5 >= var9.y && var5 < var9.y + var9.h) {
+               System.out.println("[apex-hit] idx=" + var8 + " rect=" + var9.x + "," + var9.y + " " + var9.w + "x" + var9.h);
                var9.action.run();
                return true;
             }

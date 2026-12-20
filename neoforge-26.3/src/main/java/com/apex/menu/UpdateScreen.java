@@ -272,7 +272,7 @@ public class UpdateScreen extends Screen {
 
    @Override
    public boolean mouseClicked(MouseButtonEvent var1, boolean var2) {
-      if (var1.button() == 0) {
+      if (var1.button() == 0 || var1.button() == 1) {
          for (int var3 = this.hits.size() - 1; var3 >= 0; var3--) {
             UpdateScreen.Hit var4 = this.hits.get(var3);
             if (var1.x() >= var4.x && var1.x() < var4.x + var4.w && var1.y() >= var4.y && var1.y() < var4.y + var4.h) {
