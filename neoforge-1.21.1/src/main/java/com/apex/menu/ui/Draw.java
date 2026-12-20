@@ -20,6 +20,14 @@ public final class Draw {
                var0.fill(var1 + var8, var2 + var7, var1 + var3 - var8, var2 + var7 + 1, var6);
                var0.fill(var1 + var8, var2 + var4 - 1 - var7, var1 + var3 - var8, var2 + var4 - var7, var6);
             }
+
+            // the straight middle of the shape, full height. Without this a
+            // capsule (radius = height/2) is drawn as 1px strips only, and at a
+            // pose scale below 1 those strips fall between pixel rows and the
+            // whole control disappears
+            if (var3 > 2 * var5) {
+               var0.fill(var1 + var5, var2, var1 + var3 - var5, var2 + var4, var6);
+            }
          }
       }
    }
@@ -35,6 +43,10 @@ public final class Draw {
                int var12 = Theme.mix(var6, var7, 1.0F - (float)var9 / Math.max(1, var4));
                var0.fill(var1 + var10, var2 + var9, var1 + var3 - var10, var2 + var9 + 1, var11);
                var0.fill(var1 + var10, var2 + var4 - 1 - var9, var1 + var3 - var10, var2 + var4 - var9, var12);
+            }
+
+            if (var3 > 2 * var8) {
+               var0.fillGradient(var1 + var8, var2, var1 + var3 - var8, var2 + var4, var6, var7);
             }
          }
       }
