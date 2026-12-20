@@ -1,0 +1,43 @@
+name: record-fabric
+on:
+  workflow_dispatch:
+    inputs:
+      mcver:
+        description: minecraft version
+        required: true
+        default: '26.4.1'
+      tree:
+        description: tree directory in this repo
+        required: true
+        default: fabric-26.4.1
+jobs:
+  pause-screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: system deps
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/*azure* || true
+          sudo apt-get update -o Acquire::Retries=3 || true
+          sudo apt-get install -y xvfb scrot imagemagick libopenal1 libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils x11-utils jq
+      - name: build the mod
+        run: bash scripts/build-2641.sh "${{ inputs.mcver }}" "${{ inputs.tree }}"
+      - name: assemble a fabric ${{ inputs.mcver }} client
+        run: |
+          python3 scripts/runtime-2641.py "${{ inputs.mcver }}" /tmp/mcfab "${{ inputs.tree }}/build/libs" "${{ inputs.tree }}/build/libs"
+      - name: record the pause screen
+        run: |
+          bash scripts/record-loader.sh "/tmp/launch-$(echo ${{ inputs.mcver }} | tr -d .).sh" "fabric-${{ inputs.mcver }}" "/tmp/mcfab/game"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: record-fabric-${{ inputs.mcver }}
+          path: |
+            shots/**
+            /tmp/client-*.log
+          if-no-files-found: warn
