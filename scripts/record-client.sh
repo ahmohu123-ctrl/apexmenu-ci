@@ -210,9 +210,17 @@ scrot -o -a "$GEOM" "$SHOTS/still-pause${SUF}.png" 2>/dev/null || true
 # The game only takes pointer events: the window must hold input focus
 # (windowactivate needs a WM and there is none on the runner) and the click is
 # then sent at absolute screen coordinates, window origin + offset.
-click_at() { # x y
+click_at() { # x y  (coordinates measured at guiScale 1)
+  # The GUI is laid out in a virtual resolution and scaled about the screen
+  # centre, so at guiScale 2 a point measured at scale 1 maps to
+  # centre + (point - centre) * 2.
+  local cx=$1 cy=$2
+  if [ "$GUISCALE" = "2" ]; then
+    cx=$(( 427 + ($1 - 427) * 2 ))
+    cy=$(( 240 + ($2 - 240) * 2 ))
+  fi
   [ -n "$W" ] && xdotool windowfocus "$W" 2>/dev/null
-  xdotool mousemove $((X + $1)) $((Y + $2))
+  xdotool mousemove $((X + cx)) $((Y + cy))
   sleep 0.3
   xdotool click 1
   sleep 1
