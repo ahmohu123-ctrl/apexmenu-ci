@@ -23,7 +23,7 @@ public abstract class PauseScreenMixin extends Screen {
    )
    private void apex$addApexButton(CallbackInfo var1) {
       PauseScreen var2 = (PauseScreen)(Object)this;
-      if (true) {
+      if (com.apex.menu.ApexMenu.config.bool("menu.vanillaPause", false)) {
          int var3 = 0;
 
          for (GuiEventListener var5 : this.children()) {

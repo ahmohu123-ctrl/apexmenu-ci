@@ -19,7 +19,7 @@ public class ApexNeoMod {
    public static class ClientEvents {
       @SubscribeEvent
       public static void onScreenOpening(ScreenEvent.Opening var0) {
-         if (var0.getNewScreen() instanceof PauseScreen) {
+         if (var0.getNewScreen() instanceof PauseScreen && !ApexMenu.config.bool("menu.vanillaPause", false)) {
             var0.setNewScreen(new ApexPauseScreen());
          }
       }
