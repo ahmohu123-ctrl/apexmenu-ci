@@ -45,26 +45,45 @@ grep -E "apex-forge|apex-neo|apex-verify" "$LOG" | head -20 || true
 
 # 2. the hook advances one screen per apex-next file: stage 1 -> the APEX pause
 #    screen, stage 2 -> the settings screen. Touch it until the layout is drawn.
-FRAME=""
+DRAWN=0
 for round in $(seq 1 3); do
   for i in $(seq 1 40); do
     touch "$GAMEDIR/apex-next"
-    if grep -q "\[apex-layout\]" "$LOG"; then break; fi
+    if grep -q "\[apex-layout\]" "$LOG"; then DRAWN=1; break; fi
     sleep 1
   done
-  sleep 2
-  scrot -o "$SHOTS/pause-$LABEL-r$round.png" 2>/dev/null || true
-  [ -f "$SHOTS/pause-$LABEL-r$round.png" ] && FRAME="$SHOTS/pause-$LABEL-r$round.png"
   grep -q "\[apex-layout\]" "$LOG" && break
 done
 
+# 3. stills. A single grab can land before the client has painted (a black root),
+#    so take several and keep the one with the most content.
+GEOM=""
+W=$(xdotool search --name "Minecraft" 2>/dev/null | head -1 || true)
+if [ -n "$W" ]; then
+  eval "$(xdotool getwindowgeometry --shell "$W" 2>/dev/null)"
+  GEOM="$X,$Y,$WIDTH,$HEIGHT"
+  echo "game window $W geometry $GEOM"
+  xdotool windowfocus "$W" 2>/dev/null || true
+fi
+BEST=""; BESTMEAN=-1
+for k in $(seq 1 8); do
+  F="$SHOTS/pause-$LABEL-$k.png"
+  if [ -n "$GEOM" ]; then scrot -o -a "$GEOM" "$F" 2>/dev/null || scrot -o "$F"; else scrot -o "$F"; fi
+  sleep 1
+  M=$(identify -format "%[mean]" "$F" 2>/dev/null | cut -d. -f1)
+  echo "frame $k mean=$M"
+  M=${M:-0}
+  if [ "$M" -gt "$BESTMEAN" ]; then BESTMEAN=$M; BEST=$F; fi
+done
+FRAME="$BEST"
+echo "best frame $FRAME mean=$BESTMEAN"
 echo "----- apex lines"
 grep -E "apex-forge|apex-neo|apex-verify|apex-layout|apex-click" "$LOG" | tail -30 || true
 echo "----- log tail"
 tail -30 "$LOG" || true
 
-if [ -z "$FRAME" ]; then
-  echo "::error::no frame was captured"
+if [ -z "$FRAME" ] || [ "$BESTMEAN" -lt 1 ]; then
+  echo "::error::the captured frames are blank (mean $BESTMEAN)"
   exit 1
 fi
 if ! grep -q "\[apex-layout\]" "$LOG"; then
