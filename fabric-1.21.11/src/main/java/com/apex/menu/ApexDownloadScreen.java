@@ -163,7 +163,9 @@ public class ApexDownloadScreen extends Screen {
 
       this.bgPainted = true;
       if (ApexMenu.config.bool("cosm.blur", true)) {
-         super.renderBackground(var1, mouseX, mouseY, partialTick);
+         if (com.apex.menu.ui.Blur.once()) {
+            super.renderBackground(var1, mouseX, mouseY, partialTick);
+         }
       }
 
    }
