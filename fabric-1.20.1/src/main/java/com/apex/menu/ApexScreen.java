@@ -118,7 +118,7 @@ public class ApexScreen extends Screen {
 
    @Override
    public void renderBackground(GuiGraphics var1) {
-      if (this.cfg().bool("cosm.blur", true)) {
+      if (this.cfg().bool("cosm.blur", true) && com.apex.menu.ui.Blur.once()) {
          super.renderBackground(var1);
       }
 
