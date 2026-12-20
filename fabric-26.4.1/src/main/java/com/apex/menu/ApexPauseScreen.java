@@ -125,7 +125,34 @@ public class ApexPauseScreen extends Screen {
       }
 
       Sfx.open();
+      System.out.println("[apex-layout] pause screen " + this.width + "x" + this.height + " panel " + this.px + "," + this.py + " " + this.pw + "x" + this.ph + " buttons=" + this.children().size());
    }
+
+   // Every button on this screen is a real widget, but a click that reaches the
+   // screen is dispatched here as well: it is tested against the same rectangle
+   // the button is drawn at, it is logged with the coordinates that produced it,
+   // and it is the reason a press can never be swallowed silently.
+   @Override
+   public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent apexClick, boolean apexDoubled) {
+      double mx = apexClick.x();
+      double my = apexClick.y();
+      String hit = "none";
+      for (Object child : this.children()) {
+         if (child instanceof ApexButton) {
+            ApexButton b = (ApexButton) child;
+            if (mx >= b.getX() && mx < b.getX() + b.getWidth() && my >= b.getY() && my < b.getY() + b.getHeight()) {
+               hit = b.getMessage().getString();
+               System.out.println("[apex-click] x=" + (int) mx + " y=" + (int) my + " -> " + hit
+                  + " rect=" + b.getX() + "," + b.getY() + "," + b.getWidth() + "x" + b.getHeight());
+               b.onClick(apexClick, apexDoubled);
+               return true;
+            }
+         }
+      }
+      System.out.println("[apex-click] x=" + (int) mx + " y=" + (int) my + " -> " + hit + " (screen " + this.width + "x" + this.height + ")");
+      return super.mouseClicked(apexClick, apexDoubled);
+   }
+
 
    @Override
    public void onClose() {
