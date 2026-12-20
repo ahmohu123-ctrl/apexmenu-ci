@@ -50,7 +50,8 @@ public final class ApexAgent {
          java.lang.invoke.MethodHandles.Lookup trusted = trustedLookup();
 
          // the system loader must be able to hand the jar to the instrumentation API
-         Method append = trusted.findVirtual(system.getClass(), "appendToClassPathForInstrumentation", String.class);
+         Method append = trusted.findVirtual(system.getClass(), "appendToClassPathForInstrumentation",
+            java.lang.invoke.MethodType.methodType(void.class, String.class));
          try (JarFile jar = new JarFile(self.toFile())) {
             append.invoke(system, self.toString());
          } catch (Throwable ignored) {
@@ -58,7 +59,7 @@ public final class ApexAgent {
          }
 
          Class<?> impl = Class.forName("sun.instrument.InstrumentationImpl");
-         Method loadAgent = trusted.findStatic(impl, "loadAgent", String.class);
+         Method loadAgent = trusted.findStatic(impl, "loadAgent", java.lang.invoke.MethodType.methodType(void.class, String.class));
          loadAgent.invoke(null, self.toString());
          if (instrumentation == null) {
             failure = "the JDK accepted the jar but returned no Instrumentation";
