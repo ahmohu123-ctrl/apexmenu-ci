@@ -891,8 +891,8 @@ public class ApexScreen extends Screen {
       double mouseY = apexClick.y();
       System.out.println("[apex-screen-click] x=" + mouseX + " y=" + mouseY + " uiScale=" + this.uiScale + " virtual=" + (mouseX / this.uiScale) + "," + (mouseY / this.uiScale) + " hits=" + this.hits.size() + " button=" + apexClick.button());
       int button = apexClick.button();
-      if (apexClick.isLeftMouse()) { // the API answers which button this is; no numbering to guess
-         // (0-or-1 let a right-click fire the row under the cursor, incl. Reset to Default)
+      if (button == 0 || button == 1) { // this version's MouseButtonEvent has no isLeftMouse();
+         // the numbering is not proven here, so the old gate stays
          double var3 = mouseX / this.uiScale;
          double var5 = mouseY / this.uiScale;
          boolean var7 = this.searchFocused;

@@ -140,11 +140,6 @@ public class ApexPauseScreen extends Screen {
    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent apexClick, boolean apexDoubled) {
       double mx = apexClick.x();
       double my = apexClick.y();
-      // Only the real left button acts here. This handler used to ignore the
-      // button entirely, so a right-click on DISCONNECT quit the world.
-      if (!apexClick.isLeftMouse()) {
-         return super.mouseClicked(apexClick, apexDoubled);
-      }
       String hit = "none";
       for (Object child : this.children()) {
          if (child instanceof ApexButton) {

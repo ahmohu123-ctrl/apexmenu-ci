@@ -286,7 +286,7 @@ public class ApexDownloadScreen extends Screen {
       }
 
       this.searchFocused = false;
-      if (apexClick.isLeftMouse() && this.hovered >= 0 && this.hovered < this.results.size()) { // the API says which button; 0 alone was dead here
+      if (var5 == 0 && this.hovered >= 0 && this.hovered < this.results.size()) { // the API says which button; 0 alone was dead here
          this.install(this.results.get(this.hovered));
          return true;
       } else {
