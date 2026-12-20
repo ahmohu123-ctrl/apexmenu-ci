@@ -85,7 +85,7 @@ public final class VerifyHook {
          }
 
          System.out.println("[apex-verify] stage 0: loading save '" + var2 + "'");
-         var0.createWorldOpenFlows().openWorld(var0.screen, var2);
+         enterSave(var0, var2);
       } catch (Throwable var5) {
          System.out.println("[apex-verify] stage 0: could not enter a world: " + var5);
       }
@@ -136,5 +136,29 @@ public final class VerifyHook {
          }
       } catch (Throwable var2) {
       }
+   }
+
+   private static void enterSave(Minecraft var0, String var1) {
+      Object var2 = var0.createWorldOpenFlows();
+      for (java.lang.reflect.Method var3 : var2.getClass().getMethods()) {
+         if (!var3.getName().equals("openWorld") && !var3.getName().equals("loadLevel")) continue;
+         Class<?>[] var4 = var3.getParameterTypes();
+         if (var4.length != 2) continue;
+         Object[] var5 = new Object[2];
+         for (int var6 = 0; var6 < 2; var6++) {
+            if (var4[var6] == String.class) var5[var6] = var1;
+            else if (var4[var6] == Runnable.class) var5[var6] = (Runnable)() -> { };
+            else if (var4[var6].isInstance(var0.screen)) var5[var6] = var0.screen;
+            else var5[var6] = null;
+         }
+         try {
+            var3.invoke(var2, var5);
+            System.out.println("[apex-verify] stage 0: entered the save with " + var3.getName());
+            return;
+         } catch (Throwable var7) {
+            System.out.println("[apex-verify] stage 0: " + var3.getName() + " failed: " + var7);
+         }
+      }
+      System.out.println("[apex-verify] stage 0: no usable openWorld/loadLevel on this loader");
    }
 }
