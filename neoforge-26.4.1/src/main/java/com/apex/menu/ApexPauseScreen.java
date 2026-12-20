@@ -193,14 +193,7 @@ public class ApexPauseScreen extends Screen {
       var1.pose().translate(var3, var4);
       var1.pose().scale(var5, var5);
       var1.pose().translate(-var3, -var4);
-      int apexPanel = Theme.withAlpha(0xFF12141A, 1.0F);
-      System.out.println("[apex-draw] panel argb=" + Integer.toHexString(apexPanel) + " at " + this.px + "," + this.py + " " + this.pw + "x" + this.ph);
-      Draw.roundedRect(var1, this.px, this.py, this.pw, this.ph, 8, apexPanel);
-      Draw.roundedRect(var1, this.px + 1, this.py + 1, this.pw - 2, 1, 0, Theme.withAlpha(872415231, var2));
-      Draw.roundedBorder(var1, this.px, this.py, this.pw, this.ph, 8, Theme.withAlpha(-14339541, var2));
-      Draw.roundedBorder(var1, this.px - 1, this.py - 1, this.pw + 2, this.ph + 2, 9, Theme.withAlpha(575987834, var2));
       int var6 = this.px + this.pw / 2;
-      var1.fill(this.px + 16, this.py + this.head - 12, this.px + this.pw - 16, this.py + this.head - 11, Theme.withAlpha(-14339541, 0.8F));
       super.extractRenderState(ext);
       float ws = 1.6F;
       String left = "APEX";
