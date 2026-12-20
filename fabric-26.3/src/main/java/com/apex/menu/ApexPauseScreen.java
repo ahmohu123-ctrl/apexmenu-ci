@@ -172,6 +172,30 @@ public class ApexPauseScreen extends Screen {
    @Override
    public void extractBackground(GuiGraphicsExtractor ext, int mouseX, int mouseY, float partialTick) {
       Surface var1 = new Surface26(ext);
+      float var2 = Ease.outCubic(Math.min(1.0F, (float)(System.nanoTime() - this.openNanos) / 1.8E8F));
+      if (this.closing) {
+         var2 = 1.0F - Ease.clamp((float)(System.nanoTime() - this.closeNanos) / 1.6E8F, 0.0F, 1.0F);
+      }
+      float var3 = this.px + this.pw / 2.0F;
+      float var4 = this.py + this.ph / 2.0F;
+      var1.pose().pushMatrix();
+      float var5 = 0.94F + 0.06F * var2;
+      var1.pose().translate(var3, var4);
+      var1.pose().scale(var5, var5);
+      var1.pose().translate(-var3, -var4);
+      int x1 = this.px;
+      int y1 = this.py;
+      int x2 = this.px + this.pw;
+      int y2 = this.py + this.ph;
+      var1.fill(0, 0, this.width, this.height, 0xB4000000);
+      int top = Theme.withAlpha(Theme.PANEL_TOP, 1.0F) | 0xFF000000;
+      int bot = Theme.withAlpha(Theme.PANEL_BOTTOM, 1.0F) | 0xFF000000;
+      var1.fillGradient(x1, y1, x2, y2, top, bot);
+      var1.fill(x1, y1, x2, y1 + 1, Theme.BORDER);
+      var1.fill(x1, y2 - 1, x2, y2, Theme.BORDER);
+      var1.fill(x1, y1, x1 + 1, y2, Theme.BORDER);
+      var1.fill(x2 - 1, y1, x2, y2, Theme.BORDER);
+      var1.pose().popMatrix();
    }
 
    @Override

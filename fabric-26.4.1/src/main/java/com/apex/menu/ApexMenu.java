@@ -7,7 +7,7 @@ import net.minecraft.server.level.ParticleStatus;
 
 public class ApexMenu implements ClientModInitializer {
    public static final String MOD_ID = "apexmenu";
-   public static final String VERSION = "1.1.0";
+   public static final String VERSION = "1.6.8";
    public static final String MC = "26.4.1";
    public static final String[] CHANGELOG = {
       "Seven tabs: MODS, HUD, PERFORMANCE, KEYS, COSMETICS, BINDS, PROFILES",
