@@ -152,18 +152,18 @@ echo "first frame at $FIRST_FRAME"
 
 # ------------------------------------------------------------- 6. the walk
 sleep 2
-# window-relative clicks: the window sits at $X,$Y on the xvfb screen, so every
-# coordinate below is offset by it (this is what made the earlier click miss)
-click() { xdotool mousemove $((X + $1)) $((Y + $2)); sleep 1; xdotool click 1; sleep "$3"; }
-hover() { xdotool mousemove $((X + $1)) $((Y + $2)); sleep "$3"; }
-xdotool key Escape; sleep 6            # pause screen, rest so he can read it
+# keyboard only: no pointer, no coordinates. Escape opens the pause screen, then
+# Tab moves focus and Enter activates, which is deterministic on every screen.
+xdotool key Escape; sleep 6
 scrot -o -a "$GEOM" "$SHOTS/still-pause.png" 2>/dev/null || true
-hover 427 217 2                        # hover APEX CLIENT SETTINGS
-click 427 217 5                        # open the settings screen
+xdotool key Tab; sleep 1
+xdotool key Tab; sleep 2
+scrot -o -a "$GEOM" "$SHOTS/still-focus.png" 2>/dev/null || true
+xdotool key Return; sleep 5
 scrot -o -a "$GEOM" "$SHOTS/still-settings.png" 2>/dev/null || true
-click 262 118 4                        # HUD OVERLAYS tab
+xdotool key Tab; sleep 1
+xdotool key Tab; sleep 3
 scrot -o -a "$GEOM" "$SHOTS/still-tab.png" 2>/dev/null || true
-click 300 118 4                        # PERFORMANCE tab
 xdotool key Escape; sleep 1
 xdotool key Escape; sleep 1
 kill $FPID 2>/dev/null
