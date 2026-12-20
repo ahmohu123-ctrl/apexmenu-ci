@@ -112,7 +112,7 @@ public class ApexScreen extends Screen {
          + " uiScale=" + this.uiScale + " pw=" + this.pw + " ph=" + this.ph
          + " panelX=" + this.panelX + " panelW=" + this.panelW + " panelH=" + this.panelH
          + " rx=" + this.rx + " rw=" + this.rw + " compact=" + this.compact
-         + " tab=" + this.tab + " defs=" + Settings.defs(this.tab).size()
+         + " tab=" + this.tab + "(" + Settings.TABS[this.tab] + ")" + " defs=" + Settings.defs(this.tab).size() + " probeHud=" + Settings.defs(1).size()
          + " cls=" + ApexScreen.class.getName() + " origin=" + String.valueOf(ApexScreen.class.getResource("/com/apex/menu/ApexScreen.class")));
    }
 
@@ -777,7 +777,7 @@ public class ApexScreen extends Screen {
          ApexMenu.config.save();
          ApexMenu.applyRuntimeSettings();
       });
-      this.button(var1, "BACK TO MENU", this.px + this.pw - 12 - var5, var3, var5, var4, false, "back", () -> this.onClose());
+      this.button(var1, "BACK TO MENU", this.px + this.pw - 12 - var5, var3, var5, var4, false, "back", () -> Minecraft.getInstance().setScreen(new net.minecraft.client.gui.screens.TitleScreen()));
       int var6 = this.px + this.pw - 12 - var5 * 2 - 6;
       this.button(var1, "SAVE & APPLY", var6, var3, var5, var4, true, "save", () -> {
          ApexMenu.config.save();
