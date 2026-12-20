@@ -18,6 +18,10 @@ on:
         description: tree directory in this repo
         required: true
         default: forge-26.4.1
+      screen:
+        description: window size, WxH
+        required: false
+        default: 854x480
 jobs:
   pause-screen:
     runs-on: ubuntu-latest
@@ -36,6 +40,9 @@ jobs:
           sudo apt-get update -o Acquire::Retries=3 || true
           sudo apt-get install -y xvfb scrot imagemagick libopenal1 libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils x11-utils jq
       - name: assemble a ${{ inputs.loader }} ${{ inputs.mcver }} client
+        env:
+          APEX_W: ${{ startsWith(inputs.screen, '1920') && '1920' || '854' }}
+          APEX_H: ${{ startsWith(inputs.screen, '1920') && '1080' || '480' }}
         run: |
           python3 scripts/runtime-loader.py "${{ inputs.loader }}" "${{ inputs.mcver }}" "${{ inputs.loaderver }}" /tmp/mcrt
       - name: build the mod against that runtime
@@ -44,6 +51,9 @@ jobs:
           cp "${{ inputs.tree }}"/build/libs/*.jar /tmp/mcrt/game/mods/
           ls -l /tmp/mcrt/game/mods/
       - name: record the pause screen
+        env:
+          APEX_W: ${{ startsWith(inputs.screen, '1920') && '1920' || '1280' }}
+          APEX_H: ${{ startsWith(inputs.screen, '1920') && '1080' || '800' }}
         run: |
           bash scripts/record-loader.sh "/tmp/launch-${{ inputs.loader }}-${{ inputs.mcver }}.sh" "${{ inputs.loader }}-${{ inputs.mcver }}" "/tmp/mcrt/game"
       - uses: actions/upload-artifact@v4

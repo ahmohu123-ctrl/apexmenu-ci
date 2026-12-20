@@ -21,7 +21,7 @@ export XDG_RUNTIME_DIR=/tmp/xdg
 export JAVA_TOOL_OPTIONS="-Dapexmenu.verify=true"
 mkdir -p /tmp/xdg
 
-Xvfb :99 -screen 0 1280x800x24 > /tmp/xvfb.log 2>&1 &
+Xvfb :99 -screen 0 "${APEX_W:-1280}x${APEX_H:-800}x24" > /tmp/xvfb.log 2>&1 &
 XPID=$!
 sleep 3
 trap 'kill $CPID 2>/dev/null; kill $XPID 2>/dev/null' EXIT

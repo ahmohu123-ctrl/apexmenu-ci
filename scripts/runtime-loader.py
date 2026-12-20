@@ -143,8 +143,10 @@ for jar in MODJARS:
         subprocess.check_call(["cp", jar, os.path.join(GAME, "mods")])
         print("[loader-runtime] mod %s -> %s" % (jar, os.path.join(GAME, "mods")))
 
+W = os.environ.get("APEX_W", "854")
+H = os.environ.get("APEX_H", "480")
 open(os.path.join(GAME, "options.txt"), "w").write(
-    "version:3955\nguiScale:1\noverrideWidth:854\noverrideHeight:480\n"
+    "version:3955\nguiScale:1\noverrideWidth:%s\noverrideHeight:%s\n" % (W, H) +
     "onboardAccessibility:false\ntutorialStep:none\nskipMultiplayerWarning:true\n"
     "narrator:0\npauseOnLostFocus:false\n")
 
