@@ -8,7 +8,11 @@ base { archivesName = 'apexmenu-26.4.1' }
 repositories { mavenCentral() }
 dependencies {
     minecraft "com.mojang:minecraft:26.4.1"
-    mappings loom.officialMojangMappings()
+    // 26.4.1 ships unobfuscated: the client jar already contains
+    // net/minecraft/client/Minecraft.class with real names, and Mojang publishes
+    // no proguard mappings for it, which is why officialMojangMappings() fails.
+    // An empty layered mappings set tells Loom to use the jar as it is.
+    mappings loom.layered { }
     modImplementation "net.fabricmc:fabric-loader:0.20.1"
 }
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
