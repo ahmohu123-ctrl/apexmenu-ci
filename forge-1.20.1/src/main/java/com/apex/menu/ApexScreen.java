@@ -677,7 +677,9 @@ public class ApexScreen extends Screen {
       }
 
       int var25 = this.panelY + this.panelH - 21;
-      this.button(var1, "Open mods folder", var5, var25, var7, 17, false, "openfolder", () -> ModsFolder.openFolder());
+      int var26b = (var7 - 6) / 2;
+      this.button(var1, "Download mods", var5, var25, var26b, 17, false, "downloadmods", () -> Minecraft.getInstance().setScreen(new ApexDownloadScreen(this)));
+      this.button(var1, "Open mods folder", var5 + var26b + 6, var25, var26b, 17, false, "openfolder", () -> ModsFolder.openFolder());
    }
 
    private void modRow(GuiGraphics var1, ModEntry var2, int var3, int var4, int var5, int var6, float var7) {

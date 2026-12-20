@@ -102,9 +102,12 @@ public final class VerifyHook {
                }
 
                if (var0.level != null) {
-                  stage = 1;
+                  System.out.println("[apex-verify] stage 0: in a world, continuing over terrain");
+               } else {
+                  System.out.println("[apex-verify] stage 0: no world, continuing on the title screen");
                }
 
+               stage = 1;
                return;
             }
 

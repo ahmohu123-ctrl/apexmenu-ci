@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "apexmenu",
+  "version": "1.1.0",
+  "name": "APEX Menu",
+  "description": "APEX CLIENT pause menu and settings screen.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.apex.menu.ApexMenu"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21"
+  },
+  "mixins": [
+    "apexmenu.mixins.json"
+  ]
+}
