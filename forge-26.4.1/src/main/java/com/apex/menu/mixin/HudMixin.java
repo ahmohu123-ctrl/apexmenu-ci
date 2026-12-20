@@ -31,7 +31,7 @@ public class HudMixin {
 
    @Inject(method = {"extractRenderState"}, at = {@At("TAIL")})
    private void apex$renderOverlays(GuiGraphicsExtractor var1, CallbackInfo var3) {
-      Surface var2 = new Surface26(var1);
-      Overlays.render(var2);
+      Surface var5 = new Surface26(var1);
+      Overlays.render(var5);
    }
 }
