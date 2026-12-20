@@ -67,6 +67,7 @@ if [ -n "$W" ]; then
   echo "game window $W geometry $GEOM"
   xdotool windowfocus "$W" 2>/dev/null || true
 fi
+sleep 2
 BEST=""; BESTMEAN=-1
 for k in $(seq 1 8); do
   F="$SHOTS/pause-$LABEL-$k.png"
