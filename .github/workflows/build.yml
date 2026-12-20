@@ -105,12 +105,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - uses: gradle/actions/setup-gradle@v3
-        with:
-          gradle-version: '9.9.4'
+      # 26.x has no Loom mappings, so the tree is compiled straight against the
+      # Mojang client jar - see scripts/build-2641.sh
       - name: build
-        working-directory: fabric-26.4.1
-        run: gradle build --no-daemon --stacktrace
+        run: bash scripts/build-2641.sh 26.4.1 fabric-26.4.1
       - uses: actions/upload-artifact@v4
         if: always()
         with:

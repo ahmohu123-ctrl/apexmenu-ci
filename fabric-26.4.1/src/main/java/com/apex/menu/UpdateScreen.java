@@ -10,7 +10,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.apex.menu.ui.Surface;
+import com.apex.menu.ui.Surface26;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -32,7 +34,7 @@ public class UpdateScreen extends Screen {
    private final Map<String, Float> anim = new HashMap<>();
    private final Map<String, Long> press = new HashMap<>();
    private final List<UpdateScreen.Hit> hits = new ArrayList<>();
-   private GuiGraphics gfx;
+   private Surface gfx;
    private int gfxMouseX;
    private int gfxMouseY;
    private int px;
@@ -73,13 +75,21 @@ public class UpdateScreen extends Screen {
    }
 
    @Override
-   public void renderBackground(GuiGraphics var1, int mouseX, int mouseY, float partialTick) {
-      super.renderBackground(var1, mouseX, mouseY, partialTick);
+   public void extractBackground(GuiGraphicsExtractor ext) {
+      Surface var1 = new Surface26(ext);
+      int mouseX = ext.mouseX();
+      int mouseY = ext.mouseY();
+      float partialTick = ext.partialTicks();
+      super.extractBackground(ext);
       var1.fill(0, 0, this.width, this.height, 1996488704);
    }
 
    @Override
-   public void render(GuiGraphics var1, int mouseX, int mouseY, float partialTick) {
+   public void extractRenderState(GuiGraphicsExtractor ext) {
+      Surface var1 = new Surface26(ext);
+      int mouseX = ext.mouseX();
+      int mouseY = ext.mouseY();
+      float partialTick = ext.partialTicks();
       long var2 = System.nanoTime();
       float var4 = this.lastNanos == 0L ? 0.016F : Math.min(0.05F, (float)(var2 - this.lastNanos) / 1.0E9F);
       this.lastNanos = var2;
@@ -214,7 +224,7 @@ public class UpdateScreen extends Screen {
       this.scroll = Ease.lerp(this.scroll, this.scrollTarget, Math.min(1.0F, var4 * 18.0F));
    }
 
-   private void downloadIcon(GuiGraphics var1, int var2, int var3) {
+   private void downloadIcon(Surface var1, int var2, int var3) {
       var1.fill(var2 + 5, var3, var2 + 7, var3 + 7, Theme.ACCENT);
       var1.fill(var2 + 2, var3 + 5, var2 + 10, var3 + 7, Theme.ACCENT);
       var1.fill(var2 + 4, var3 + 7, var2 + 8, var3 + 9, Theme.ACCENT);
@@ -222,7 +232,7 @@ public class UpdateScreen extends Screen {
       var1.fill(var2 + 1, var3 + 11, var2 + 11, var3 + 12, Theme.ACCENT);
    }
 
-   private void button(GuiGraphics var1, String var2, int var3, int var4, int var5, int var6, boolean var7, String var8, Runnable var9) {
+   private void button(Surface var1, String var2, int var3, int var4, int var5, int var6, boolean var7, String var8, Runnable var9) {
       boolean var10 = this.isHover(var3, var4, var5, var6);
       float var11 = Ease.approach(this.anim.getOrDefault("b" + var8, 0.0F), var10 ? 1.0F : 0.0F, 0.016F, 0.15F);
       this.anim.put("b" + var8, var11);
@@ -263,7 +273,7 @@ public class UpdateScreen extends Screen {
    }
 
    private void click() {
-      Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+      Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F, 1.0F));
    }
 
    @Override
@@ -304,7 +314,7 @@ public class UpdateScreen extends Screen {
 
    @Override
    public void onClose() {
-      Minecraft.getInstance().setScreen(this.parent);
+      Minecraft.getInstance().gui.setScreen(this.parent);
    }
 
    @Override

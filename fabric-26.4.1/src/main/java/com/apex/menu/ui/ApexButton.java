@@ -1,7 +1,9 @@
 package com.apex.menu.ui;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.apex.menu.ui.Surface;
+import com.apex.menu.ui.Surface26;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
@@ -25,7 +27,11 @@ public class ApexButton extends AbstractWidget {
    }
 
    @Override
-   protected void renderWidget(GuiGraphics var1, int rmx, int rmy, float rpt) {
+   protected void extractWidgetRenderState(GuiGraphicsExtractor ext) {
+      Surface var1 = new Surface26(ext);
+      int rmx = ext.mouseX();
+      int rmy = ext.mouseY();
+      float rpt = ext.partialTicks();
       long var2 = System.nanoTime();
       float var4 = this.lastNanos == 0L ? 0.016F : Math.min(0.05F, (float)(var2 - this.lastNanos) / 1.0E9F);
       this.lastNanos = var2;

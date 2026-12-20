@@ -103,7 +103,7 @@ public final class VerifyHook {
                stage = 1;
                return;
             }
-            if (var0.screen != null && var0.screen.getClass().getSimpleName().equals("TitleScreen")) {
+            if (var0.gui.screen() != null && var0.gui.screen().getClass().getSimpleName().equals("TitleScreen")) {
                if (!worldTried) {
                   worldTried = true;
                   enterWorld(var0);
@@ -132,16 +132,16 @@ public final class VerifyHook {
          stage++;
          switch (stage) {
             case 2:
-               var0.setScreen(new ApexPauseScreen());
+               var0.gui.setScreen(new ApexPauseScreen());
                break;
             case 3:
-               var0.setScreen(new ApexScreen(0));
+               var0.gui.setScreen(new ApexScreen(0));
                break;
             case 4:
-               var0.setScreen(new ApexScreen(1));
+               var0.gui.setScreen(new ApexScreen(1));
                break;
             case 5:
-               var0.setScreen(null);
+               var0.gui.setScreen(null);
          }
       } catch (Throwable var2) {
       }

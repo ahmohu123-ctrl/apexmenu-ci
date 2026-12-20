@@ -14,7 +14,7 @@ public class GuiMixin {
    @Inject(method = {"setScreen"}, at = {@At("HEAD")}, cancellable = true)
    private void apex$replacePause(Screen var1, CallbackInfo var2) {
       if (var1 instanceof PauseScreen var3 && var3.showsPauseMenu() && !com.apex.menu.ApexMenu.config.bool("menu.vanillaPause", false)) {
-         ((Minecraft)(Object)this).setScreen(new ApexPauseScreen());
+         ((Minecraft)(Object)this).gui.setScreen(new ApexPauseScreen());
          var2.cancel();
       }
    }

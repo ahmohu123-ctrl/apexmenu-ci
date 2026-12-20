@@ -11,7 +11,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.apex.menu.ui.Surface;
+import com.apex.menu.ui.Surface26;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -156,7 +158,11 @@ public class ApexDownloadScreen extends Screen {
    }
 
    @Override
-   public void renderBackground(GuiGraphics var1, int mouseX, int mouseY, float partialTick) {
+   public void extractBackground(GuiGraphicsExtractor ext) {
+      Surface var1 = new Surface26(ext);
+      int mouseX = ext.mouseX();
+      int mouseY = ext.mouseY();
+      float partialTick = ext.partialTicks();
       if (this.bgPainted) {
          return;
       }
@@ -164,18 +170,22 @@ public class ApexDownloadScreen extends Screen {
       this.bgPainted = true;
       if (ApexMenu.config.bool("cosm.blur", true)) {
          if (com.apex.menu.ui.Blur.once()) {
-            super.renderBackground(var1, mouseX, mouseY, partialTick);
+            super.extractBackground(ext);
          }
       }
 
    }
 
    @Override
-   public void render(GuiGraphics var1, int var2, int var3, float var4) {
+   public void extractRenderState(GuiGraphicsExtractor ext) {
+      Surface var1 = new Surface26(ext);
+      int var2 = ext.mouseX();
+      int var3 = ext.mouseY();
+      float var4 = ext.partialTicks();
       var1.pose().pushMatrix();
       var1.pose().scale(this.uiScale, this.uiScale);
       this.bgPainted = false;
-      this.renderBackground(var1, var2, var3, var4);
+      this.extractBackground(ext);
       var2 = (int)(var2 / this.uiScale);
       var3 = (int)(var3 / this.uiScale);
       long var5 = System.nanoTime();
@@ -260,7 +270,7 @@ public class ApexDownloadScreen extends Screen {
       }
 
       var1.pose().popMatrix();
-      super.render(var1, var2, var3, var4);
+      super.extractRenderState(ext);
    
       var1.pose().popMatrix();
    }
@@ -345,7 +355,7 @@ public class ApexDownloadScreen extends Screen {
    @Override
    public void onClose() {
       Sfx.close();
-      Minecraft.getInstance().setScreen(this.parent);
+      Minecraft.getInstance().gui.setScreen(this.parent);
    }
 
    @Override

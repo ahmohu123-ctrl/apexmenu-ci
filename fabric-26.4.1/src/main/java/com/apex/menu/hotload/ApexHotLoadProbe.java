@@ -42,7 +42,7 @@ public final class ApexHotLoadProbe implements ClientModInitializer {
             }
             client.execute(() -> {
                if (client.player != null) {
-                  client.player.displayClientMessage(Component.literal(line), false);
+                  client.player.sendSystemMessage(Component.literal(line));
                }
             });
          } catch (Throwable t) {

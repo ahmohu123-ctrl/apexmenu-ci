@@ -14,7 +14,7 @@ public final class Sfx {
    private static void play(Holder<SoundEvent> var0, float var1, float var2) {
       Minecraft var3 = Minecraft.getInstance();
       if (var3 != null && var3.getSoundManager() != null) {
-         var3.getSoundManager().play(SimpleSoundInstance.forUI(var0.value(), var2, var1));
+         var3.getSoundManager().play(SimpleSoundInstance.forUI(var0, var2, var1));
       }
    }
 

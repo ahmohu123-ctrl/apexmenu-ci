@@ -7,7 +7,9 @@ import com.apex.menu.ui.Theme;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.apex.menu.ui.Surface;
+import com.apex.menu.ui.Surface26;
 
 public final class Overlays {
    private static int fpsValue = 0;
@@ -39,14 +41,14 @@ public final class Overlays {
       }
    }
 
-   public static void render(GuiGraphics var0) {
+   public static void render(Surface var0) {
       Minecraft var1 = Minecraft.getInstance();
       // gameMode is only non-null while a world is actually being played, and
       // the player must belong to the level we think we are in: either of those
       // going stale after quitting to the title is how the overlay used to
       // reappear on the title screen
       if (var1.level == null || var1.player == null || var1.gameMode == null
-         || var1.player.level() != var1.level || var1.screen != null || var1.options.hideGui) {
+         || var1.player.level() != var1.level || var1.gui.screen() != null) {
          return;
       }
 
@@ -78,7 +80,7 @@ public final class Overlays {
       }
    }
 
-   private static int drawFps(GuiGraphics var0, Font var1, int var2, int var3, String var4, boolean var5) {
+   private static int drawFps(Surface var0, Font var1, int var2, int var3, String var4, boolean var5) {
       String var6 = fps() + " FPS";
       if ("Plain".equals(var4)) {
          var0.drawString(var1, var6, var2, var3, Theme.ACCENT);
@@ -95,7 +97,7 @@ public final class Overlays {
       }
    }
 
-   private static int drawPing(GuiGraphics var0, Font var1, int var2, int var3, boolean var4) {
+   private static int drawPing(Surface var0, Font var1, int var2, int var3, boolean var4) {
       int var5 = ping();
       String var6 = (var5 < 0 ? "--" : Integer.toString(var5)) + " ms";
       int var7 = var1.width(var6) + 10;
@@ -108,7 +110,7 @@ public final class Overlays {
       return var3 + 14;
    }
 
-   private static int drawCoords(GuiGraphics var0, Font var1, int var2, int var3, boolean var4, Minecraft var5) {
+   private static int drawCoords(Surface var0, Font var1, int var2, int var3, boolean var4, Minecraft var5) {
       String var6 = String.format("XYZ %.0f %.0f %.0f", var5.player.getX(), var5.player.getY(), var5.player.getZ());
       int var7 = var1.width(var6) + 10;
       if (var4) {
@@ -120,7 +122,7 @@ public final class Overlays {
       return var3 + 14;
    }
 
-   private static void drawKeystrokes(GuiGraphics var0, Minecraft var1, Font var2, int var3, int var4, int var5, int var6, boolean var7) {
+   private static void drawKeystrokes(Surface var0, Minecraft var1, Font var2, int var3, int var4, int var5, int var6, boolean var7) {
       KeyMapping var8 = var1.options.keyUp;
       KeyMapping var9 = var1.options.keyDown;
       KeyMapping var10 = var1.options.keyLeft;
@@ -140,7 +142,7 @@ public final class Overlays {
       }
    }
 
-   private static void key(GuiGraphics var0, Font var1, int var2, int var3, int var4, String var5, boolean var6, boolean var7) {
+   private static void key(Surface var0, Font var1, int var2, int var3, int var4, String var5, boolean var6, boolean var7) {
       if (var6) {
          Draw.roundedRect(var0, var2, var3, var4, var4, 4, -218103809);
          Draw.textCentered(var0, var1, var5, var2 + var4 / 2, var3 + (var4 - 8) / 2, -16052467);

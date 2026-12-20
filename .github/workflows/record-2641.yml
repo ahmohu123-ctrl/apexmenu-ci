@@ -1,0 +1,41 @@
+name: record-2641
+on:
+  workflow_dispatch:
+jobs:
+  pause-screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: system deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xdotool scrot ffmpeg imagemagick libopenal1 libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils x11-utils jq bc python3
+      - name: build the 26.4.1 mod
+        run: bash scripts/build-2641.sh 26.4.1 fabric-26.4.1
+      - name: assemble a 26.4.1 client
+        run: python3 scripts/runtime-2641.py 26.4.1 /tmp/mc2641 fabric-26.4.1/build/libs fabric-26.4.1/build/libs
+      - name: record the pause screen
+        env:
+          APEX_LAUNCH_CMD: 'bash /tmp/launch-2641.sh'
+          APEX_GUI_SCALE: '1'
+        run: bash scripts/record-client.sh fabric-26.4.1 runClient 26.4.1
+      - name: the mod must have loaded
+        if: always()
+        run: |
+          echo "----- launcher log tail"
+          tail -40 /tmp/client.log || true
+          if grep -q "Loading .* mods" /tmp/client.log; then echo "fabric reports mods loaded"; fi
+          if grep -qi "apexmenu" /tmp/client.log; then echo "apexmenu named in the log"; else echo "::warning::apexmenu never appears in the client log"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: record-2641
+          path: |
+            fabric-26.4.1/shots/**
+            /tmp/client.log
+          if-no-files-found: warn

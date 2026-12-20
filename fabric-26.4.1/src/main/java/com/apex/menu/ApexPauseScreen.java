@@ -6,7 +6,9 @@ import com.apex.menu.ui.Ease;
 import com.apex.menu.ui.Sfx;
 import com.apex.menu.ui.Theme;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.apex.menu.ui.Surface;
+import com.apex.menu.ui.Surface26;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.achievement.StatsScreen;
@@ -66,12 +68,12 @@ public class ApexPauseScreen extends Screen {
       int var5 = var0gap;
       Minecraft var6 = Minecraft.getInstance();
       this.addRenderableWidget(new ApexButton(var1, var3, var2, var4, "BACK TO GAME", ApexButton.Style.NORMAL, () -> {
-         var6.setScreen(null);
+         var6.gui.setScreen(null);
          var6.mouseHandler.grabMouse();
       }));
       var3 += var4 + var5;
       this.addRenderableWidget(
-         new ApexButton(var1, var3, var2, var4, "APEX CLIENT SETTINGS", ApexButton.Style.PRIMARY, () -> var6.setScreen(new ApexScreen()))
+         new ApexButton(var1, var3, var2, var4, "APEX CLIENT SETTINGS", ApexButton.Style.PRIMARY, () -> var6.gui.setScreen(new ApexScreen()))
       );
       var3 += var4 + var5;
       int var7 = (var2 - 6) / 2;
@@ -84,7 +86,7 @@ public class ApexPauseScreen extends Screen {
                var4,
                "ADVANCEMENTS",
                ApexButton.Style.NORMAL,
-               () -> var6.setScreen(new AdvancementsScreen(var6.player.connection.getAdvancements()))
+               () -> var6.gui.setScreen(new AdvancementsScreen(var6.player.connection.getAdvancements()))
             )
          );
          this.addRenderableWidget(
@@ -95,14 +97,14 @@ public class ApexPauseScreen extends Screen {
                var4,
                "STATISTICS",
                ApexButton.Style.NORMAL,
-               () -> var6.setScreen(new StatsScreen(this, var6.player.getStats()))
+               () -> var6.gui.setScreen(new StatsScreen(this, var6.player.getStats()))
             )
          );
          var3 += var4 + var5;
       }
 
       this.addRenderableWidget(
-         new ApexButton(var1, var3, var2, var4, "OPTIONS...", ApexButton.Style.NORMAL, () -> var6.setScreen(new OptionsScreen(this, var6.options)))
+         new ApexButton(var1, var3, var2, var4, "OPTIONS...", ApexButton.Style.NORMAL, () -> var6.gui.setScreen(new OptionsScreen(this, var6.options)))
       );
       var3 += var4 + var5;
       if (var6.hasSingleplayerServer()) {
@@ -111,7 +113,7 @@ public class ApexPauseScreen extends Screen {
       }
 
       this.addRenderableWidget(
-         new ApexButton(var1, var3, var2, var4, "DISCONNECT / QUIT TO TITLE", ApexButton.Style.DANGER, () -> var6.setScreen(new TitleScreen()))
+         new ApexButton(var1, var3, var2, var4, "DISCONNECT / QUIT TO TITLE", ApexButton.Style.DANGER, () -> var6.gui.setScreen(new TitleScreen()))
       );
 
       int var20 = 0;
@@ -135,11 +137,19 @@ public class ApexPauseScreen extends Screen {
    }
 
    @Override
-   public void renderBackground(GuiGraphics var1, int mouseX, int mouseY, float partialTick) {
+   public void extractBackground(GuiGraphicsExtractor ext) {
+      Surface var1 = new Surface26(ext);
+      int mouseX = ext.mouseX();
+      int mouseY = ext.mouseY();
+      float partialTick = ext.partialTicks();
    }
 
    @Override
-   public void render(GuiGraphics var1, int mouseX, int mouseY, float partialTick) {
+   public void extractRenderState(GuiGraphicsExtractor ext) {
+      Surface var1 = new Surface26(ext);
+      int mouseX = ext.mouseX();
+      int mouseY = ext.mouseY();
+      float partialTick = ext.partialTicks();
       float var2 = Ease.outCubic(Math.min(1.0F, (float)(System.nanoTime() - this.openNanos) / 1.8E8F));
       if (this.closing) {
          float var20 = 1.0F - Ease.clamp((float)(System.nanoTime() - this.closeNanos) / 1.6E8F, 0.0F, 1.0F);
@@ -162,7 +172,7 @@ public class ApexPauseScreen extends Screen {
       Draw.roundedBorder(var1, this.px - 1, this.py - 1, this.pw + 2, this.ph + 2, 9, Theme.withAlpha(575987834, var2));
       int var6 = this.px + this.pw / 2;
       var1.fill(this.px + 16, this.py + this.head - 12, this.px + this.pw - 16, this.py + this.head - 11, Theme.withAlpha(-14339541, 0.8F));
-      super.render(var1, mouseX, mouseY, partialTick);
+      super.extractRenderState(ext);
       float ws = 1.6F;
       String left = "APEX";
       String right = "CLIENT";
@@ -224,7 +234,7 @@ public class ApexPauseScreen extends Screen {
             int port = 25565;
             for (int i = 0; i < 6 && !ok; i++) {
                port = 25565 + i;
-               ok = var1.publishServer(GameType.SURVIVAL, false, port);
+               ok = var1.publishServer(net.minecraft.server.MinecraftServer.MultiplayerScope.LAN, false, port);
             }
             lanStatus = ok ? "LAN world published on port " + port : "Could not publish on ports 25565-25570";
          }

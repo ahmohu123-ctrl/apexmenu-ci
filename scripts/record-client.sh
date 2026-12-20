@@ -122,8 +122,15 @@ sleep 3
 : > "$LOG"
 QPLAY=""
 [ -f "$SAVE/level.dat" ] && QPLAY="--quickPlaySingleplayer apex-verify"
-echo "launching: gradle $RUN_TASK --args=\"$QPLAY\""
-gradle --no-daemon "$RUN_TASK" --args="$QPLAY" > "$LOG" 2>&1 &
+if [ -n "${APEX_LAUNCH_CMD:-}" ]; then
+  # a version with no Loom support is launched from an assembled runtime, not
+  # from gradle: same capture, different command
+  echo "launching: $APEX_LAUNCH_CMD $QPLAY"
+  eval "$APEX_LAUNCH_CMD $QPLAY" > "$LOG" 2>&1 &
+else
+  echo "launching: gradle $RUN_TASK --args=\"$QPLAY\""
+  gradle --no-daemon "$RUN_TASK" --args="$QPLAY" > "$LOG" 2>&1 &
+fi
 CPID=$!
 trap 'kill $CPID 2>/dev/null; kill $XPID 2>/dev/null' EXIT
 

@@ -11,7 +11,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.apex.menu.ui.Surface;
+import com.apex.menu.ui.Surface26;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -59,7 +61,7 @@ public class ApexScreen extends Screen {
    private int rw;
    private boolean compact;
    private long savedNanos;
-   private GuiGraphics gfx;
+   private Surface gfx;
    private int gfxMouseX;
    private float uiScale = 1.0F;
    private int gfxMouseY;
@@ -120,18 +122,26 @@ public class ApexScreen extends Screen {
    }
 
    @Override
-   public void renderBackground(GuiGraphics var1, int mouseX, int mouseY, float partialTick) {
+   public void extractBackground(GuiGraphicsExtractor ext) {
+      Surface var1 = new Surface26(ext);
+      int mouseX = ext.mouseX();
+      int mouseY = ext.mouseY();
+      float partialTick = ext.partialTicks();
       if (this.cfg().bool("cosm.blur", true) && com.apex.menu.ui.Blur.once()) {
-         super.renderBackground(var1, mouseX, mouseY, partialTick);
+         super.extractBackground(ext);
       }
 
    }
 
    @Override
-   public void render(GuiGraphics var1, int mouseX, int mouseY, float partialTick) {
+   public void extractRenderState(GuiGraphicsExtractor ext) {
+      Surface var1 = new Surface26(ext);
+      int mouseX = ext.mouseX();
+      int mouseY = ext.mouseY();
+      float partialTick = ext.partialTicks();
       // the blur the config promises: this screen draws its own widgets, so it
       // never called super.render and the setting was never read
-      this.renderBackground(var1, mouseX, mouseY, partialTick);
+      this.extractBackground(ext);
       var1.pose().pushMatrix();
       var1.pose().scale(this.uiScale, this.uiScale);
       long var2 = System.nanoTime();
@@ -179,7 +189,7 @@ public class ApexScreen extends Screen {
       var1.pose().popMatrix();
    }
 
-   private void drawPanel(GuiGraphics var1, float var2) {
+   private void drawPanel(Surface var1, float var2) {
       float var3 = this.cfg().num("cosm.opacity", 88) / 88.0F;
       Draw.roundedRectGradient(
          var1, this.px, this.py, this.pw, this.ph, this.rad() + 3, Theme.withAlpha(0xFF12141A, Math.min(1.0F, 0.82F * var3) * var2), Theme.withAlpha(0xFF12141A, Math.min(1.0F, 0.70F * var3) * var2)
@@ -188,7 +198,7 @@ public class ApexScreen extends Screen {
       Draw.roundedRect(var1, this.px + 1, this.py + 1, this.pw - 2, 1, 0, Theme.withAlpha(587202559, var2));
    }
 
-   private void drawHeader(GuiGraphics var1, float var2) {
+   private void drawHeader(Surface var1, float var2) {
       int var3 = this.px + 16;
       float var20 = 0.78F + 0.22F * (float)Math.sin(System.currentTimeMillis() / 700.0);
       Draw.roundedRect(var1, var3 + 1, this.py + 8, 9, 9, 4, Theme.withAlpha(-11214726, 0.16F * var20 * var2));
@@ -210,12 +220,12 @@ public class ApexScreen extends Screen {
       this.hits.add(new ApexScreen.Hit(var7, var8, var6, 14, () -> {
          this.press("upd");
          this.click();
-         Minecraft.getInstance().setScreen(new UpdateScreen(this));
+         Minecraft.getInstance().gui.setScreen(new UpdateScreen(this));
       }));
       var1.fill(this.px + 10, this.py + 34, this.px + this.pw - 10, this.py + 35, Theme.withAlpha(-14339541, var2));
    }
 
-   private void drawTabs(GuiGraphics var1, float var2) {
+   private void drawTabs(Surface var1, float var2) {
       int var3 = this.pw - 28;
       int var4 = 0;
 
@@ -275,7 +285,7 @@ public class ApexScreen extends Screen {
       var1.fill(this.px + 10, this.py + 58, this.px + this.pw - 10, this.py + 59, Theme.withAlpha(-14339541, 0.6F));
    }
 
-   private void drawSidebar(GuiGraphics var1, float var2) {
+   private void drawSidebar(Surface var1, float var2) {
       float var90 = Ease.clamp((float)(System.nanoTime() - this.tabSwitchNanos) / 1.5E8F, 0.0F, 1.0F);
       var1.pose().pushMatrix();
       var1.pose().translate((1.0F - var90 * var90 * (3.0F - 2.0F * var90)) * 12.0F, 0.0F);
@@ -346,7 +356,7 @@ public class ApexScreen extends Screen {
    }
 
    private void card(
-      GuiGraphics var1, int var2, int var3, int var4, int var5, int var6, String var7, String var8, boolean var9, String var10, float var11
+      Surface var1, int var2, int var3, int var4, int var5, int var6, String var7, String var8, boolean var9, String var10, float var11
    ) {
       boolean var12 = this.isHover(var2, var3, var4, var5);
       float var13 = Ease.approach(this.anim.getOrDefault(var10, 0.0F), var12 ? 1.0F : 0.0F, var11, 0.15F);
@@ -374,7 +384,7 @@ public class ApexScreen extends Screen {
       }));
    }
 
-   private void cardPreview(GuiGraphics var1, String var2, String var3, int var4, int var5, int var6, int var7, boolean var8) {
+   private void cardPreview(Surface var1, String var2, String var3, int var4, int var5, int var6, int var7, boolean var8) {
       int var9 = var8 ? Theme.ACCENT : -8421505;
       int var10 = var5 + var7 - 6;
       int var11 = var4 + var6 / 2;
@@ -412,12 +422,12 @@ public class ApexScreen extends Screen {
       }
    }
 
-   private void keyCap(GuiGraphics var1, int var2, int var3, int var4, int var5) {
+   private void keyCap(Surface var1, int var2, int var3, int var4, int var5) {
       Draw.roundedRect(var1, var2, var3, var4, var4, 2, 855638016);
       Draw.roundedBorder(var1, var2, var3, var4, var4, 2, Theme.withAlpha(var5, 0.8F));
    }
 
-   private void icon(GuiGraphics var1, int var2, int var3, int var4, int var5) {
+   private void icon(Surface var1, int var2, int var3, int var4, int var5) {
       switch (var2) {
          case 1:
             var1.fill(var3 + 2, var4, var3 + 10, var4 + 4, var5);
@@ -456,12 +466,12 @@ public class ApexScreen extends Screen {
       }
    }
 
-   private void drawPanelBody(GuiGraphics var1, float var2) {
+   private void drawPanelBody(Surface var1, float var2) {
       Draw.roundedRect(var1, this.panelX, this.panelY, this.panelW, this.panelH, this.rad(), Theme.withAlpha(0xFF101014, 0.46F * var2));
       Draw.roundedBorder(var1, this.panelX, this.panelY, this.panelW, this.panelH, this.rad(), Theme.withAlpha(-14339541, 0.8F));
    }
 
-   private void drawRows(GuiGraphics var1, float var2) {
+   private void drawRows(Surface var1, float var2) {
       float var90 = Ease.clamp((float)(System.nanoTime() - this.tabSwitchNanos) / 1.5E8F, 0.0F, 1.0F);
       var1.pose().pushMatrix();
       var1.pose().translate((1.0F - var90 * var90 * (3.0F - 2.0F * var90)) * 12.0F, 0.0F);
@@ -495,7 +505,7 @@ public class ApexScreen extends Screen {
       var1.pose().popMatrix();
    }
 
-   private void row(GuiGraphics var1, Settings.Def var2, int var3, int var4, int var5, int var6, float var7) {
+   private void row(Surface var1, Settings.Def var2, int var3, int var4, int var5, int var6, float var7) {
       boolean var8 = this.isHover(var3, var4, var5, var6);
       float var9 = Ease.approach(this.anim.getOrDefault("r" + var2.id, 0.0F), var8 ? 1.0F : 0.0F, var7, 0.15F);
       this.anim.put("r" + var2.id, var9);
@@ -615,9 +625,9 @@ public class ApexScreen extends Screen {
    private void runAction(Settings.Def var1) {
       if (var1.id.equals("bind.vanilla")) {
          Minecraft var2 = Minecraft.getInstance();
-         var2.setScreen(new OptionsScreen(this, var2.options));
+         var2.gui.setScreen(new OptionsScreen(this, var2.options));
       } else if (var1.id.equals("prof.update")) {
-         Minecraft.getInstance().setScreen(new UpdateScreen(this));
+         Minecraft.getInstance().gui.setScreen(new UpdateScreen(this));
       } else if (var1.id.equals("prof.save")) {
          ApexProfiles.save("profile-" + (this.profiles.size() + 1));
          this.profiles = ApexProfiles.list();
@@ -638,7 +648,7 @@ public class ApexScreen extends Screen {
       return var1;
    }
 
-   private void drawMods(GuiGraphics var1, long var2, float var4) {
+   private void drawMods(Surface var1, long var2, float var4) {
       int var5 = this.rx;
       int var6 = this.panelY + 7;
       int var7 = this.rw;
@@ -698,11 +708,11 @@ public class ApexScreen extends Screen {
 
       int var25 = this.panelY + this.panelH - 21;
       int var26b = (var7 - 6) / 2;
-      this.button(var1, "Download mods", var5, var25, var26b, 17, false, "downloadmods", () -> Minecraft.getInstance().setScreen(new ApexDownloadScreen(this)));
+      this.button(var1, "Download mods", var5, var25, var26b, 17, false, "downloadmods", () -> Minecraft.getInstance().gui.setScreen(new ApexDownloadScreen(this)));
       this.button(var1, "Open mods folder", var5 + var26b + 6, var25, var26b, 17, false, "openfolder", () -> ModsFolder.openFolder());
    }
 
-   private void modRow(GuiGraphics var1, ModEntry var2, int var3, int var4, int var5, int var6, float var7) {
+   private void modRow(Surface var1, ModEntry var2, int var3, int var4, int var5, int var6, float var7) {
       boolean var8 = this.isHover(var3, var4, var5, var6);
       float var9 = Ease.approach(this.anim.getOrDefault("m" + var2.fileName, 0.0F), var8 ? 1.0F : 0.0F, var7, 0.15F);
       this.anim.put("m" + var2.fileName, var9);
@@ -726,7 +736,7 @@ public class ApexScreen extends Screen {
       }));
    }
 
-   private void drawProfiles(GuiGraphics var1, float var2) {
+   private void drawProfiles(Surface var1, float var2) {
       int var3 = this.panelY + 7;
       byte var4 = 26;
       int var5 = this.rx;
@@ -771,7 +781,7 @@ public class ApexScreen extends Screen {
       });
    }
 
-   private void drawFooter(GuiGraphics var1, float var2) {
+   private void drawFooter(Surface var1, float var2) {
       int var3 = this.py + this.ph - (this.compact ? 24 : 30);
       int var4 = this.compact ? 16 : 18;
       int var5 = this.compact ? 84 : 100;
@@ -780,7 +790,7 @@ public class ApexScreen extends Screen {
          ApexMenu.config.save();
          ApexMenu.applyRuntimeSettings();
       });
-      this.button(var1, "BACK TO MENU", this.px + this.pw - 12 - var5, var3, var5, var4, false, "back", () -> Minecraft.getInstance().setScreen(new net.minecraft.client.gui.screens.TitleScreen()));
+      this.button(var1, "BACK TO MENU", this.px + this.pw - 12 - var5, var3, var5, var4, false, "back", () -> Minecraft.getInstance().gui.setScreen(new net.minecraft.client.gui.screens.TitleScreen()));
       int var6 = this.px + this.pw - 12 - var5 * 2 - 6;
       this.button(var1, "SAVE & APPLY", var6, var3, var5, var4, true, "save", () -> {
          ApexMenu.config.save();
@@ -800,7 +810,7 @@ public class ApexScreen extends Screen {
       Draw.textCentered(var1, this.font, "ON", var9 + var7 / 2, var10 + 1, -11214726);
    }
 
-   private void button(GuiGraphics var1, String var2, int var3, int var4, int var5, int var6, boolean var7, String var8, Runnable var9) {
+   private void button(Surface var1, String var2, int var3, int var4, int var5, int var6, boolean var7, String var8, Runnable var9) {
       boolean var10 = this.isHover(var3, var4, var5, var6);
       float var11 = Ease.approach(this.anim.getOrDefault("b" + var8, 0.0F), var10 ? 1.0F : 0.0F, 0.016F, 0.15F);
       this.anim.put("b" + var8, var11);
@@ -990,7 +1000,7 @@ public class ApexScreen extends Screen {
    @Override
    public void onClose() {
       ApexMenu.config.save();
-      Minecraft.getInstance().setScreen(new ApexPauseScreen());
+      Minecraft.getInstance().gui.setScreen(new ApexPauseScreen());
    }
 
    @Override

@@ -1,13 +1,15 @@
 package com.apex.menu.ui;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.apex.menu.ui.Surface;
+import com.apex.menu.ui.Surface26;
 
 public final class Draw {
    private Draw() {
    }
 
-   public static void roundedRect(GuiGraphics var0, int var1, int var2, int var3, int var4, int var5, int var6) {
+   public static void roundedRect(Surface var0, int var1, int var2, int var3, int var4, int var5, int var6) {
       if (var3 > 0 && var4 > 0) {
          var5 = Math.min(var5, Math.min(var3 / 2, var4 / 2));
          if (var5 <= 0) {
@@ -32,7 +34,7 @@ public final class Draw {
       }
    }
 
-   public static void roundedRectGradient(GuiGraphics var0, int var1, int var2, int var3, int var4, int var5, int var6, int var7) {
+   public static void roundedRectGradient(Surface var0, int var1, int var2, int var3, int var4, int var5, int var6, int var7) {
       if (var3 > 0 && var4 > 0) {
          int var8 = Math.min(var5, Math.min(var3 / 2, var4 / 2));
          var0.fillGradient(var1, var2 + var8, var1 + var3, var2 + var4 - var8, var6, var7);
@@ -52,7 +54,7 @@ public final class Draw {
       }
    }
 
-   public static void roundedBorder(GuiGraphics var0, int var1, int var2, int var3, int var4, int var5, int var6) {
+   public static void roundedBorder(Surface var0, int var1, int var2, int var3, int var4, int var5, int var6) {
       if (var3 > 1 && var4 > 1) {
          int var7 = Math.min(var5, Math.min(var3 / 2, var4 / 2));
          var0.fill(var1 + var7, var2, var1 + var3 - var7, var2 + 1, var6);
@@ -78,7 +80,7 @@ public final class Draw {
       return (int)Math.round(var0 - var4);
    }
 
-   public static void toggle(GuiGraphics var0, int var1, int var2, int var3, int var4, float var5, float var6) {
+   public static void toggle(Surface var0, int var1, int var2, int var3, int var4, float var5, float var6) {
       int var7 = Theme.mix(-14406104, Theme.withAlpha(Theme.ACCENT, 1.0F), var5);
       if (var5 > 0.01F) {
          roundedRect(var0, var1 - 1, var2 - 1, var3 + 2, var4 + 2, (var4 + 2) / 2, Theme.withAlpha(1431625850, 0.35F + 0.45F * var5));
@@ -94,7 +96,7 @@ public final class Draw {
       roundedRect(var0, var9, var2 + 2, var8, var8, var8 / 2, Theme.mix(-8615296, -1, var5));
    }
 
-   public static void triangle(GuiGraphics var0, int var1, int var2, int var3, int var4) {
+   public static void triangle(Surface var0, int var1, int var2, int var3, int var4) {
       for (int var5 = 0; var5 < var3; var5++) {
          int var6 = (var5 + 1) / 2;
          var0.fill(var1 - var6, var2 + var5, var1 + var6 + 1, var2 + var5 + 1, var4);
@@ -124,15 +126,15 @@ public final class Draw {
       }
    }
 
-   public static void text(GuiGraphics var0, Font var1, String var2, int var3, int var4, int var5) {
+   public static void text(Surface var0, Font var1, String var2, int var3, int var4, int var5) {
       var0.drawString(var1, var2, var3, var4, var5);
    }
 
-   public static void textCentered(GuiGraphics var0, Font var1, String var2, int var3, int var4, int var5) {
+   public static void textCentered(Surface var0, Font var1, String var2, int var3, int var4, int var5) {
       var0.drawString(var1, var2, var3 - var1.width(var2) / 2, var4, var5);
    }
 
-   public static void textRight(GuiGraphics var0, Font var1, String var2, int var3, int var4, int var5) {
+   public static void textRight(Surface var0, Font var1, String var2, int var3, int var4, int var5) {
       var0.drawString(var1, var2, var3 - var1.width(var2), var4, var5);
    }
 }

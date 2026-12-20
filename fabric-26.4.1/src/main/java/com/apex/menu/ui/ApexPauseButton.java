@@ -2,7 +2,9 @@ package com.apex.menu.ui;
 
 import com.apex.menu.ApexScreen;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.apex.menu.ui.Surface;
+import com.apex.menu.ui.Surface26;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -19,7 +21,11 @@ public class ApexPauseButton extends AbstractWidget {
    }
 
    @Override
-   protected void renderWidget(GuiGraphics var1, int rmx, int rmy, float rpt) {
+   protected void extractWidgetRenderState(GuiGraphicsExtractor ext) {
+      Surface var1 = new Surface26(ext);
+      int rmx = ext.mouseX();
+      int rmy = ext.mouseY();
+      float rpt = ext.partialTicks();
       float var2 = this.isHovered() ? 1.0F : 0.0F;
       this.hover = Ease.approach(this.hover, var2, 0.016F, 0.14F);
       Draw.roundedRect(var1, this.getX(), this.getY(), this.width, this.height, 5, -1341517299);
@@ -36,8 +42,8 @@ public class ApexPauseButton extends AbstractWidget {
    @Override
    public void onClick(MouseButtonEvent var1, boolean var2) {
       Minecraft var3 = Minecraft.getInstance();
-      var3.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
-      var3.setScreen(new ApexScreen());
+      var3.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F, 1.0F));
+      var3.gui.setScreen(new ApexScreen());
    }
 
    @Override
