@@ -236,7 +236,9 @@ BACK_X=708; BACK_Y=387
 
 # pause screen
 shot still-pause
-# open the APEX settings screen
+# open the APEX settings screen. At guiScale 2 the button sits lower than the
+# centre mapping predicts: 222 was measured on the scale-2 pause still.
+if [ "$GUISCALE" = "2" ]; then SETTINGS_BTN_Y=222; fi
 click_at $SETTINGS_BTN_X $SETTINGS_BTN_Y; sleep 3
 shot still-settings
 
