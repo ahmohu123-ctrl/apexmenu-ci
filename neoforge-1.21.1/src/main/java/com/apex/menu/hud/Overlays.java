@@ -41,6 +41,10 @@ public final class Overlays {
 
    public static void render(GuiGraphics var0) {
       Minecraft var1 = Minecraft.getInstance();
+      if (var1.level == null || var1.player == null || var1.screen != null || var1.options.hideGui) {
+         return;
+      }
+
       if (var1.player != null) {
          Font var2 = var1.font;
          int var3 = var0.guiWidth();

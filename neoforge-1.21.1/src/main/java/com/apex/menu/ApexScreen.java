@@ -55,6 +55,7 @@ public class ApexScreen extends Screen {
    private int rx;
    private int rw;
    private boolean compact;
+   private long savedNanos;
    private GuiGraphics gfx;
    private int gfxMouseX;
    private float uiScale = 1.0F;
@@ -107,6 +108,11 @@ public class ApexScreen extends Screen {
       this.panelH = this.contentH;
       this.rx = this.panelX + 7;
       this.rw = this.panelW - 14;
+      System.out.println("[APEX LAYOUT] screen=" + this.width + "x" + this.height
+         + " uiScale=" + this.uiScale + " pw=" + this.pw + " ph=" + this.ph
+         + " panelX=" + this.panelX + " panelW=" + this.panelW + " panelH=" + this.panelH
+         + " rx=" + this.rx + " rw=" + this.rw + " compact=" + this.compact
+         + " tab=" + this.tab + " defs=" + Settings.defs(this.tab).size());
    }
 
    @Override
@@ -773,7 +779,12 @@ public class ApexScreen extends Screen {
          ApexMenu.config.save();
          ApexMenu.applyRuntimeSettings();
          this.press("save");
+         this.savedNanos = System.nanoTime();
+         System.out.println("[APEX SAVE] saved and applied");
       });
+      if (this.savedNanos > 0L && (System.nanoTime() - this.savedNanos) < 2000000000L) {
+         Draw.textCentered(var1, this.font, "Saved and applied", this.px + this.pw / 2, var3 - 11, -14814780);
+      }
       int var7 = 16;
       int var8 = 10;
       int var9 = var6 + var5 - var7 - 6;
