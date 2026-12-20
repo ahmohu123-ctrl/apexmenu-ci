@@ -160,37 +160,42 @@ sleep 2
 xdotool key Escape; sleep 6
 scrot -o -a "$GEOM" "$SHOTS/still-pause.png" 2>/dev/null || true
 
-# target: the green APEX CLIENT SETTINGS button, window-relative 427,217
-# (854x480, guiScale 1, measured on still-pause.png)
-CLICK_X=427; CLICK_Y=217
+# The game only takes pointer events: the window must hold input focus
+# (windowactivate needs a WM and there is none on the runner) and the click is
+# then sent at absolute screen coordinates, window origin + offset.
+click_at() { # x y
+  xdotool windowfocus "$W" 2>/dev/null
+  xdotool mousemove $((X + $1)) $((Y + $2))
+  sleep 0.3
+  xdotool click 1
+  sleep 1
+}
+shot() { scrot -o -a "$GEOM" "$SHOTS/$1.png" 2>/dev/null || true; }
 
-# (1) focused window + absolute pointer
-xdotool windowfocus "$W" 2>/dev/null; sleep 1
-xdotool mousemove $((X+CLICK_X)) $((Y+CLICK_Y)); sleep 0.3
-xdotool click 1; sleep 4
-scrot -o -a "$GEOM" "$SHOTS/still-settings-abs.png" 2>/dev/null || true
+# 854x480, guiScale 1, every coordinate measured on the stills
+SETTINGS_BTN_X=427; SETTINGS_BTN_Y=217
+TAB_Y=118
+MODS_X=205; HUD_X=252; PERF_X=326; KEYS_X=391; BINDS_X=509; PROFILES_X=560
+FPS_ITEM_X=148; FPS_ITEM_Y=243
+BACK_X=708; BACK_Y=387
 
-# (2) window-addressed (XSendEvent, needs no WM and no focus)
-xdotool mousemove --window "$W" $CLICK_X $CLICK_Y; sleep 0.3
-xdotool click --window "$W" 1 2>/dev/null || xdotool click 1; sleep 4
-scrot -o -a "$GEOM" "$SHOTS/still-settings-win.png" 2>/dev/null || true
+# pause screen
+shot still-pause
+# open the APEX settings screen
+click_at $SETTINGS_BTN_X $SETTINGS_BTN_Y; sleep 3
+shot still-settings
 
-# (3) keyboard, as a last resort on the same frame
-xdotool key Tab; sleep 1
-xdotool key Tab; sleep 2
-xdotool key Return; sleep 5
-scrot -o -a "$GEOM" "$SHOTS/still-settings.png" 2>/dev/null || true
-
-xdotool key Escape; sleep 1
-kill $FPID 2>/dev/null
-sleep 0.5
-
-# did any of the three change the picture?
-for f in still-settings-abs still-settings-win still-settings; do
-  if [ -f "$SHOTS/$f.png" ] && [ -f "$SHOTS/still-pause.png" ]; then
-    if cmp -s "$SHOTS/$f.png" "$SHOTS/still-pause.png"; then echo "$f: identical to pause"; else echo "$f: DIFFERS from pause"; fi
-  fi
-done
+# walk the tabs
+click_at $HUD_X $TAB_Y; sleep 2; shot still-hud
+click_at $PERF_X $TAB_Y; sleep 2; shot still-performance
+click_at $KEYS_X $TAB_Y; sleep 2; shot still-keystrokes
+click_at $BINDS_X $TAB_Y; sleep 2; shot still-keybinds
+click_at $MODS_X $TAB_Y; sleep 2; shot still-mods
+# the FPS Counter item in the left column
+click_at $FPS_ITEM_X $FPS_ITEM_Y; sleep 2; shot still-fps
+# back to the pause screen, then back into the world
+click_at $BACK_X $BACK_Y; sleep 2; shot still-back
+xdotool key Escape; sleep 2
 
 N=$(ls "$FRAMES"/*.png 2>/dev/null | wc -l)
 echo "frames captured: $N"
