@@ -5,6 +5,7 @@ import com.apex.menu.ApexScreen;
 import com.apex.menu.hud.Overlays;
 import com.apex.menu.ui.Surface;
 import com.apex.menu.ui.Surface26;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
@@ -22,7 +23,7 @@ public class HudMixin {
    // the vanilla HUD - hotbar, hearts, the lot - is extracted behind a screen, so
    // a translucent panel let it read straight through the footer
    @Inject(method = {"extractRenderState"}, at = {@At("HEAD")}, cancellable = true)
-   private void apex$hideVanillaHud(GuiGraphicsExtractor var1, CallbackInfo var3) {
+   private void apex$hideVanillaHud(GuiGraphicsExtractor var1, DeltaTracker var2, CallbackInfo var3) {
       Minecraft var4 = Minecraft.getInstance();
       if (var4 != null && (var4.gui.screen() instanceof ApexScreen || var4.gui.screen() instanceof ApexPauseScreen)) {
          var3.cancel();
@@ -30,7 +31,7 @@ public class HudMixin {
    }
 
    @Inject(method = {"extractRenderState"}, at = {@At("TAIL")})
-   private void apex$renderOverlays(GuiGraphicsExtractor var1, CallbackInfo var3) {
+   private void apex$renderOverlays(GuiGraphicsExtractor var1, DeltaTracker var2, CallbackInfo var3) {
       Surface var2 = new Surface26(var1);
       Overlays.render(var2);
    }
