@@ -283,9 +283,9 @@ public class ApexDownloadScreen extends Screen {
    }
 
    @Override
-   public boolean mouseScrolled(double var1, double var3, double var5, double var7) {
+   public boolean mouseScrolled(double var1, double var3, double var5, double scrollY) {
       int var7 = Math.max(0, this.results.size() * 22 - (this.ph - 86));
-      this.scroll = (int)Ease.clamp((float)this.scroll - (float)var7 * 22.0F, 0.0F, (float)var7);
+      this.scroll = (int)Ease.clamp((float)this.scroll - (float)scrollY * 22.0F, 0.0F, (float)var7);
       return true;
    }
 
