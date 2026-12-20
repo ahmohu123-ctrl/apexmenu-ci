@@ -53,4 +53,5 @@ jobs:
           path: |
             shots/**
             /tmp/client-*.log
+            ${{ inputs.tree }}/build/libs/*.jar
           if-no-files-found: warn
