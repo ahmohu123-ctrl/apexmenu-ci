@@ -156,7 +156,7 @@ public class ApexPauseScreen extends Screen {
       var1.pose().translate(var3, var4);
       var1.pose().scale(var5, var5);
       var1.pose().translate(-var3, -var4);
-      Draw.roundedRectGradient(var1, this.px, this.py, this.pw, this.ph, 8, Theme.withAlpha(0xFF12141A, 0.50F * var2), Theme.withAlpha(0xFF12141A, 0.35F * var2));
+      Draw.roundedRectGradient(var1, this.px, this.py, this.pw, this.ph, 8, Theme.withAlpha(0xFF12141A, 0.86F * var2), Theme.withAlpha(0xFF12141A, 0.74F * var2));
       Draw.roundedRect(var1, this.px + 1, this.py + 1, this.pw - 2, 1, 0, Theme.withAlpha(872415231, var2));
       Draw.roundedBorder(var1, this.px, this.py, this.pw, this.ph, 8, Theme.withAlpha(-14339541, var2));
       Draw.roundedBorder(var1, this.px - 1, this.py - 1, this.pw + 2, this.ph + 2, 9, Theme.withAlpha(575987834, var2));
