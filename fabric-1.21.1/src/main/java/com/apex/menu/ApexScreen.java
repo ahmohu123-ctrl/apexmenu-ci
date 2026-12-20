@@ -112,7 +112,8 @@ public class ApexScreen extends Screen {
          + " uiScale=" + this.uiScale + " pw=" + this.pw + " ph=" + this.ph
          + " panelX=" + this.panelX + " panelW=" + this.panelW + " panelH=" + this.panelH
          + " rx=" + this.rx + " rw=" + this.rw + " compact=" + this.compact
-         + " tab=" + this.tab + " defs=" + Settings.defs(this.tab).size());
+         + " tab=" + this.tab + " defs=" + Settings.defs(this.tab).size()
+         + " cls=" + ApexScreen.class.getName() + " origin=" + String.valueOf(ApexScreen.class.getResource("/com/apex/menu/ApexScreen.class")));
    }
 
    @Override
