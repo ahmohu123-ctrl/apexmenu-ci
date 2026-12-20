@@ -26,9 +26,14 @@ GOT=$(stat -c%s "$WORK/libs/minecraft-client.jar")
 [ "$GOT" = "$CLIENT_SIZE" ] || { echo "::error::client jar is $GOT bytes, expected $CLIENT_SIZE"; exit 1; }
 
 get() { # url, target-name
-  if [ ! -s "$WORK/libs/$2" ]; then
-    curl -sfL "$1" -o "$WORK/libs/$2" || { echo "::error::could not fetch $2 from $1"; exit 1; }
-  fi
+  if [ -s "$WORK/libs/$2" ]; then return; fi
+  for attempt in 1 2 3; do
+    if curl -sfL --retry 2 --retry-delay 3 "$1" -o "$WORK/libs/$2" && [ -s "$WORK/libs/$2" ]; then return; fi
+    echo "retry $attempt for $2"
+    sleep 3
+  done
+  echo "::error::could not fetch $2 from $1"
+  exit 1
 }
 get "https://maven.fabricmc.net/net/fabricmc/fabric-loader/0.20.1/fabric-loader-0.20.1.jar" fabric-loader.jar
 get "https://maven.fabricmc.net/net/fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/sponge-mixin-0.17.5+mixin.0.8.7.jar" sponge-mixin.jar
