@@ -126,6 +126,9 @@ public class ApexScreen extends Screen {
 
    @Override
    public void render(GuiGraphics var1, int mouseX, int mouseY, float partialTick) {
+      // the blur the config promises: this screen draws its own widgets, so it
+      // never called super.render and the setting was never read
+      this.renderBackground(var1, mouseX, mouseY, partialTick);
       var1.pose().pushPose();
       var1.pose().scale(this.uiScale, this.uiScale, 1.0F);
       long var2 = System.nanoTime();
