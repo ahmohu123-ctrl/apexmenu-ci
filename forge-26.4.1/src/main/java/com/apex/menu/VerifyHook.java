@@ -24,6 +24,7 @@ public final class VerifyHook {
    private static boolean started;
    private static boolean worldTried;
    private static int stage;
+   private static boolean heartbeat;
 
    private VerifyHook() {
    }
@@ -93,6 +94,12 @@ public final class VerifyHook {
 
    private static void step(Minecraft var0) {
       try {
+         if (!heartbeat) {
+            heartbeat = true;
+            Object var9 = null;
+            try { var9 = var0.gui == null ? "gui null" : String.valueOf(var0.gui.screen()); } catch (Throwable var10) { var9 = "screen threw " + var10; }
+            System.out.println("[apex-verify] heartbeat: screen=" + var9);
+         }
          if (stage == 0) {
             // A client started straight into a world (quickPlay, or the launcher's own
             // launch) never shows a TitleScreen, and the old check waited for one

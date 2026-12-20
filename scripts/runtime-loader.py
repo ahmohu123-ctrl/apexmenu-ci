@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""Assemble a runnable 26.x Forge/NeoForge client from Mojang's and the loader's own metadata.
+
+The fabric tree is assembled by scripts/runtime-2641.py; a loader tree needs the
+loader on top of the same vanilla client. This does it the way the official
+launcher does: vanilla version json -> client jar, libraries and assets, then the
+loader's own installer, then the libraries the installed profile adds.
+
+It writes /tmp/launch-<loader>-<mcver>.sh, which starts the client in
+<workdir>/game and passes any extra arguments through to the game.
+
+    python3 scripts/runtime-loader.py <loader> <mcver> <loaderver> <workdir> <modjar>...
+"""
+import json, os, subprocess, sys, urllib.request, concurrent.futures
+
+LOADER, MCVER, LOADERVER, WORK = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+MODJARS = sys.argv[5:]
+LIBS = os.path.join(WORK, "libraries")
+ASSETS = os.path.join(WORK, "assets")
+GAME = os.path.join(WORK, "game")
+VERS = os.path.join(WORK, "versions")
+for d in (LIBS, ASSETS, GAME, VERS, os.path.join(GAME, "mods")):
+    os.makedirs(d, exist_ok=True)
+
+INSTALLER_URL = {
+    "forge": "https://maven.minecraftforge.net/net/minecraftforge/forge/%s-%s/forge-%s-%s-installer.jar",
+    "neoforge": "https://maven.neoforged.net/releases/net/neoforged/neoforge/%s/neoforge-%s-installer.jar",
+}[LOADER]
+
+
+def fetch(url, path, expect=None):
+    if os.path.exists(path) and (expect is None or os.path.getsize(path) == expect):
+        return path
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(url, timeout=90) as r, open(path, "wb") as f:
+                f.write(r.read())
+            if expect is not None and os.path.getsize(path) != expect:
+                raise IOError("size %d != %d" % (os.path.getsize(path), expect))
+            return path
+        except Exception:
+            if attempt == 3:
+                raise
+    return path
+
+
+def allowed(rules):
+    if not rules:
+        return True
+    ok = False
+    for r in rules:
+        match = True
+        osr = r.get("os") or {}
+        if "name" in osr and osr["name"] != "linux":
+            match = False
+        if "arch" in osr and osr["arch"] not in ("x86_64", "amd64"):
+            match = False
+        if r.get("features"):
+            match = False
+        if match:
+            ok = r.get("action") == "allow"
+    return ok
+
+
+def lib_paths(liblist):
+    out = []
+    for lib in liblist:
+        if not allowed(lib.get("rules")):
+            continue
+        art = (lib.get("downloads") or {}).get("artifact")
+        if not art or not art.get("url"):
+            continue
+        out.append((art["url"], os.path.join(LIBS, art["path"]), art.get("size")))
+    return out
+
+
+# ---- vanilla
+man = json.load(urllib.request.urlopen(
+    "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json", timeout=90))
+vurl = next(v["url"] for v in man["versions"] if v["id"] == MCVER)
+vj = json.load(urllib.request.urlopen(vurl, timeout=90))
+vdir = os.path.join(VERS, MCVER)
+os.makedirs(vdir, exist_ok=True)
+client = vj["downloads"]["client"]
+client_jar = fetch(client["url"], os.path.join(vdir, MCVER + ".jar"), client["size"])
+json.dump(vj, open(os.path.join(vdir, MCVER + ".json"), "w"))
+print("[loader-runtime] vanilla %s client %d bytes" % (MCVER, os.path.getsize(client_jar)))
+json.dump({"profiles": {}, "settings": {}, "version": 3},
+          open(os.path.join(WORK, "launcher_profiles.json"), "w"))
+
+want = lib_paths(vj["libraries"])
+ai = vj["assetIndex"]
+index_path = fetch(ai["url"], os.path.join(ASSETS, "indexes", ai["id"] + ".json"))
+index = json.load(open(index_path))
+objs = [("https://resources.download.minecraft.net/%s/%s" % (o["hash"][:2], o["hash"]),
+         os.path.join(ASSETS, "objects", o["hash"][:2], o["hash"]), o.get("size"))
+        for o in index["objects"].values()]
+print("[loader-runtime] %d libraries, %d asset objects" % (len(want), len(objs)))
+with concurrent.futures.ThreadPoolExecutor(max_workers=24) as ex:
+    list(ex.map(lambda a: fetch(*a), want + objs))
+
+# ---- the loader's own installer
+if LOADER == "forge":
+    url = INSTALLER_URL % (MCVER, LOADERVER, MCVER, LOADERVER)
+else:
+    url = INSTALLER_URL % (LOADERVER, LOADERVER)
+installer = fetch(url, os.path.join(WORK, "installer-%s.jar" % LOADER))
+print("[loader-runtime] installer %d bytes" % os.path.getsize(installer))
+rc = subprocess.call(["java", "-jar", installer, "--installClient", WORK])
+print("[loader-runtime] installer exit %d" % rc)
+if rc != 0:
+    sys.exit("the %s installer failed" % LOADER)
+
+# ---- the profile it installed
+prefix = "%s-%s-" % (MCVER, LOADER)
+profiles = [d for d in os.listdir(VERS) if d.startswith(prefix)]
+if not profiles:
+    sys.exit("no %s profile under %s" % (LOADER, VERS))
+prof = sorted(profiles)[-1]
+pj = json.load(open(os.path.join(VERS, prof, prof + ".json")))
+print("[loader-runtime] profile %s (%d libraries)" % (prof, len(pj.get("libraries", []))))
+with concurrent.futures.ThreadPoolExecutor(max_workers=24) as ex:
+    list(ex.map(lambda a: fetch(*a), lib_paths(pj.get("libraries", []))))
+
+cp = [os.path.join(LIBS, (l.get("downloads") or {})["artifact"]["path"])
+      for l in pj.get("libraries", []) + vj["libraries"]
+      if allowed(l.get("rules")) and (l.get("downloads") or {}).get("artifact")
+      and os.path.exists(os.path.join(LIBS, (l.get("downloads") or {})["artifact"]["path"]))]
+cp.append(client_jar)
+seen, ordered = set(), []
+for p in cp:
+    if p not in seen:
+        seen.add(p)
+        ordered.append(p)
+
+for jar in MODJARS:
+    if os.path.exists(jar):
+        subprocess.check_call(["cp", jar, os.path.join(GAME, "mods")])
+        print("[loader-runtime] mod %s -> %s" % (jar, os.path.join(GAME, "mods")))
+
+open(os.path.join(GAME, "options.txt"), "w").write(
+    "version:3955\nguiScale:1\noverrideWidth:854\noverrideHeight:480\n"
+    "onboardAccessibility:false\ntutorialStep:none\nskipMultiplayerWarning:true\n"
+    "narrator:0\npauseOnLostFocus:false\n")
+
+main = pj["mainClass"]
+fml = []
+for k, v in (("forgeVersion", LOADERVER), ("mcVersion", MCVER)):
+    fml += ["--fml." + k, v]
+fml += ["--fml.forgeGroup", "net.minecraftforge", "--fml.mcpVersion", MCVER]
+
+args = [
+    "java", "-Xmx2g", "-Djava.net.preferIPv6Addresses=system",
+    "-XX:+UseCompactObjectHeaders", "-XX:StackShadowPages=32",
+    "-cp", ":".join(ordered), main,
+    "--launchTarget", "%s_client" % LOADER,
+] + fml + [
+    "--username", "Apex", "--version", prof, "--gameDir", GAME,
+    "--assetsDir", ASSETS, "--assetIndex", str(ai["id"]),
+    "--uuid", "00000000000000000000000000000001", "--accessToken", "0",
+    "--clientId", "0", "--xuid", "0", "--userType", "legacy", "--versionType", "release",
+]
+
+script = "/tmp/launch-%s-%s.sh" % (LOADER, MCVER)
+with open(script, "w") as f:
+    f.write("#!/bin/bash\ncd %s\nexec %s \"$@\"\n" % (
+        GAME, " ".join("'%s'" % a.replace("'", "'\\''") for a in args)))
+os.chmod(script, 0o755)
+print("[loader-runtime] wrote %s (%d classpath entries)" % (script, len(ordered)))
