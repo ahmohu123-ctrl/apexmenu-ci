@@ -116,7 +116,6 @@ public class ApexPauseScreen extends Screen {
    @Override
    public void renderBackground(GuiGraphics var1, int mouseX, int mouseY, float partialTick) {
       super.renderBackground(var1, mouseX, mouseY, partialTick);
-      var1.fill(0, 0, this.width, this.height, 872415232);
    }
 
    @Override
@@ -137,8 +136,7 @@ public class ApexPauseScreen extends Screen {
       var1.pose().translate(var3, var4, 0.0F);
       var1.pose().scale(var5, var5, 1.0F);
       var1.pose().translate(-var3, -var4, 0.0F);
-      Draw.roundedRect(var1, this.px + 2, this.py + 6, this.pw - 4, this.ph - 2, 10, 1426063360);
-      Draw.roundedRectGradient(var1, this.px, this.py, this.pw, this.ph, 8, Theme.withAlpha(-301264369, 0.62F * var2), Theme.withAlpha(-234419447, 0.62F * var2));
+      Draw.roundedRectGradient(var1, this.px, this.py, this.pw, this.ph, 8, Theme.withAlpha(0xFF12141A, 0.50F * var2), Theme.withAlpha(0xFF12141A, 0.35F * var2));
       Draw.roundedRect(var1, this.px + 1, this.py + 1, this.pw - 2, 1, 0, Theme.withAlpha(872415231, var2));
       Draw.roundedBorder(var1, this.px, this.py, this.pw, this.ph, 8, Theme.withAlpha(-14339541, var2));
       Draw.roundedBorder(var1, this.px - 1, this.py - 1, this.pw + 2, this.ph + 2, 9, Theme.withAlpha(575987834, var2));

@@ -112,7 +112,6 @@ public class ApexScreen extends Screen {
          super.renderBackground(var1);
       }
 
-      var1.fill(0, 0, this.width, this.height, 872415232);
    }
 
    @Override
@@ -162,9 +161,8 @@ public class ApexScreen extends Screen {
 
    private void drawPanel(GuiGraphics var1, float var2) {
       float var3 = this.cfg().num("cosm.opacity", 88) / 100.0F;
-      Draw.roundedRect(var1, this.px + 1, this.py + 4, this.pw - 2, this.ph - 2, this.rad() + 3, 1426063360);
       Draw.roundedRectGradient(
-         var1, this.px, this.py, this.pw, this.ph, this.rad() + 3, Theme.withAlpha(-234089968, 0.62F * var2), Theme.withAlpha(-234485240, 0.62F * var2)
+         var1, this.px, this.py, this.pw, this.ph, this.rad() + 3, Theme.withAlpha(0xFF12141A, 0.82F * var2), Theme.withAlpha(0xFF12141A, 0.70F * var2)
       );
       Draw.roundedBorder(var1, this.px, this.py, this.pw, this.ph, this.rad() + 3, Theme.withAlpha(-14339541, var2));
       Draw.roundedRect(var1, this.px + 1, this.py + 1, this.pw - 2, 1, 0, Theme.withAlpha(587202559, var2));
