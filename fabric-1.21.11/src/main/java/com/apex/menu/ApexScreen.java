@@ -12,9 +12,6 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -60,6 +57,7 @@ public class ApexScreen extends Screen {
    private boolean compact;
    private GuiGraphics gfx;
    private int gfxMouseX;
+   private float uiScale = 1.0F;
    private int gfxMouseY;
 
    public ApexScreen() {
@@ -90,10 +88,12 @@ public class ApexScreen extends Screen {
    }
 
    private void computeLayout() {
-      this.pw = Math.min(this.width - 20, 690);
-      this.ph = Math.min(this.height - 14, 336);
-      this.px = (this.width - this.pw) / 2;
-      this.py = (this.height - this.ph) / 2;
+      float var0s = Math.min(1.0F, Math.min((this.width - 24.0F) / 690.0F, (this.height - 16.0F) / 336.0F));
+      this.uiScale = var0s;
+      this.pw = 690;
+      this.ph = 336;
+      this.px = (int)((this.width / var0s - 690.0F) / 2.0F);
+      this.py = (int)((this.height / var0s - 336.0F) / 2.0F);
       this.compact = this.ph < 250 || this.pw < 420;
       this.contentY = this.py + (this.compact ? 60 : 66);
       this.contentH = this.ph - (this.contentY - this.py) - (this.compact ? 26 : 32);
@@ -112,20 +112,22 @@ public class ApexScreen extends Screen {
    @Override
    public void renderBackground(GuiGraphics var1, int mouseX, int mouseY, float partialTick) {
       if (this.cfg().bool("cosm.blur", true)) {
-         super.renderBackground(var1, mouseX, mouseY, partialTick);
+         super.renderBackground(var1);
       }
 
    }
 
    @Override
    public void render(GuiGraphics var1, int mouseX, int mouseY, float partialTick) {
+      var1.pose().pushMatrix();
+      var1.pose().scale(this.uiScale, this.uiScale);
       long var2 = System.nanoTime();
       float var4 = this.lastNanos == 0L ? 0.016F : Math.min(0.05F, (float)(var2 - this.lastNanos) / 1.0E9F);
       this.lastNanos = var2;
       this.computeLayout();
       this.gfx = var1;
-      this.gfxMouseX = mouseX;
-      this.gfxMouseY = mouseY;
+      this.gfxMouseX = (int)(mouseX / this.uiScale);
+      this.gfxMouseY = (int)(mouseY / this.uiScale);
       boolean var5 = this.cfg().bool("perf.anim", true);
       float var6 = var5 ? Ease.outCubic(Math.min(1.0F, (float)(var2 - this.openNanos) / 2.0E8F)) : 1.0F;
       this.hits.clear();
@@ -160,6 +162,8 @@ public class ApexScreen extends Screen {
       if (Math.abs(this.scroll - this.scrollTarget) < 0.2F) {
          this.scroll = this.scrollTarget;
       }
+   
+      var1.pose().popMatrix();
    }
 
    private void drawPanel(GuiGraphics var1, float var2) {
@@ -456,7 +460,7 @@ public class ApexScreen extends Screen {
       int var7 = this.panelH - 12;
       float var8 = Math.max(0, var6 - var7);
       this.scrollTarget = Ease.clamp(this.scrollTarget, 0.0F, var8);
-      var1.enableScissor(this.rx, this.panelY + 6, this.rx + this.rw, this.panelY + 6 + var7);
+      var1.enableScissor((int)(this.rx * this.uiScale), (int)((this.panelY + 6) * this.uiScale), (int)((this.rx + this.rw) * this.uiScale), (int)((this.panelY + 6 + var7) * this.uiScale));
       int var9 = this.panelY + 6 - Math.round(this.scroll);
 
       for (Settings.Def var11 : var3) {
@@ -660,7 +664,7 @@ public class ApexScreen extends Screen {
       int var16 = var21.size() * (var14 + var15);
       float var17 = Math.max(0, var16 - var23);
       this.scrollTarget = Ease.clamp(this.scrollTarget, 0.0F, var17);
-      var1.enableScissor(var5, var22, var5 + var7, var22 + var23);
+      var1.enableScissor((int)(var5 * this.uiScale), (int)(var22 * this.uiScale), (int)((var5 + var7) * this.uiScale), (int)((var22 + var23) * this.uiScale));
       int var18 = var22 - Math.round(this.scroll);
 
       for (ModEntry var20 : var21) {
@@ -852,10 +856,10 @@ public class ApexScreen extends Screen {
    }
 
    @Override
-   public boolean mouseClicked(MouseButtonEvent var1, boolean var2) {
-      if (var1.button() == 0) {
-         double var3 = var1.x();
-         double var5 = var1.y();
+   public boolean mouseClicked(double mouseX, double mouseY, int button) {
+      if (button == 0) {
+         double var3 = mouseX / this.uiScale;
+         double var5 = mouseY / this.uiScale;
          boolean var7 = this.searchFocused;
          this.searchFocused = false;
 
@@ -872,30 +876,30 @@ public class ApexScreen extends Screen {
          }
       }
 
-      return super.mouseClicked(var1, var2);
+      return super.mouseClicked(mouseX, mouseY, button);
    }
 
    @Override
-   public boolean mouseReleased(MouseButtonEvent var1) {
+   public boolean mouseReleased(double mouseX, double mouseY, int button) {
       this.draggingSlider = null;
-      return super.mouseReleased(var1);
+      return super.mouseReleased(mouseX, mouseY, button);
    }
 
    @Override
-   public boolean mouseDragged(MouseButtonEvent var1, double var2, double var4) {
-      return this.draggingSlider != null ? true : super.mouseDragged(var1, var2, var4);
+   public boolean mouseDragged(double mouseX, double mouseY, int button, double dx, double dy) {
+      return this.draggingSlider != null ? true : super.mouseDragged(mouseX, mouseY, button, dx, dy);
    }
 
    @Override
-   public boolean mouseScrolled(double var1, double var3, double var5, double var7) {
-      this.scrollTarget = Ease.clamp(this.scrollTarget - (float)var7 * 22.0F, 0.0F, 100000.0F);
+   public boolean mouseScrolled(double var1, double var3, double var5) {
+      this.scrollTarget = Ease.clamp(this.scrollTarget - (float)var5 * 22.0F, 0.0F, 100000.0F);
       return true;
    }
 
    @Override
-   public boolean charTyped(CharacterEvent var1) {
+   public boolean charTyped(char codePoint, int modifiers) {
       if (this.searchFocused) {
-         char var2 = (char)var1.codepoint();
+         char var2 = codePoint;
          if (var2 >= ' ' && var2 != 127 && this.query.length() < 40) {
             this.query = this.query + var2;
             this.caretNanos = System.nanoTime();
@@ -904,21 +908,21 @@ public class ApexScreen extends Screen {
 
          return true;
       } else {
-         return super.charTyped(var1);
+         return super.charTyped(codePoint, modifiers);
       }
    }
 
    @Override
-   public boolean keyPressed(KeyEvent var1) {
+   public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
       if (this.awaitingKey != null) {
-         if (var1.key() == 256) {
+         if (keyCode == 256) {
             this.awaitingKey = null;
             return true;
          } else {
             Settings.Def var2 = Settings.find(this.tab, this.awaitingKey);
             if (var2 != null) {
-               String var3 = keyName(var1.key());
-               this.cfg().set(var2.id, var3 == null ? "KEY " + var1.key() : var3.toUpperCase());
+               String var3 = keyName(keyCode);
+               this.cfg().set(var2.id, var3 == null ? "KEY " + keyCode : var3.toUpperCase());
                this.cfg().save();
             }
 
@@ -927,7 +931,7 @@ public class ApexScreen extends Screen {
          }
       } else {
          if (this.searchFocused) {
-            if (var1.key() == 259) {
+            if (keyCode == 259) {
                if (!this.query.isEmpty()) {
                   this.query = this.query.substring(0, this.query.length() - 1);
                }
@@ -936,17 +940,17 @@ public class ApexScreen extends Screen {
                return true;
             }
 
-            if (var1.key() == 257 || var1.key() == 335) {
+            if (keyCode == 257 || keyCode == 335) {
                this.searchFocused = false;
                return true;
             }
          }
 
-         if (var1.key() == 256) {
+         if (keyCode == 256) {
             this.onClose();
             return true;
          } else {
-            return super.keyPressed(var1);
+            return super.keyPressed(keyCode, scanCode, modifiers);
          }
       }
    }

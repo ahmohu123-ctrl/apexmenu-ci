@@ -44,6 +44,7 @@ public class ApexDownloadScreen extends Screen {
    private long activeTotal;
    private int busy;
    private int hovered = -1;
+   private float uiScale = 1.0F;
 
    public ApexDownloadScreen(Screen var1) {
       super(Component.literal("DOWNLOAD MODS"));
@@ -52,8 +53,10 @@ public class ApexDownloadScreen extends Screen {
 
    @Override
    protected void init() {
-      this.px = (this.width - this.pw) / 2;
-      this.py = (this.height - this.ph) / 2;
+      float var0s = Math.min(1.0F, Math.min((this.width - 24.0F) / (float)this.pw, (this.height - 16.0F) / (float)this.ph));
+      this.uiScale = var0s;
+      this.px = (int)((this.width / var0s - this.pw) / 2.0F);
+      this.py = (int)((this.height / var0s - this.ph) / 2.0F);
       Sfx.open();
       this.reloadInstalled();
       this.search("");
@@ -150,6 +153,10 @@ public class ApexDownloadScreen extends Screen {
 
    @Override
    public void render(GuiGraphics var1, int var2, int var3, float var4) {
+      var1.pose().pushPose();
+      var1.pose().scale(this.uiScale, this.uiScale, 1.0F);
+      var2 = (int)(var2 / this.uiScale);
+      var3 = (int)(var3 / this.uiScale);
       long var5 = System.nanoTime();
       float var7 = Ease.outCubic(Math.min(1.0F, (float)(var5 - this.openNanos) / 1.8E8F));
       float var8 = 0.96F + 0.04F * var7;
@@ -233,10 +240,14 @@ public class ApexDownloadScreen extends Screen {
 
       var1.pose().popPose();
       super.render(var1, var2, var3, var4);
+   
+      var1.pose().popPose();
    }
 
    @Override
    public boolean mouseClicked(double var1, double var3, int var5) {
+      var1 = var1 / this.uiScale;
+      var3 = var3 / this.uiScale;
       int var6 = this.px + 14;
       int var7 = this.py + 32;
       if (var1 >= var6 && var1 < var6 + this.pw - 28 && var3 >= var7 && var3 < var7 + 18) {

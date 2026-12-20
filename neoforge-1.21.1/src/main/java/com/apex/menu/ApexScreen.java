@@ -57,6 +57,7 @@ public class ApexScreen extends Screen {
    private boolean compact;
    private GuiGraphics gfx;
    private int gfxMouseX;
+   private float uiScale = 1.0F;
    private int gfxMouseY;
 
    public ApexScreen() {
@@ -87,10 +88,12 @@ public class ApexScreen extends Screen {
    }
 
    private void computeLayout() {
-      this.pw = Math.min(this.width - 20, 690);
-      this.ph = Math.min(this.height - 14, 336);
-      this.px = (this.width - this.pw) / 2;
-      this.py = (this.height - this.ph) / 2;
+      float var0s = Math.min(1.0F, Math.min((this.width - 24.0F) / 690.0F, (this.height - 16.0F) / 336.0F));
+      this.uiScale = var0s;
+      this.pw = 690;
+      this.ph = 336;
+      this.px = (int)((this.width / var0s - 690.0F) / 2.0F);
+      this.py = (int)((this.height / var0s - 336.0F) / 2.0F);
       this.compact = this.ph < 250 || this.pw < 420;
       this.contentY = this.py + (this.compact ? 60 : 66);
       this.contentH = this.ph - (this.contentY - this.py) - (this.compact ? 26 : 32);
@@ -109,20 +112,22 @@ public class ApexScreen extends Screen {
    @Override
    public void renderBackground(GuiGraphics var1, int mouseX, int mouseY, float partialTick) {
       if (this.cfg().bool("cosm.blur", true)) {
-         super.renderBackground(var1, mouseX, mouseY, partialTick);
+         super.renderBackground(var1);
       }
 
    }
 
    @Override
    public void render(GuiGraphics var1, int mouseX, int mouseY, float partialTick) {
+      var1.pose().pushPose();
+      var1.pose().scale(this.uiScale, this.uiScale, 1.0F);
       long var2 = System.nanoTime();
       float var4 = this.lastNanos == 0L ? 0.016F : Math.min(0.05F, (float)(var2 - this.lastNanos) / 1.0E9F);
       this.lastNanos = var2;
       this.computeLayout();
       this.gfx = var1;
-      this.gfxMouseX = mouseX;
-      this.gfxMouseY = mouseY;
+      this.gfxMouseX = (int)(mouseX / this.uiScale);
+      this.gfxMouseY = (int)(mouseY / this.uiScale);
       boolean var5 = this.cfg().bool("perf.anim", true);
       float var6 = var5 ? Ease.outCubic(Math.min(1.0F, (float)(var2 - this.openNanos) / 2.0E8F)) : 1.0F;
       this.hits.clear();
@@ -157,6 +162,8 @@ public class ApexScreen extends Screen {
       if (Math.abs(this.scroll - this.scrollTarget) < 0.2F) {
          this.scroll = this.scrollTarget;
       }
+   
+      var1.pose().popPose();
    }
 
    private void drawPanel(GuiGraphics var1, float var2) {
@@ -453,7 +460,7 @@ public class ApexScreen extends Screen {
       int var7 = this.panelH - 12;
       float var8 = Math.max(0, var6 - var7);
       this.scrollTarget = Ease.clamp(this.scrollTarget, 0.0F, var8);
-      var1.enableScissor(this.rx, this.panelY + 6, this.rx + this.rw, this.panelY + 6 + var7);
+      var1.enableScissor((int)(this.rx * this.uiScale), (int)((this.panelY + 6) * this.uiScale), (int)((this.rx + this.rw) * this.uiScale), (int)((this.panelY + 6 + var7) * this.uiScale));
       int var9 = this.panelY + 6 - Math.round(this.scroll);
 
       for (Settings.Def var11 : var3) {
@@ -657,7 +664,7 @@ public class ApexScreen extends Screen {
       int var16 = var21.size() * (var14 + var15);
       float var17 = Math.max(0, var16 - var23);
       this.scrollTarget = Ease.clamp(this.scrollTarget, 0.0F, var17);
-      var1.enableScissor(var5, var22, var5 + var7, var22 + var23);
+      var1.enableScissor((int)(var5 * this.uiScale), (int)(var22 * this.uiScale), (int)((var5 + var7) * this.uiScale), (int)((var22 + var23) * this.uiScale));
       int var18 = var22 - Math.round(this.scroll);
 
       for (ModEntry var20 : var21) {
@@ -851,8 +858,8 @@ public class ApexScreen extends Screen {
    @Override
    public boolean mouseClicked(double mouseX, double mouseY, int button) {
       if (button == 0) {
-         double var3 = mouseX;
-         double var5 = mouseY;
+         double var3 = mouseX / this.uiScale;
+         double var5 = mouseY / this.uiScale;
          boolean var7 = this.searchFocused;
          this.searchFocused = false;
 
@@ -884,8 +891,8 @@ public class ApexScreen extends Screen {
    }
 
    @Override
-   public boolean mouseScrolled(double var1, double var3, double var5, double var7) {
-      this.scrollTarget = Ease.clamp(this.scrollTarget - (float)var7 * 22.0F, 0.0F, 100000.0F);
+   public boolean mouseScrolled(double var1, double var3, double var5) {
+      this.scrollTarget = Ease.clamp(this.scrollTarget - (float)var5 * 22.0F, 0.0F, 100000.0F);
       return true;
    }
 

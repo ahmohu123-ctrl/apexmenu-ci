@@ -13,9 +13,6 @@ import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -47,6 +44,7 @@ public class ApexDownloadScreen extends Screen {
    private long activeTotal;
    private int busy;
    private int hovered = -1;
+   private float uiScale = 1.0F;
 
    public ApexDownloadScreen(Screen var1) {
       super(Component.literal("DOWNLOAD MODS"));
@@ -55,8 +53,10 @@ public class ApexDownloadScreen extends Screen {
 
    @Override
    protected void init() {
-      this.px = (this.width - this.pw) / 2;
-      this.py = (this.height - this.ph) / 2;
+      float var0s = Math.min(1.0F, Math.min((this.width - 24.0F) / (float)this.pw, (this.height - 16.0F) / (float)this.ph));
+      this.uiScale = var0s;
+      this.px = (int)((this.width / var0s - this.pw) / 2.0F);
+      this.py = (int)((this.height / var0s - this.ph) / 2.0F);
       Sfx.open();
       this.reloadInstalled();
       this.search("");
@@ -153,6 +153,10 @@ public class ApexDownloadScreen extends Screen {
 
    @Override
    public void render(GuiGraphics var1, int var2, int var3, float var4) {
+      var1.pose().pushMatrix();
+      var1.pose().scale(this.uiScale, this.uiScale);
+      var2 = (int)(var2 / this.uiScale);
+      var3 = (int)(var3 / this.uiScale);
       long var5 = System.nanoTime();
       float var7 = Ease.outCubic(Math.min(1.0F, (float)(var5 - this.openNanos) / 1.8E8F));
       float var8 = 0.96F + 0.04F * var7;
@@ -236,15 +240,17 @@ public class ApexDownloadScreen extends Screen {
 
       var1.pose().popMatrix();
       super.render(var1, var2, var3, var4);
+   
+      var1.pose().popMatrix();
    }
 
    @Override
-   public boolean mouseClicked(MouseButtonEvent var1, boolean var2) {
-      double var3 = var1.x();
-      double var5 = var1.y();
+   public boolean mouseClicked(double var1, double var3, int var5) {
+      var1 = var1 / this.uiScale;
+      var3 = var3 / this.uiScale;
       int var6 = this.px + 14;
       int var7 = this.py + 32;
-      if (var1.button() == 0 && var3 >= var6 && var3 < var6 + this.pw - 28 && var5 >= var7 && var5 < var7 + 18) {
+      if (var1 >= var6 && var1 < var6 + this.pw - 28 && var3 >= var7 && var3 < var7 + 18) {
          this.searchFocused = true;
          this.lastTypedNanos = System.nanoTime();
          Sfx.click();
@@ -252,29 +258,28 @@ public class ApexDownloadScreen extends Screen {
       }
 
       this.searchFocused = false;
-      if (var1.button() == 0 && this.hovered >= 0 && this.hovered < this.results.size()) {
+      if (var5 == 0 && this.hovered >= 0 && this.hovered < this.results.size()) {
          this.install(this.results.get(this.hovered));
          return true;
       } else {
-         return super.mouseClicked(var1, var2);
+         return super.mouseClicked(var1, var3, var5);
       }
    }
 
    @Override
-   public boolean mouseScrolled(double var1, double var3, double var5, double var7) {
-      int var9 = Math.max(0, this.results.size() * 22 - (this.ph - 86));
-      this.scroll = (int)Ease.clamp((float)this.scroll - (float)var7 * 22.0F, 0.0F, (float)var9);
+   public boolean mouseScrolled(double var1, double var3, double var5) {
+      int var7 = Math.max(0, this.results.size() * 22 - (this.ph - 86));
+      this.scroll = (int)Ease.clamp((float)this.scroll - (float)var5 * 22.0F, 0.0F, (float)var7);
       return true;
    }
 
    @Override
-   public boolean charTyped(CharacterEvent var1) {
+   public boolean charTyped(char var1, int var2) {
       if (!this.searchFocused) {
-         return super.charTyped(var1);
+         return super.charTyped(var1, var2);
       } else {
-         char var2 = (char)var1.codepoint();
-         if (var2 >= ' ' && var2 != 127 && this.query.length() < 40) {
-            this.query = this.query + var2;
+         if (var1 >= ' ' && var1 != 127 && this.query.length() < 40) {
+            this.query = this.query + var1;
             this.lastTypedNanos = System.nanoTime();
          }
 
@@ -283,22 +288,22 @@ public class ApexDownloadScreen extends Screen {
    }
 
    @Override
-   public boolean keyPressed(KeyEvent var1) {
+   public boolean keyPressed(int var1, int var2, int var3) {
       if (this.searchFocused) {
-         if (var1.key() == 259 && !this.query.isEmpty()) {
+         if (var1 == 259 && !this.query.isEmpty()) {
             this.query = this.query.substring(0, this.query.length() - 1);
             this.lastTypedNanos = System.nanoTime();
             return true;
          }
 
-         if (var1.key() == 257) {
+         if (var1 == 257) {
             this.search(this.query);
             Sfx.tab();
             return true;
          }
       }
 
-      return super.keyPressed(var1);
+      return super.keyPressed(var1, var2, var3);
    }
 
    @Override
