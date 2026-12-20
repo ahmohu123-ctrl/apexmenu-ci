@@ -34,6 +34,11 @@ public final class ApexHotLoadProbe implements ClientModInitializer {
             String line = "[APEX HOTLOAD] " + result.line();
             System.out.println(line);
             Minecraft client = Minecraft.getInstance();
+            // the world joins a few seconds after the entrypoint runs, so wait for
+            // the player instead of posting into nothing
+            for (int i = 0; i < 120 && client.player == null; i++) {
+               Thread.sleep(500L);
+            }
             client.execute(() -> {
                if (client.player != null) {
                   client.player.displayClientMessage(Component.literal(line), false);

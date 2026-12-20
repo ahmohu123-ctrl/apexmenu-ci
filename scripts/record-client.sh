@@ -123,11 +123,19 @@ trap 'kill $CPID 2>/dev/null; kill $XPID 2>/dev/null' EXIT
 W=""
 for i in $(seq 1 150); do
   W=$(xdotool search --name "Minecraft" 2>/dev/null | head -1 || true)
+  # some versions title the window differently; fall back to the biggest visible one
+  if [ -z "$W" ]; then
+    for cand in $(xdotool search --onlyvisible --name "." 2>/dev/null || true); do
+      g=$(xdotool getwindowgeometry --shell "$cand" 2>/dev/null | grep -E "^(WIDTH|HEIGHT)=" | tr -d "A-Z=" | paste -sd+ | bc 2>/dev/null)
+      [ -n "${g:-}" ] && [ "$g" -gt 600 ] && W="$cand" && break
+    done
+  fi
   [ -n "$W" ] && break
   sleep 2
 done
 if [ -z "$W" ]; then
   echo "::warning::no Minecraft window appeared"
+  xwininfo -root -tree 2>/dev/null | head -40 || true
   tail -60 "$LOG" || true
   exit 0
 fi
