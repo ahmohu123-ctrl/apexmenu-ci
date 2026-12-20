@@ -1,0 +1,41 @@
+name: build
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  neoforge-1-21-1:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.10'
+      - name: build
+        working-directory: neoforge-1.21.1
+        run: gradle build --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apexmenu-1.21.1-neoforge
+          path: neoforge-1.21.1/build/libs/*.jar
+  forge-1-20-1:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.8'
+      - name: build
+        working-directory: forge-1.20.1
+        run: gradle build --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apexmenu-1.20.1-forge
+          path: forge-1.20.1/build/libs/*.jar
