@@ -25,20 +25,24 @@ mkdir -p "$FRAMES" "$SHOTS" run
 rm -f "$FRAMES"/*.png "$WAV" "$OUT"
 
 # ---------------------------------------------------------------- 1. GUI size
-seed='version:3955
-guiScale:1
+GUISCALE="${APEX_GUI_SCALE:-1}"
+SUF=""
+[ "$GUISCALE" = "1" ] || SUF="-scale$GUISCALE"
+
+seed="version:3955
+guiScale:$GUISCALE
 overrideWidth:854
 overrideHeight:480
 onboardAccessibility:false
 tutorialStep:none
 skipMultiplayerWarning:true
 narrator:0
-pauseOnLostFocus:false'
+pauseOnLostFocus:false"
 for d in run runs/client run-client; do
   mkdir -p "$d"
   printf '%s\n' "$seed" > "$d/options.txt"
 done
-echo "options.txt pinned to 854x480 guiScale 1"
+echo "options.txt pinned to 854x480 guiScale $GUISCALE"
 
 # ------------------------------------------------------------------ 2. audio
 cat > /tmp/alsoft.conf <<'ALSOFT'
@@ -158,7 +162,7 @@ sleep 2
 # clicks below are addressed in three different ways, and each still is kept so
 # we can see which one the game actually received.
 xdotool key Escape; sleep 6
-scrot -o -a "$GEOM" "$SHOTS/still-pause.png" 2>/dev/null || true
+scrot -o -a "$GEOM" "$SHOTS/still-pause${SUF}.png" 2>/dev/null || true
 
 # The game only takes pointer events: the window must hold input focus
 # (windowactivate needs a WM and there is none on the runner) and the click is
@@ -170,7 +174,7 @@ click_at() { # x y
   xdotool click 1
   sleep 1
 }
-shot() { scrot -o -a "$GEOM" "$SHOTS/$1.png" 2>/dev/null || true; }
+shot() { scrot -o -a "$GEOM" "$SHOTS/$1${SUF}.png" 2>/dev/null || true; }
 
 # 854x480, guiScale 1, every coordinate measured on the stills
 SETTINGS_BTN_X=427; SETTINGS_BTN_Y=217

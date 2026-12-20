@@ -24,6 +24,7 @@ public class ApexPauseScreen extends Screen {
    private int py;
    private int pw;
    private int ph;
+   private int head;
 
    public ApexPauseScreen() {
       super(Component.literal("APEX CLIENT"));
@@ -35,14 +36,34 @@ public class ApexPauseScreen extends Screen {
       Minecraft var0 = Minecraft.getInstance();
       int var0rows = 2 + (var0.player != null ? 1 : 0) + 1 + (var0.hasSingleplayerServer() ? 1 : 0) + 1;
       this.pw = 300;
-      this.ph = 70 + var0rows * 22 + (var0rows - 1) * 7 + 12 + 16;
+      int var0head = 70;
+      int var0rowH = 22;
+      int var0gap = 7;
+      this.ph = var0head + var0rows * var0rowH + (var0rows - 1) * var0gap + 28;
+      int var0avail = this.height - 16;
+
+      while (this.ph > var0avail && var0rowH > 15) {
+         var0rowH--;
+         if (var0gap > 3 && var0rowH % 2 == 0) {
+            var0gap--;
+         }
+
+         this.ph = var0head + var0rows * var0rowH + (var0rows - 1) * var0gap + 28;
+      }
+
+      if (this.ph > var0avail) {
+         var0head = Math.max(52, var0head - (this.ph - var0avail));
+         this.ph = var0head + var0rows * var0rowH + (var0rows - 1) * var0gap + 28;
+      }
+
+      this.head = var0head;
       this.px = (this.width - this.pw) / 2;
-      this.py = (this.height - this.ph) / 2;
+      this.py = Math.max(4, (this.height - this.ph) / 2);
       int var1 = this.px + 18;
       int var2 = this.pw - 36;
-      int var3 = this.py + 70;
-      byte var4 = 22;
-      byte var5 = 7;
+      int var3 = this.py + var0head;
+      int var4 = var0rowH;
+      int var5 = var0gap;
       Minecraft var6 = Minecraft.getInstance();
       this.addRenderableWidget(new ApexButton(var1, var3, var2, var4, "BACK TO GAME", ApexButton.Style.NORMAL, () -> {
          var6.setScreen(null);
@@ -140,7 +161,7 @@ public class ApexPauseScreen extends Screen {
       Draw.roundedBorder(var1, this.px, this.py, this.pw, this.ph, 8, Theme.withAlpha(-14339541, var2));
       Draw.roundedBorder(var1, this.px - 1, this.py - 1, this.pw + 2, this.ph + 2, 9, Theme.withAlpha(575987834, var2));
       int var6 = this.px + this.pw / 2;
-      var1.fill(this.px + 16, this.py + 58, this.px + this.pw - 16, this.py + 59, Theme.withAlpha(-14339541, 0.8F));
+      var1.fill(this.px + 16, this.py + this.head - 12, this.px + this.pw - 16, this.py + this.head - 11, Theme.withAlpha(-14339541, 0.8F));
       super.render(var1, mouseX, mouseY, partialTick);
       float ws = 1.6F;
       String left = "APEX";

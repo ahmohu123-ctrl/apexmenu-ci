@@ -11,7 +11,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.achievement.StatsScreen;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
-import net.minecraft.client.gui.screens.options.OptionsScreen;
+import net.minecraft.client.gui.screens.OptionsScreen;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.GameType;
@@ -24,6 +24,7 @@ public class ApexPauseScreen extends Screen {
    private int py;
    private int pw;
    private int ph;
+   private int head;
 
    public ApexPauseScreen() {
       super(Component.literal("APEX CLIENT"));
@@ -35,14 +36,34 @@ public class ApexPauseScreen extends Screen {
       Minecraft var0 = Minecraft.getInstance();
       int var0rows = 2 + (var0.player != null ? 1 : 0) + 1 + (var0.hasSingleplayerServer() ? 1 : 0) + 1;
       this.pw = 300;
-      this.ph = 70 + var0rows * 22 + (var0rows - 1) * 7 + 12 + 16;
+      int var0head = 70;
+      int var0rowH = 22;
+      int var0gap = 7;
+      this.ph = var0head + var0rows * var0rowH + (var0rows - 1) * var0gap + 28;
+      int var0avail = this.height - 16;
+
+      while (this.ph > var0avail && var0rowH > 15) {
+         var0rowH--;
+         if (var0gap > 3 && var0rowH % 2 == 0) {
+            var0gap--;
+         }
+
+         this.ph = var0head + var0rows * var0rowH + (var0rows - 1) * var0gap + 28;
+      }
+
+      if (this.ph > var0avail) {
+         var0head = Math.max(52, var0head - (this.ph - var0avail));
+         this.ph = var0head + var0rows * var0rowH + (var0rows - 1) * var0gap + 28;
+      }
+
+      this.head = var0head;
       this.px = (this.width - this.pw) / 2;
-      this.py = (this.height - this.ph) / 2;
+      this.py = Math.max(4, (this.height - this.ph) / 2);
       int var1 = this.px + 18;
       int var2 = this.pw - 36;
-      int var3 = this.py + 70;
-      byte var4 = 22;
-      byte var5 = 7;
+      int var3 = this.py + var0head;
+      int var4 = var0rowH;
+      int var5 = var0gap;
       Minecraft var6 = Minecraft.getInstance();
       this.addRenderableWidget(new ApexButton(var1, var3, var2, var4, "BACK TO GAME", ApexButton.Style.NORMAL, () -> {
          var6.setScreen(null);
@@ -63,7 +84,7 @@ public class ApexPauseScreen extends Screen {
                var4,
                "ADVANCEMENTS",
                ApexButton.Style.NORMAL,
-               () -> var6.setScreen(new AdvancementsScreen(var6.player.connection.getAdvancements(), this))
+               () -> var6.setScreen(new AdvancementsScreen(var6.player.connection.getAdvancements()))
             )
          );
          this.addRenderableWidget(
@@ -114,7 +135,7 @@ public class ApexPauseScreen extends Screen {
    }
 
    @Override
-   public void renderBackground(GuiGraphics var1, int mouseX, int mouseY, float partialTick) {
+   public void renderBackground(GuiGraphics var1) {
    }
 
    @Override
@@ -130,17 +151,17 @@ public class ApexPauseScreen extends Screen {
       }
       float var3 = this.px + this.pw / 2.0F;
       float var4 = this.py + this.ph / 2.0F;
-      var1.pose().pushMatrix();
+      var1.pose().pushPose();
       float var5 = 0.94F + 0.06F * var2;
-      var1.pose().translate(var3, var4);
-      var1.pose().scale(var5, var5);
-      var1.pose().translate(-var3, -var4);
+      var1.pose().translate(var3, var4, 0.0F);
+      var1.pose().scale(var5, var5, 1.0F);
+      var1.pose().translate(-var3, -var4, 0.0F);
       Draw.roundedRectGradient(var1, this.px, this.py, this.pw, this.ph, 8, Theme.withAlpha(0xFF12141A, 0.50F * var2), Theme.withAlpha(0xFF12141A, 0.35F * var2));
       Draw.roundedRect(var1, this.px + 1, this.py + 1, this.pw - 2, 1, 0, Theme.withAlpha(872415231, var2));
       Draw.roundedBorder(var1, this.px, this.py, this.pw, this.ph, 8, Theme.withAlpha(-14339541, var2));
       Draw.roundedBorder(var1, this.px - 1, this.py - 1, this.pw + 2, this.ph + 2, 9, Theme.withAlpha(575987834, var2));
       int var6 = this.px + this.pw / 2;
-      var1.fill(this.px + 16, this.py + 58, this.px + this.pw - 16, this.py + 59, Theme.withAlpha(-14339541, 0.8F));
+      var1.fill(this.px + 16, this.py + this.head - 12, this.px + this.pw - 16, this.py + this.head - 11, Theme.withAlpha(-14339541, 0.8F));
       super.render(var1, mouseX, mouseY, partialTick);
       float ws = 1.6F;
       String left = "APEX";
@@ -152,17 +173,17 @@ public class ApexPauseScreen extends Screen {
       int total = lw + gap + mark + gap + rw;
       int x0 = var6 - total / 2;
       int y0 = this.py + 16;
-      var1.pose().pushMatrix();
-      var1.pose().translate(x0, y0);
-      var1.pose().scale(ws, ws);
+      var1.pose().pushPose();
+      var1.pose().translate(x0, y0, 0.0F);
+      var1.pose().scale(ws, ws, 1.0F);
       Draw.text(var1, this.font, left, 0, 0, -1379860);
-      var1.pose().popMatrix();
+      var1.pose().popPose();
       Draw.triangle(var1, x0 + lw + gap + mark / 2, y0 + 2, mark, -11214726);
-      var1.pose().pushMatrix();
-      var1.pose().translate(x0 + lw + gap + mark + gap, y0);
-      var1.pose().scale(ws, ws);
+      var1.pose().pushPose();
+      var1.pose().translate(x0 + lw + gap + mark + gap, y0, 0.0F);
+      var1.pose().scale(ws, ws, 1.0F);
       Draw.text(var1, this.font, right, 0, 0, -1379860);
-      var1.pose().popMatrix();
+      var1.pose().popPose();
       Draw.textCentered(var1, this.font, "v" + ApexMenu.VERSION, var6, this.py + 40, -10720670);
       int gearX = this.px + 30;
       int gearY = this.py + 70 + 22 + 7 + 11;
@@ -175,12 +196,12 @@ public class ApexPauseScreen extends Screen {
       Minecraft var7 = Minecraft.getInstance();
       String var8 = "Apex Client v" + ApexMenu.VERSION + "  |  "
          + (var7.level == null ? "Main Menu" : (var7.hasSingleplayerServer() ? "Connected to Singleplayer World" : "Connected to Server"));
-      Draw.textCentered(var1, this.font, Draw.truncate(this.font, var8, this.pw - 24), var6, this.py + this.ph - 21, -10720670);
+      Draw.textCentered(var1, this.font, Draw.truncate(this.font, var8, this.pw - 24), var6, this.py + this.ph - 16, -10720670);
       if (lanStatus != null && System.currentTimeMillis() - lanStatusAt < 8000L) {
          Draw.textCentered(var1, this.font, Draw.truncate(this.font, lanStatus, this.pw - 24), var6, this.py + this.ph - 30,
                  lanStatus.startsWith("LAN world") || lanStatus.startsWith("LAN sharing") ? -11214726 : -4173750);
       }
-      var1.pose().popMatrix();
+      var1.pose().popPose();
    }
 
    @Override
