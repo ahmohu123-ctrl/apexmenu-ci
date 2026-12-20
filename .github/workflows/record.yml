@@ -260,3 +260,46 @@ jobs:
           name: fabric-1.21.1-mods-recordlog
           path: /tmp/client.log
           if-no-files-found: warn
+  record-hd:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.10'
+      - name: system deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xdotool scrot ffmpeg imagemagick libopenal1 libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils x11-utils jq bc
+      - name: record at 1920x1080 guiScale 3
+        run: bash scripts/record-client.sh fabric-1.21.1 runClient 1.21.1
+        env:
+          APEX_GUI_SCALE: '3'
+          APEX_WIDTH: '1920'
+          APEX_HEIGHT: '1080'
+          APEX_XVFB: '1920x1080'
+      - name: the verify hook must have run
+        run: |
+          if ! grep -q "\[apex-verify\]" /tmp/client.log; then
+            echo "::error::apexmenu.verify was set but the hook never logged a line"
+            tail -40 /tmp/client.log || true
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fabric-1.21.1-hd-recording
+          path: |
+            fabric-1.21.1/shots/still-*.png
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fabric-1.21.1-hd-recordlog
+          path: /tmp/client.log
+          if-no-files-found: warn
