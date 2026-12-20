@@ -13,6 +13,8 @@ import net.minecraftforge.fml.common.Mod;
 @Mod(ApexMenu.MOD_ID)
 public class ApexForgeMod {
    public ApexForgeMod() {
+      System.out.println("[apex-forge] entry point constructed, starting the mod");
       ApexMenu.init();
+      System.out.println("[apex-forge] init returned");
    }
 }

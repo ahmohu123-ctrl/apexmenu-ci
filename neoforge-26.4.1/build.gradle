@@ -23,3 +23,7 @@ tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 tasks.withType(JavaExec).configureEach {
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
 }
+
+// Forge/NeoForge ship mixin 0.8.7, which knows compatibility levels only up to
+// JAVA_21, so the loader trees compile to 21 bytecode and declare JAVA_21
+tasks.withType(JavaCompile).configureEach { options.release = 21 }
