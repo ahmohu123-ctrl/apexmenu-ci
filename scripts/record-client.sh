@@ -225,6 +225,35 @@ click_at_raw() { # x y in window pixels, no scale mapping
   sleep 1
 }
 
+# The APEX screen draws its own 690x336 virtual layout scaled by its own
+# uiScale, which is NOT the GUI scale. Mapping a settings coordinate with the
+# GUI-scale formula put the scale-2 tab clicks at y = -4, off the window, which
+# is why every scale-2 still was the MODS tab under another name.
+#   gui space  : uiScale = min(1, (W/g - 24)/690, (H/g - 16 - 44)/336)
+#   virtual vx : px + vx*uiScale  (px centres 690*uiScale in the gui width)
+#   window     : gui * g
+click_ui() { # vx vy in the 690x336 virtual space
+  local vx=$1 vy=$2
+  local g=${GUISCALE:-1}
+  local w=$(( ${APEX_WIDTH:-854} / g )) h=$(( ${APEX_HEIGHT:-480} / g ))
+  local out
+  out=$(python3 - "$vx" "$vy" "$w" "$h" "$g" <<'PYEOF'
+import sys
+vx, vy, w, h, g = [float(x) for x in sys.argv[1:6]]
+u = min(1.0, (w - 24.0) / 690.0, (h - 16.0 - 44.0) / 336.0)
+px = (w / u - 690.0) / 2.0
+py = (h / u - 336.0) / 2.0
+print(int(round((px + vx * u) * g)), int(round((py + vy * u) * g)))
+PYEOF
+)
+  local wx=$(echo "$out" | cut -d' ' -f1) wy=$(echo "$out" | cut -d' ' -f2)
+  [ -n "$W" ] && xdotool windowfocus "$W" 2>/dev/null
+  xdotool mousemove $((X + wx)) $((Y + wy))
+  sleep 0.3
+  xdotool click 1
+  sleep 1
+}
+
 click_at() { # x y  (coordinates measured at guiScale 1)
   # The GUI is laid out in a virtual resolution and scaled about the screen
   # centre, so at guiScale 2 a point measured at scale 1 maps to
@@ -257,6 +286,9 @@ shot still-pause
 # there, and 222 (the previous value) was below its bottom edge, so the click
 # landed on nothing and the still below was the pause screen under a settings
 # name. Measured, not mapped.
+# the pause screen is a vanilla screen, so its button really does follow the GUI
+# scale: at guiScale 2 the window is 427x240 in gui units and the button sits at
+# 207 window pixels, measured off the scale-2 pause still
 if [ "$GUISCALE" = "2" ]; then
   click_at_raw $SETTINGS_BTN_X 207; sleep 3
 else
@@ -277,7 +309,7 @@ shot still-settings
 
 # the download screen, over the world: this is the frame that shows whether the
 # background is painted once (glass ordering fix) instead of twice
-click_at 316 386; sleep 4
+click_ui 316 386; sleep 4
 shot still-download
 xdotool key Escape; sleep 2
 
@@ -287,7 +319,7 @@ xdotool key Escape; sleep 2
 click_tab() { # x  tab-name
   local x=$1 name=$2 dx
   for dx in 0 -10 10 -20 20 -30 30; do
-    click_at $(( x + dx )) $TAB_Y; sleep 1
+    click_ui $(( x + dx )) $TAB_Y; sleep 1
     if grep -q "tab=[0-9](.*$name" /tmp/client.log 2>/dev/null; then
       echo "tab $name reached at x=$(( x + dx ))"
       return 0
@@ -302,9 +334,9 @@ click_tab $KEYS_X "KEYSTROKES" && shot still-keystrokes
 click_tab $BINDS_X "KEYBINDS" && shot still-keybinds
 click_tab $MODS_X "MODS" && shot still-mods
 # the FPS Counter item in the left column
-click_at $FPS_ITEM_X $FPS_ITEM_Y; sleep 2; shot still-fps
+click_ui $FPS_ITEM_X $FPS_ITEM_Y; sleep 2; shot still-fps
 # back to the pause screen, then back into the world
-click_at $BACK_X $BACK_Y; sleep 2; shot still-back
+click_ui $BACK_X $BACK_Y; sleep 2; shot still-back
 xdotool key Escape; sleep 2
 
 N=$(ls "$FRAMES"/*.png 2>/dev/null | wc -l)

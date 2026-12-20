@@ -1,0 +1,36 @@
+name: record-one
+on:
+  workflow_dispatch:
+jobs:
+  hud-scale2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.10'
+      - name: system deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xdotool scrot ffmpeg imagemagick libopenal1 libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils x11-utils jq bc python3
+      - name: one frame of HUD OVERLAYS at guiScale 2
+        run: bash scripts/record-client.sh fabric-1.21.11 runClient 1.21.11
+        env:
+          APEX_GUI_SCALE: '2'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hud-scale2-recording
+          path: fabric-1.21.11/shots/still-*.png
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hud-scale2-recordlog
+          path: /tmp/client.log
+          if-no-files-found: warn
