@@ -24,7 +24,11 @@ public class HudMixin {
    @Inject(method = {"extractRenderState"}, at = {@At("HEAD")}, cancellable = true)
    private void apex$hideVanillaHud(GuiGraphicsExtractor var1, CallbackInfo var3) {
       Minecraft var4 = Minecraft.getInstance();
-      if (var4 != null && (var4.gui.screen() instanceof ApexScreen || var4.gui.screen() instanceof ApexPauseScreen)) {
+      // any pause screen, ours or vanilla's: vanilla hides the hotbar and the
+      // hearts while the game is paused, and the vanilla-pause switch made ours
+      // the only case that still drew them
+      if (var4 != null && (var4.gui.screen() instanceof ApexScreen || var4.gui.screen() instanceof ApexPauseScreen
+            || var4.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen)) {
          var3.cancel();
       }
    }
