@@ -130,7 +130,9 @@ for i in $(seq 1 120); do
 done
 echo "in world: $IN_WORLD"
 
-xdotool windowactivate "$W" 2>/dev/null; sleep 1
+# no window manager on the runner: windowactivate fails, so give the window the
+# input focus directly (XSetInputFocus works without a WM) before any event.
+xdotool windowfocus "$W" 2>/dev/null; sleep 1
 eval "$(xdotool getwindowgeometry --shell "$W")"
 GEOM="$X,$Y,$WIDTH,$HEIGHT"
 echo "game window geometry: $GEOM (xvfb screen 1280x800)"
@@ -152,38 +154,46 @@ echo "first frame at $FIRST_FRAME"
 
 # ------------------------------------------------------------- 6. the walk
 sleep 2
-# keyboard only: no pointer, no coordinates. Escape opens the pause screen, then
-# Tab moves focus and Enter activates, which is deterministic on every screen.
+# The pause screen. Escape works because the window held focus at launch; the
+# clicks below are addressed in three different ways, and each still is kept so
+# we can see which one the game actually received.
 xdotool key Escape; sleep 6
 scrot -o -a "$GEOM" "$SHOTS/still-pause.png" 2>/dev/null || true
+
+# target: the green APEX CLIENT SETTINGS button, window-relative 427,217
+# (854x480, guiScale 1, measured on still-pause.png)
+CLICK_X=427; CLICK_Y=217
+
+# (1) focused window + absolute pointer
+xdotool windowfocus "$W" 2>/dev/null; sleep 1
+xdotool mousemove $((X+CLICK_X)) $((Y+CLICK_Y)); sleep 0.3
+xdotool click 1; sleep 4
+scrot -o -a "$GEOM" "$SHOTS/still-settings-abs.png" 2>/dev/null || true
+
+# (2) window-addressed (XSendEvent, needs no WM and no focus)
+xdotool mousemove --window "$W" $CLICK_X $CLICK_Y; sleep 0.3
+xdotool click --window "$W" 1 2>/dev/null || xdotool click 1; sleep 4
+scrot -o -a "$GEOM" "$SHOTS/still-settings-win.png" 2>/dev/null || true
+
+# (3) keyboard, as a last resort on the same frame
 xdotool key Tab; sleep 1
 xdotool key Tab; sleep 2
-scrot -o -a "$GEOM" "$SHOTS/still-focus.png" 2>/dev/null || true
 xdotool key Return; sleep 5
 scrot -o -a "$GEOM" "$SHOTS/still-settings.png" 2>/dev/null || true
-xdotool key Tab; sleep 1
-xdotool key Tab; sleep 3
-scrot -o -a "$GEOM" "$SHOTS/still-tab.png" 2>/dev/null || true
-xdotool key Escape; sleep 1
+
 xdotool key Escape; sleep 1
 kill $FPID 2>/dev/null
 sleep 0.5
 
+# did any of the three change the picture?
+for f in still-settings-abs still-settings-win still-settings; do
+  if [ -f "$SHOTS/$f.png" ] && [ -f "$SHOTS/still-pause.png" ]; then
+    if cmp -s "$SHOTS/$f.png" "$SHOTS/still-pause.png"; then echo "$f: identical to pause"; else echo "$f: DIFFERS from pause"; fi
+  fi
+done
+
 N=$(ls "$FRAMES"/*.png 2>/dev/null | wc -l)
 echo "frames captured: $N"
-
-# stills for the alpha check: one at rest per screen from the frames we have
-i=0
-for f in "$FRAMES"/f*.png; do
-  [ -f "$f" ] || continue
-  i=$((i+1))
-  case "$i" in
-    20) cp "$f" "$SHOTS/still-pause.png" ;;
-    60) cp "$f" "$SHOTS/still-settings.png" ;;
-    100) cp "$f" "$SHOTS/still-tab.png" ;;
-  esac
-done
-[ -f "$SHOTS/still-pause.png" ] || cp "$(ls "$FRAMES"/*.png 2>/dev/null | head -1)" "$SHOTS/still-pause.png" 2>/dev/null
 
 # ------------------------------------------------------------------ 7. mux
 if [ "$N" -gt 10 ]; then
