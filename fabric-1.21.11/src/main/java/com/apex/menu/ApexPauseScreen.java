@@ -164,6 +164,9 @@ public class ApexPauseScreen extends Screen {
    @Override
    public void renderBackground(GuiGraphics var1, int mouseX, int mouseY, float partialTick) {
       super.renderBackground(var1, mouseX, mouseY, partialTick);
+      // the version draws its own backdrop (the blurred world and the splash mark)
+      // in an earlier stratum; without this the panel is replayed underneath it
+      var1.nextStratum();
       float apexFade = Ease.outCubic(Math.min(1.0F, (float)(System.nanoTime() - this.openNanos) / 1.8E8F));
       int apexPanel = Theme.withAlpha(0xFF12141A, 1.0F);
       System.out.println("[apex-draw] panel argb=" + Integer.toHexString(apexPanel) + " at " + this.px + "," + this.py + " " + this.pw + "x" + this.ph);
