@@ -58,6 +58,7 @@ public class ApexScreen extends Screen {
    private int rx;
    private int rw;
    private boolean compact;
+   private boolean savedOk = true;
    private long savedNanos;
    private GuiGraphics gfx;
    private int gfxMouseX;
@@ -794,15 +795,20 @@ public class ApexScreen extends Screen {
       this.button(var1, "BACK TO MENU", this.px + this.pw - 12 - var5, var3, var5, var4, false, "back", () -> Minecraft.getInstance().disconnect(new net.minecraft.client.gui.screens.TitleScreen(), false));
       int var6 = this.px + this.pw - 12 - var5 * 2 - 6;
       this.button(var1, "SAVE & APPLY", var6, var3, var5, var4, true, "save", () -> {
-         ApexMenu.config.save();
+         boolean varOk = ApexMenu.config.save();
          ApexMenu.applyRuntimeSettings();
          ApexMenu.applyPerfSettings();
          this.press("save");
+         this.savedOk = varOk;
          this.savedNanos = System.nanoTime();
-         System.out.println("[APEX SAVE] saved and applied");
+         System.out.println("[APEX SAVE] save wrote the file=" + varOk);
       });
       if (this.savedNanos > 0L && (System.nanoTime() - this.savedNanos) < 2000000000L) {
-         Draw.textCentered(var1, this.font, "Saved and applied", this.px + this.pw / 2, var3 - 11, -14814780);
+         // the screen used to say "Saved and applied" whether or not the file was
+         // written: a settings change that failed looked saved and was gone after
+         // a restart
+         Draw.textCentered(var1, this.font, this.savedOk ? "Saved and applied" : "Could not save the settings file - the log has the reason",
+            this.px + this.pw / 2, var3 - 11, this.savedOk ? -14814780 : -65536);
       }
       int var7 = 16;
       int var8 = 10;

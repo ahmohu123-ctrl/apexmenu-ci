@@ -44,7 +44,7 @@ public class ApexConfig {
       return new ApexConfig();
    }
 
-   public void save() {
+   public boolean save() {
       try {
          Path var1 = file();
          Files.createDirectories(var1.getParent());
@@ -52,9 +52,11 @@ public class ApexConfig {
          try (BufferedWriter var2 = Files.newBufferedWriter(var1, StandardCharsets.UTF_8)) {
             GSON.toJson(this, var2);
          }
+         return true;
       } catch (Exception var7) {
          // A settings change that cannot be written must not look saved.
          System.err.println("[apex-config] could not write the settings file: " + var7);
+         return false;
       }
    }
 
