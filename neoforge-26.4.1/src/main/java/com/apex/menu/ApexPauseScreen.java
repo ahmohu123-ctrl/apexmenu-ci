@@ -193,7 +193,9 @@ public class ApexPauseScreen extends Screen {
       var1.pose().translate(var3, var4);
       var1.pose().scale(var5, var5);
       var1.pose().translate(-var3, -var4);
-      Draw.roundedRectGradient(var1, this.px, this.py, this.pw, this.ph, 8, Theme.withAlpha(0xFF12141A, 1.0F), Theme.withAlpha(0xFF12141A, 1.0F));
+      int apexPanel = Theme.withAlpha(0xFF12141A, 1.0F);
+      System.out.println("[apex-draw] panel argb=" + Integer.toHexString(apexPanel) + " at " + this.px + "," + this.py + " " + this.pw + "x" + this.ph);
+      Draw.roundedRect(var1, this.px, this.py, this.pw, this.ph, 8, apexPanel);
       Draw.roundedRect(var1, this.px + 1, this.py + 1, this.pw - 2, 1, 0, Theme.withAlpha(872415231, var2));
       Draw.roundedBorder(var1, this.px, this.py, this.pw, this.ph, 8, Theme.withAlpha(-14339541, var2));
       Draw.roundedBorder(var1, this.px - 1, this.py - 1, this.pw + 2, this.ph + 2, 9, Theme.withAlpha(575987834, var2));
@@ -222,14 +224,6 @@ public class ApexPauseScreen extends Screen {
       Draw.text(var1, this.font, right, 0, 0, -1379860);
       var1.pose().popMatrix();
       Draw.textCentered(var1, this.font, "v" + ApexMenu.VERSION, var6, this.py + 40, -13721408);
-      int gearX = this.px + 30;
-      int gearY = this.py + 70 + 22 + 7 + 11;
-      var1.fill(gearX - 3, gearY - 1, gearX + 3, gearY + 1, -16052467);
-      var1.fill(gearX - 1, gearY - 3, gearX + 1, gearY + 3, -16052467);
-      var1.fill(gearX - 4, gearY + 2, gearX - 2, gearY + 4, -16052467);
-      var1.fill(gearX + 2, gearY + 2, gearX + 4, gearY + 4, -16052467);
-      var1.fill(gearX - 4, gearY - 4, gearX - 2, gearY - 2, -16052467);
-      var1.fill(gearX + 2, gearY - 4, gearX + 4, gearY - 2, -16052467);
       Minecraft var7 = Minecraft.getInstance();
       String var8 = "Apex Client v" + ApexMenu.VERSION + "  |  "
          + (var7.level == null ? "Main Menu" : (var7.hasSingleplayerServer() ? "Connected to Singleplayer World" : "Connected to Server"));
