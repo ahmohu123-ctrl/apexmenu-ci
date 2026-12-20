@@ -242,6 +242,12 @@ if [ "$GUISCALE" = "2" ]; then SETTINGS_BTN_Y=222; fi
 click_at $SETTINGS_BTN_X $SETTINGS_BTN_Y; sleep 3
 shot still-settings
 
+# the download screen, over the world: this is the frame that shows whether the
+# background is painted once (glass ordering fix) instead of twice
+click_at 315 365; sleep 4
+shot still-download
+xdotool key Escape; sleep 2
+
 # walk the tabs
 click_at $HUD_X $TAB_Y; sleep 2; shot still-hud
 click_at $PERF_X $TAB_Y; sleep 2; shot still-performance
