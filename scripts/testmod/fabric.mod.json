@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "apexprobe",
+  "version": "1.0.0",
+  "name": "APEX Probe",
+  "description": "Mixin-free probe mod used to prove runtime loading.",
+  "entrypoints": {
+    "client": ["apexprobe.Probe"]
+  }
+}
