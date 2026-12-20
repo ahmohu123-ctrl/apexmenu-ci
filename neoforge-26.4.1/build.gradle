@@ -15,7 +15,9 @@ neoForge {
     runs { client { client(); jvmArgument '-Xmx3g' } }
     mods { apexmenu { sourceSet sourceSets.main } }
 }
-java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
+// the mod's own bytecode is 21 so mixin 0.8.7 accepts it; the neoform
+// tasks still run on 25 through the JavaExec launcher below
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
 // the 26.x loader runtimes (neoform) must run on Java 25, not on whatever JVM the
@@ -24,6 +26,3 @@ tasks.withType(JavaExec).configureEach {
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
 }
 
-// Forge/NeoForge ship mixin 0.8.7, which knows compatibility levels only up to
-// JAVA_21, so the loader trees compile to 21 bytecode and declare JAVA_21
-tasks.withType(JavaCompile).configureEach { options.release = 21 }
