@@ -41,7 +41,12 @@ public final class Overlays {
 
    public static void render(GuiGraphics var0) {
       Minecraft var1 = Minecraft.getInstance();
-      if (var1.level == null || var1.player == null || var1.screen != null || var1.options.hideGui) {
+      // gameMode is only non-null while a world is actually being played, and
+      // the player must belong to the level we think we are in: either of those
+      // going stale after quitting to the title is how the overlay used to
+      // reappear on the title screen
+      if (var1.level == null || var1.player == null || var1.gameMode == null
+         || var1.player.level() != var1.level || var1.screen != null || var1.options.hideGui) {
          return;
       }
 
