@@ -257,7 +257,7 @@ shot still-settings
 
 # the download screen, over the world: this is the frame that shows whether the
 # background is painted once (glass ordering fix) instead of twice
-click_at 315 365; sleep 4
+click_at 316 386; sleep 4
 shot still-download
 xdotool key Escape; sleep 2
 
