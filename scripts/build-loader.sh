@@ -17,7 +17,9 @@ CLS=/tmp/build-$(basename "$TREE")
 rm -rf "$CLS"; mkdir -p "$CLS" "$OUT"
 javac --release 21 -nowarn -proc:none -d "$CLS" -cp "$CP" $(find "$TREE/src/main/java" -name "*.java")
 cp -r "$TREE/src/main/resources/." "$CLS/"
-JAR="$OUT/$(basename "$TREE")-1.1.0.jar"
+# one number: read it, never type it
+VER=$(tr -d ' \n\r' < "$(dirname "$0")/../version.txt")
+JAR="$OUT/$(basename "$TREE")-$VER.jar"
 MF=/tmp/manifest-$(basename "$TREE").mf
 printf 'Manifest-Version: 1.0\n' > "$MF"
 # Forge reads the mixin config list from the manifest; NeoForge reads the toml
