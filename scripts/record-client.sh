@@ -210,6 +210,14 @@ scrot -o -a "$GEOM" "$SHOTS/still-pause${SUF}.png" 2>/dev/null || true
 # The game only takes pointer events: the window must hold input focus
 # (windowactivate needs a WM and there is none on the runner) and the click is
 # then sent at absolute screen coordinates, window origin + offset.
+click_at_raw() { # x y in window pixels, no scale mapping
+  [ -n "$W" ] && xdotool windowfocus "$W" 2>/dev/null
+  xdotool mousemove $((X + $1)) $((Y + $2))
+  sleep 0.3
+  xdotool click 1
+  sleep 1
+}
+
 click_at() { # x y  (coordinates measured at guiScale 1)
   # The GUI is laid out in a virtual resolution and scaled about the screen
   # centre, so at guiScale 2 a point measured at scale 1 maps to
@@ -238,8 +246,13 @@ BACK_X=708; BACK_Y=387
 shot still-pause
 # open the APEX settings screen. At guiScale 2 the button sits lower than the
 # centre mapping predicts: 222 was measured on the scale-2 pause still.
-if [ "$GUISCALE" = "2" ]; then SETTINGS_BTN_Y=222; fi
-click_at $SETTINGS_BTN_X $SETTINGS_BTN_Y; sleep 3
+if [ "$GUISCALE" = "2" ]; then
+  # 222 is a window-pixel measurement from the scale-2 pause still, so it must
+  # not go through the scale mapping a second time
+  click_at_raw $SETTINGS_BTN_X 222; sleep 3
+else
+  click_at $SETTINGS_BTN_X $SETTINGS_BTN_Y; sleep 3
+fi
 shot still-settings
 
 # the download screen, over the world: this is the frame that shows whether the
