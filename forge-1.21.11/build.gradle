@@ -1,0 +1,18 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+}
+version = '1.1.0'
+group = 'com.apex'
+base { archivesName = 'apexmenu-1.21.11-forge' }
+minecraft {
+    mappings channel: 'official', version: '1.21.11'
+    runs { client { workingDirectory project.file('run') } }
+}
+repositories {
+    maven { url = 'https://maven.minecraftforge.net/' }
+    mavenCentral()
+}
+dependencies { minecraft 'net.minecraftforge:forge:1.21.11-61.2.6' }
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
