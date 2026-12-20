@@ -74,12 +74,11 @@ if [ -n "$W" ]; then
   echo "game window $W geometry $GEOM"
   xdotool windowfocus "$W" 2>/dev/null || true
 fi
-sleep 2
 BEST=""; BESTMEAN=-1
-for k in $(seq 1 8); do
+for k in $(seq 1 12); do
   F="$SHOTS/pause-$LABEL-$k.png"
   if [ -n "$GEOM" ]; then scrot -o -a "$GEOM" "$F" 2>/dev/null || scrot -o "$F"; else scrot -o "$F"; fi
-  sleep 1
+  sleep 0.2
   M=$(identify -format "%[mean]" "$F" 2>/dev/null | cut -d. -f1)
   echo "frame $k mean=$M"
   M=${M:-0}
