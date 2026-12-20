@@ -121,7 +121,15 @@ CPID=$!
 trap 'kill $CPID 2>/dev/null; kill $XPID 2>/dev/null' EXIT
 
 W=""
+if [ "${APEX_GEOM_FALLBACK:-0}" = "1" ]; then
+  # this version's window is not discoverable; the world wait below is what
+  # tells us the client is up, so skip the window hunt entirely
+  GEOM="0,0,${APEX_GEOM_WIDTH:-854},${APEX_GEOM_HEIGHT:-480}"
+  X=0; Y=0
+  echo "::warning::window discovery skipped; using fixed geometry $GEOM"
+fi
 for i in $(seq 1 900); do
+  [ -n "${GEOM:-}" ] && break
   W=$(xdotool search --name "Minecraft" 2>/dev/null | head -1 || true)
   # some versions title the window differently; fall back to the biggest visible one
   if [ -z "$W" ]; then
@@ -158,7 +166,7 @@ if [ -n "$AUDIO_AT" ]; then echo "audio device up at $AUDIO_AT"; else echo "::wa
 
 # wait for the world (quickPlay logs "Time elapsed" only when it really loaded)
 IN_WORLD=0
-for i in $(seq 1 120); do
+for i in $(seq 1 900); do
   if grep -qi "Time elapsed" "$LOG"; then IN_WORLD=1; break; fi
   sleep 1
 done
