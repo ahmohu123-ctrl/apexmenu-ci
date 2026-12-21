@@ -90,7 +90,10 @@ public final class ApexAgent {
       Class<?> impl = Class.forName("sun.instrument.InstrumentationImpl");
       java.lang.invoke.MethodHandle loadAgent = trusted.findStatic(impl, "loadAgent",
          java.lang.invoke.MethodType.methodType(void.class, String.class));
-      loadAgent.invoke(null, self.toString());
+      // a static handle takes the jar path and nothing else: passing a null receiver
+      // as well is what produced "cannot convert MethodHandle(String)void to
+      // (Void,String)void", and the attach never happened
+      loadAgent.invoke(self.toString());
    }
 
    public static String status() {
