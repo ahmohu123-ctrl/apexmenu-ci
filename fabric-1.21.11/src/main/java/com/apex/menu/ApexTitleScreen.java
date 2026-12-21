@@ -158,10 +158,6 @@ public class ApexTitleScreen extends Screen {
       // panorama, and after the order fix it captured a frame that had nothing on
       // it. So the grab happens at the top of a later frame, when the frame that
       // holds the menu has been presented.
-      if (this.pendingShot && !this.shotTaken) {
-         this.shotTaken = true;
-         this.grabFrame();
-      }
       super.render(g, mouseX, mouseY, partial);
       int w = this.width;
       int h = this.height;
@@ -196,6 +192,12 @@ public class ApexTitleScreen extends Screen {
       java.io.File marker = new java.io.File(mc.gameDirectory, "apex-shot");
       if (!marker.exists()) return;
       this.pendingShot = true;
+      // the grab is queued on the client thread rather than made here: inside
+      // render() the frame is still batched (that captured the previous frame),
+      // and at the top of the next frame the back buffer is empty (that captured
+      // black). Queued, it runs after the frame that holds the menu is presented -
+      // which is the frame F2 would have taken.
+      mc.execute(this::grabFrame);
    }
 
    private void grabFrame() {
