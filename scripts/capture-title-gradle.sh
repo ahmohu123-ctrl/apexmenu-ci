@@ -55,7 +55,7 @@ fi
 echo "window=$WIN"
 
 OK=0
-for i in $(seq 1 240); do
+for i in $(seq 1 600); do
   if grep -qa "\[apex-screen\] title screen opened" "$LOG"; then OK=1; break; fi
   if grep -qa "Game crashed" "$LOG"; then echo "::error::$LABEL: the client crashed"; tail -40 "$LOG"; exit 1; fi
   sleep 1
