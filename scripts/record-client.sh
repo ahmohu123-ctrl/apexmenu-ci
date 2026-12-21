@@ -77,43 +77,10 @@ export ALSOFT_CONF=/tmp/alsoft.conf
 echo "ALSOFT_CONF=/tmp/alsoft.conf (wave writer -> $WAV)"
 
 # ------------------------------------------------------------------ 3. world
+# one implementation, shared with the loader rows: scripts/make-verify-world.sh
 SAVE=run/saves/apex-verify
-if [ ! -f "$SAVE/level.dat" ]; then
-  echo "no bundled save, generating one with the $MCVER server"
-  rm -rf /tmp/srv && mkdir -p /tmp/srv && cd /tmp/srv || exit 0
-  VURL=$(curl -s https://launchermeta.mojang.com/mc/game/version_manifest_v2.json | jq -r --arg v "$MCVER" '.versions[]|select(.id==$v)|.url')
-  SURL=$(curl -s "$VURL" | jq -r '.downloads.server.url // empty')
-  if [ -z "$SURL" ]; then
-    echo "::warning::could not resolve the $MCVER server jar"
-  else
-    curl -s -o server.jar "$SURL"
-    echo "eula=true" > eula.txt
-    printf 'level-name=world\nlevel-type=minecraft\\:flat\nlevel-seed=1\nonline-mode=false\nview-distance=4\nspawn-protection=0\nmax-players=1\nmotd=apex\n' > server.properties
-    rm -f /tmp/srvin && mkfifo /tmp/srvin
-    ( sleep 600 > /tmp/srvin ) &
-    HOLD=$!
-    java -Xms512M -Xmx1200M -jar server.jar nogui < /tmp/srvin > /tmp/server.log 2>&1 &
-    SPID=$!
-    for i in $(seq 1 90); do grep -q 'Done (' /tmp/server.log 2>/dev/null && break; sleep 2; done
-    echo stop > /tmp/srvin 2>/dev/null
-    for i in $(seq 1 30); do kill -0 $SPID 2>/dev/null || break; sleep 2; done
-    kill $SPID $HOLD 2>/dev/null
-    if [ -f /tmp/srv/world/level.dat ]; then
-      mkdir -p "$OLDPWD/run/saves"
-      rm -rf "$OLDPWD/run/saves/apex-verify"
-      cp -r /tmp/srv/world "$OLDPWD/run/saves/apex-verify"
-      echo "world generated: $(du -sh "$OLDPWD/run/saves/apex-verify" | cut -f1), region files: $(ls "$OLDPWD/run/saves/apex-verify/region" 2>/dev/null | wc -l)"
-    else
-      echo "::warning::the server did not produce a world"
-    fi
-  fi
-  cd "$PROJ" || exit 0
-fi
-if [ -f "$SAVE/level.dat" ]; then
-  echo "save ready: $SAVE (region files: $(ls "$SAVE/region" 2>/dev/null | wc -l))"
-else
-  echo "::warning::no save, the client will stay on the title screen"
-fi
+bash "$(dirname "$0")/make-verify-world.sh" "$MCVER" "$PWD" \
+  || echo "::warning::no save, the client will stay on the title screen"
 
 # ------------------------------------------------------------------ 4. client
 Xvfb :99 -screen 0 "${APEX_XVFB:-1280x800}"x24 > /tmp/xvfb.log 2>&1 &

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Records the APEX pause screen on a loader tree (Forge / NeoForge).
 #
-#   bash scripts/record-loader.sh <launch-script> <label> <game-dir>
+#   bash scripts/record-loader.sh <launch-script> <label> <game-dir> [mcver]
 #
 # The client is started from an assembled runtime (scripts/runtime-loader.py),
 # not from gradle: 26.x has no Gradle run task for these loaders here. The job
@@ -10,9 +10,21 @@ set -uo pipefail
 LAUNCH="${1:?launch script}"
 LABEL="${2:?label}"
 GAMEDIR="${3:?game dir}"
+MCVER="${4:-${LABEL#*-}}"
 LOG="/tmp/client-$LABEL.log"
 echo "----- mods in the game dir"
 ls -l "$GAMEDIR/mods" 2>/dev/null || echo "no mods dir at $GAMEDIR/mods"
+
+# 0. a world first. The pause screen cannot open from the title screen, so a row
+#    with no save would fail on a missing layout no matter how healthy the mod
+#    is - and the log would blame the mod. Same generator the fabric capture
+#    uses, not a second one.
+SAVE="$GAMEDIR/saves/apex-verify"
+if ! bash "$(dirname "$0")/make-verify-world.sh" "$MCVER" "$GAMEDIR"; then
+  echo "::error::$LABEL: no world to open. The $MCVER world could not be generated, and without it the client stays on the title screen where the pause screen cannot open - this row proves nothing about the mod until a save exists. The generator's own lines above say why it failed."
+  exit 1
+fi
+echo "save: $SAVE (level.dat $(stat -c%s "$SAVE/level.dat" 2>/dev/null || echo '?') bytes, $(find "$SAVE" -name '*.mca' 2>/dev/null | wc -l) chunk files, $(du -sh "$SAVE" 2>/dev/null | cut -f1))"
 SHOTS="$PWD/shots"
 mkdir -p "$SHOTS"
 rm -f "$LOG"
@@ -36,9 +48,12 @@ sleep 3
 trap 'kill $CPID 2>/dev/null; kill $XPID 2>/dev/null' EXIT
 
 t0=$(date +%s)
-bash "$LAUNCH" > "$LOG" 2>&1 &
+QPLAY=""
+[ -f "$SAVE/level.dat" ] && QPLAY="--quickPlaySingleplayer apex-verify"
+echo "launching: $LAUNCH $QPLAY"
+bash "$LAUNCH" $QPLAY > "$LOG" 2>&1 &
 CPID=$!
-echo "launched $LAUNCH (pid $CPID)"
+echo "launched $LAUNCH $QPLAY (pid $CPID)"
 
 # 1. the mod's own verify thread has to speak before anything else counts: it
 #    only runs when the mod loaded, and it only gets to a world when the client
@@ -58,6 +73,17 @@ for i in $(seq 1 900); do
 done
 echo "verify stage 0 after $(( $(date +%s) - t0 ))s (ok=$OK)"
 grep -E "apex-forge|apex-neo|apex-verify" "$LOG" | head -20 || true
+if [ "$OK" = "0" ]; then
+  # a row that never entered a world must say that, not fail later on the same
+  # missing-layout grep as a row whose mod is broken
+  if grep -q "no save under" "$LOG"; then
+    echo "::error::$LABEL: the client never entered a world - the verify hook found no save under $GAMEDIR/saves, so it stayed on the title screen and the pause screen could never open. That is the harness, not the mod."
+  else
+    echo "::error::$LABEL: the client never reached the verify hook's stage 0, so no world was entered and the pause screen could not open. Last 25 lines:"
+    tail -25 "$LOG" || true
+  fi
+  exit 1
+fi
 
 # 2. the hook advances one screen per apex-next file: stage 1 -> the APEX pause
 #    screen, stage 2 -> the settings screen. Touch it until the layout is drawn.

@@ -46,7 +46,7 @@ jobs:
           ls -l /tmp/mcrt/game/mods/
       - name: record the pause screen
         run: |
-          bash scripts/record-loader.sh "/tmp/launch-${{ matrix.loader }}-${{ matrix.mcver }}.sh" "${{ matrix.loader }}-${{ matrix.mcver }}" "/tmp/mcrt/game"
+          bash scripts/record-loader.sh "/tmp/launch-${{ matrix.loader }}-${{ matrix.mcver }}.sh" "${{ matrix.loader }}-${{ matrix.mcver }}" "/tmp/mcrt/game" "${{ matrix.mcver }}"
       - name: the mod must have loaded and drawn
         if: always()
         run: |
