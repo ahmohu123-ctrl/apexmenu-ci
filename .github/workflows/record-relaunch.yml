@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
       - name: system deps
         run: |
           sudo apt-get update -o Acquire::Retries=3 || true
@@ -53,7 +53,7 @@ jobs:
             if gradle --no-daemon compileJava > /tmp/compile.log 2>&1; then
               echo "compile ok on attempt $i"; exit 0
             fi
-            echo "--- attempt $i failed ---"; grep -aE "429|Could not resolve|error:" /tmp/compile.log | head -8 || true
+            echo "--- attempt $i failed ---"; tail -25 /tmp/compile.log
             sleep $((i * 25))
           done
           echo "::error::the tree never compiled"; tail -30 /tmp/compile.log; exit 1
