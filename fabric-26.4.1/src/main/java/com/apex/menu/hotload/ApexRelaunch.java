@@ -22,10 +22,10 @@ public final class ApexRelaunch {
    /** @return true when a request was written, which means the launcher can honour it */
    public static boolean writeRequest(Minecraft client, String reason) {
       try {
+         // an empty world is not a failure: a mod installed from the title screen has
+         // no world to come back to, and the game still has to reopen for the mod to
+         // be there. The launcher reads the empty name and opens the normal screen.
          String world = currentWorld(client);
-         if (world.isEmpty()) {
-            return false;
-         }
          JsonObject request = new JsonObject();
          request.addProperty("world", world);
          request.addProperty("at", System.currentTimeMillis());
