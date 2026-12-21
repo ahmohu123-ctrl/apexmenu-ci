@@ -37,7 +37,7 @@ public class ApexServersScreen extends Screen {
       try {
          ServerList list = new ServerList(Minecraft.getInstance());
          list.load();
-         this.servers.addAll(list.getAll());
+         for (int i = 0; i < list.size(); i++) this.servers.add(list.get(i));
       } catch (Throwable t) {
          this.note = "The server list could not be read: " + t.getMessage();
       }
@@ -77,8 +77,10 @@ public class ApexServersScreen extends Screen {
    }
 
    @Override
-   public boolean mouseClicked(double mx, double my, int button) {
-      if (button == 0) {
+   public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubled) {
+      double mx = event.x();
+      double my = event.y();
+      if (event.button() == 0) {
          for (int i = 0; i < this.boxes.size(); i++) {
             int[] b = this.boxes.get(i);
             if (mx >= b[0] && mx <= b[0] + b[2] && my >= b[1] && my <= b[1] + b[3]) {
@@ -93,7 +95,7 @@ public class ApexServersScreen extends Screen {
             }
          }
       }
-      return super.mouseClicked(mx, my, button);
+      return super.mouseClicked(event, doubled);
    }
 
    @Override

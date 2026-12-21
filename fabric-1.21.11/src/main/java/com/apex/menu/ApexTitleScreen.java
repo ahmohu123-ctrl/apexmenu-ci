@@ -112,9 +112,12 @@ public class ApexTitleScreen extends Screen {
    }
 
    private boolean online() {
+      // this version's User has no type accessor; a session that is signed in
+      // has a non-empty access token, and an offline one does not
       Minecraft mc = Minecraft.getInstance();
       if (mc.getUser() == null) return false;
-      return mc.getUser().getType() != net.minecraft.client.User.Type.LEGACY;
+      String token = mc.getUser().getAccessToken();
+      return token != null && !token.isEmpty() && !"0".equals(token);
    }
 
    private String shadersLine() {
@@ -249,9 +252,11 @@ public class ApexTitleScreen extends Screen {
    }
 
    @Override
-   public boolean mouseClicked(double mx, double my, int button) {
+   public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubled) {
+      double mx = event.x();
+      double my = event.y();
       int i = this.hit(mx, my);
-      if (i < 0 || button != 0) return super.mouseClicked(mx, my, button);
+      if (i < 0 || event.button() != 0) return super.mouseClicked(event, doubled);
       Minecraft mc = Minecraft.getInstance();
       switch (i) {
          case 0: mc.setScreen(new SelectWorldScreen(this)); break;
