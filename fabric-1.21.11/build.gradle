@@ -35,14 +35,15 @@ jar {
     }
 }
 
-// Prints what Loom would launch, so a measurement can start the game the way the
-// launcher does: java, directly, with no Gradle in the timing.
-tasks.register('printRun') {
-    doLast {
-        def t = tasks.getByName('runClient')
-        println 'MAIN=' + t.mainClass.get()
-        println 'CP=' + t.classpath.asPath
-        println 'JVM=' + t.jvmArgs.join(' ')
-        println 'ARGS=' + t.args.join(' ')
+// Lets a measurement start the game straight into a world, the way the launcher
+// does after an install. Only when the property is passed: every other dev run
+// keeps starting at the title screen.
+loom {
+    runs {
+        client {
+            if (project.hasProperty('apexWorld')) {
+                programArgs '--quickPlaySingleplayer', project.property('apexWorld').toString()
+            }
+        }
     }
 }
