@@ -142,8 +142,17 @@ public class ApexTitleScreen extends Screen {
    }
 
    // ---------------------------------------------------------------- drawing
+   // this screen paints its own backdrop; the vanilla one (the panorama) is not
+   // wanted here - and drawing mine first and letting the parent paint after it
+   // put the panorama straight over the menu, which is exactly what the first
+   // captured frame showed
+   @Override
+   public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partial) {
+   }
+
    @Override
    public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
+      super.render(g, mouseX, mouseY, partial);
       int w = this.width;
       int h = this.height;
       // the backdrop: sky above, ground below, drawn as bands so it stays crisp
@@ -161,7 +170,6 @@ public class ApexTitleScreen extends Screen {
       for (int i = 0; i < this.boxes.size() && i < LABELS.length; i++) {
          this.row(g, i, i == 0);
       }
-      super.render(g, mouseX, mouseY, partial);
       this.maybeCapture();
    }
 
