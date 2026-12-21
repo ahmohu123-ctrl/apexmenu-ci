@@ -72,14 +72,33 @@ for i in $(seq 1 900); do
   fi
   sleep 1
 done
+# where the row actually got to. Two failures that both read "no pause screen"
+# are how an hour gets spent on the wrong one: a client with no renderer, a
+# client on the title screen and a client in a world with a silent hook are three
+# different problems, and each one names itself here.
+phase_report() {
+  local L="$1"
+  if grep -qa "Using graphics backend" "$L"; then
+    echo "row phase: renderer up - $(grep -ao 'Using graphics backend.*' "$L" | tail -1 | cut -c1-120)"
+  elif grep -qaE "Failed to create backend|BackendCreationException|Couldn't find matching GLX" "$L"; then
+    echo "row phase: no renderer - $(grep -aoE 'BackendCreationException: [^\r]{0,110}' "$L" | tail -1)"
+  elif grep -qa "Setting user" "$L"; then
+    echo "row phase: client started, no renderer line"
+  else
+    echo "row phase: client never started"
+  fi
+  if grep -qa "Time elapsed" "$L"; then echo "row phase: world loaded"; else echo "row phase: no world"; fi
+}
 echo "verify stage 0 after $(( $(date +%s) - t0 ))s (ok=$OK)"
 grep -E "apex-forge|apex-neo|apex-verify" "$LOG" | head -20 || true
 if [ "$OK" = "0" ]; then
   # a row that never entered a world must say that, not fail later on the same
   # missing-layout grep as a row whose mod is broken
   if grep -q "no save under" "$LOG"; then
+    phase_report "$LOG"
     echo "::error::$LABEL: the client never entered a world - the verify hook found no save under $GAMEDIR/saves, so it stayed on the title screen and the pause screen could never open. That is the harness, not the mod."
   else
+    phase_report "$LOG"
     echo "::error::$LABEL: the client never reached the verify hook's stage 0, so no world was entered and the pause screen could not open. Last 25 lines:"
     tail -25 "$LOG" || true
   fi
@@ -172,6 +191,7 @@ echo "----- log tail"
 tail -30 "$LOG" || true
 
 if [ -z "$FRAME" ] || [ "$BESTMEAN" -lt 1 ]; then
+  phase_report "$LOG"
   echo "::error::the captured frames are blank (mean $BESTMEAN)"
   exit 1
 fi
