@@ -215,8 +215,8 @@ public final class Modrinth {
       if (var16.getResponseCode() != 200) {
          throw new IllegalStateException("download HTTP " + var16.getResponseCode());
       } else {
+         long var18 = 0L;
          try (InputStream var17 = var16.getInputStream()) {
-            long var18 = 0L;
             byte[] var19 = new byte[16384];
             var1.begin(var21, var11);
             int var22;
