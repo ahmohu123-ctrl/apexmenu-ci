@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="All Rights Reserved"
 [[mods]]
 modId="apexmenu"
-version="1.7.3"
+version="1.7.4"
 displayName="APEX Menu"
 description="APEX CLIENT pause menu and settings screen."
 [[dependencies.apexmenu]]
