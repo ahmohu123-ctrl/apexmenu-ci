@@ -68,6 +68,7 @@ public class ApexTitleScreen extends Screen {
    private static final boolean VERIFY = Boolean.getBoolean("apexmenu.verify");
    private int framesDrawn;
    private boolean shotTaken;
+   private boolean pendingShot;
 
    public ApexTitleScreen() {
       super(Component.literal("APEX CLIENT"));
@@ -152,6 +153,15 @@ public class ApexTitleScreen extends Screen {
 
    @Override
    public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
+      // a grab made inside render() catches the PREVIOUS frame, because this
+      // frame's drawing is still batched: the first attempt captured the vanilla
+      // panorama, and after the order fix it captured a frame that had nothing on
+      // it. So the grab happens at the top of a later frame, when the frame that
+      // holds the menu has been presented.
+      if (this.pendingShot && !this.shotTaken) {
+         this.shotTaken = true;
+         this.grabFrame();
+      }
       super.render(g, mouseX, mouseY, partial);
       int w = this.width;
       int h = this.height;
@@ -185,7 +195,11 @@ public class ApexTitleScreen extends Screen {
       if (mc == null || mc.gameDirectory == null) return;
       java.io.File marker = new java.io.File(mc.gameDirectory, "apex-shot");
       if (!marker.exists()) return;
-      this.shotTaken = true;
+      this.pendingShot = true;
+   }
+
+   private void grabFrame() {
+      Minecraft mc = Minecraft.getInstance();
       int scale = (int) mc.getWindow().getGuiScale();
       int w = mc.getWindow().getWidth();
       int h = mc.getWindow().getHeight();
