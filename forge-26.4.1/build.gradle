@@ -2,7 +2,7 @@ plugins {
     id 'java'
     id 'net.minecraftforge.gradle' version '[7.0.17,8)'
 }
-version = '1.7.0'
+version = '1.7.1'
 group = 'com.apex'
 base { archivesName = 'apexmenu-26.4.1-forge' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)

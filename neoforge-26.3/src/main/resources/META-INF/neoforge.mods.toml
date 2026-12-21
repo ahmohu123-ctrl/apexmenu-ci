@@ -5,7 +5,7 @@ license="All Rights Reserved"
 config="apexmenu.mixins.json"
 [[mods]]
 modId="apexmenu"
-version="1.7.0"
+version="1.7.1"
 displayName="APEX Menu"
 description="APEX CLIENT pause menu and settings screen."
 [[dependencies.apexmenu]]
