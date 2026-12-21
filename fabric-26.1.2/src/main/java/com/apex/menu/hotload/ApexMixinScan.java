@@ -70,8 +70,14 @@ public final class ApexMixinScan {
                packages.add(json.get("package").getAsString());
             }
             String pkg = json.has("package") ? json.get("package").getAsString() : "";
-            if (json.has("mixins")) {
-               JsonArray list = json.getAsJsonArray("mixins");
+            // a config lists its mixins under "mixins", "client", "server" or "common"
+            // depending on where they may apply - Mod Menu uses "client" only, and
+            // reading just "mixins" made it look like a mod that changes nothing
+            for (String key : new String[]{"mixins", "client", "server", "common"}) {
+               if (!json.has(key) || !json.get(key).isJsonArray()) {
+                  continue;
+               }
+               JsonArray list = json.getAsJsonArray(key);
                for (JsonElement element : list) {
                   String target = element.isJsonObject()
                      ? (element.getAsJsonObject().has("class") ? element.getAsJsonObject().get("class").getAsString() : "")
