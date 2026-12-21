@@ -94,7 +94,8 @@ public class ApexTitleScreen extends Screen {
       this.boxes.add(new int[] { x + halfW + halfGap, pairY, halfW, rowH });
       this.boxes.add(new int[] { x, pairY + rowH + gap, blockW, rowH });
       if (Boolean.getBoolean("apexmenu.verify")) {
-         System.out.println("[apex-screen] title screen opened " + w + "x" + h + " rows=" + this.boxes.size());
+         System.out.println("[apex-screen] title screen opened " + w + "x" + h + " rows=" + this.boxes.size()
+            + " class=" + this.getClass().getName());
       }
    }
 
@@ -159,6 +160,10 @@ public class ApexTitleScreen extends Screen {
       // it. So the grab happens at the top of a later frame, when the frame that
       // holds the menu has been presented.
       super.render(g, mouseX, mouseY, partial);
+      // the pause screen draws its panel in a new stratum in this version; doing
+      // the same here is the difference between a frame that reaches the target
+      // and one that never leaves the batch
+      g.nextStratum();
       int w = this.width;
       int h = this.height;
       // the backdrop: sky above, ground below, drawn as bands so it stays crisp
@@ -177,6 +182,19 @@ public class ApexTitleScreen extends Screen {
          this.row(g, i, i == 0);
       }
       this.maybeCapture();
+      this.logFrame();
+   }
+
+   // One line that decides the next move: if this climbs, render() runs on the
+   // presented frame and the drawing is what is lost; if it does not, the screen
+   // is not being rendered at all and the mixin is the suspect.
+   private void logFrame() {
+      if (!VERIFY) return;
+      this.framesDrawn++;
+      if (this.framesDrawn == 1 || this.framesDrawn % 60 == 0) {
+         System.out.println("[apex-render] frame " + this.framesDrawn + " screen=" + this.getClass().getSimpleName()
+            + " size=" + this.width + "x" + this.height);
+      }
    }
 
    // a frame is taken only once the menu has settled: past the reveal animation,
@@ -184,7 +202,6 @@ public class ApexTitleScreen extends Screen {
    // dropped its marker file
    private void maybeCapture() {
       if (!VERIFY || this.shotTaken) return;
-      this.framesDrawn++;
       long sinceMs = (System.nanoTime() - this.openNanos) / 1000000L;
       if (this.framesDrawn < 30 || sinceMs < 1500L) return;
       Minecraft mc = Minecraft.getInstance();
