@@ -33,6 +33,10 @@ for d in run runs/client run-client; do
   printf '%s\n' "$seed" > "$d/options.txt"
 done
 
+# the marker the mod watches: it writes the frame itself, from the framebuffer,
+# because this container gives the client no window for scrot or F2 to reach
+mkdir -p run
+: > run/apex-shot
 Xvfb :99 -screen 0 "${W}x${H}x24" > /tmp/xvfb.log 2>&1 &
 XPID=$!
 sleep 3
@@ -92,7 +96,7 @@ if [ -s "/tmp/title-screen-$LABEL.png" ]; then
   echo "display frame: shots/title-$LABEL-screen.png"
 fi
 
-newest() { ls -t run/screenshots/*.png runs/client/screenshots/*.png run-client/screenshots/*.png 2>/dev/null | head -1; }
+newest() { ls -t run/screenshots/apex-title-*.png runs/client/screenshots/apex-title-*.png run-client/screenshots/apex-title-*.png 2>/dev/null | head -1; }
 N=$(newest)
 if [ -z "$N" ] && [ ! -s "shots/title-$LABEL-screen.png" ]; then
   echo "::error::$LABEL: no frame came out of the client and none from the display"

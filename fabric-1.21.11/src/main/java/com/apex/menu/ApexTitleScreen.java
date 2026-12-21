@@ -59,6 +59,16 @@ public class ApexTitleScreen extends Screen {
    private int hovered = -1;
    private long openNanos = System.nanoTime();
 
+   // ---- verify-only frame capture -----------------------------------------
+   // The harness has no window to grab: on Xvfb the client's GL surface is not in
+   // the X framebuffer, so scrot came back black and F2 never reached anything.
+   // The frame therefore comes out of the framebuffer itself, from the render
+   // thread, and only when the harness asked for it with a marker file. No player
+   // sets -Dapexmenu.verify, so nothing here runs in a shipped client.
+   private static final boolean VERIFY = Boolean.getBoolean("apexmenu.verify");
+   private int framesDrawn;
+   private boolean shotTaken;
+
    public ApexTitleScreen() {
       super(Component.literal("APEX CLIENT"));
    }
@@ -152,6 +162,44 @@ public class ApexTitleScreen extends Screen {
          this.row(g, i, i == 0);
       }
       super.render(g, mouseX, mouseY, partial);
+      this.maybeCapture();
+   }
+
+   // a frame is taken only once the menu has settled: past the reveal animation,
+   // after enough drawn frames to be the real screen, and only when the harness
+   // dropped its marker file
+   private void maybeCapture() {
+      if (!VERIFY || this.shotTaken) return;
+      this.framesDrawn++;
+      long sinceMs = (System.nanoTime() - this.openNanos) / 1000000L;
+      if (this.framesDrawn < 30 || sinceMs < 1500L) return;
+      Minecraft mc = Minecraft.getInstance();
+      if (mc == null || mc.gameDirectory == null) return;
+      java.io.File marker = new java.io.File(mc.gameDirectory, "apex-shot");
+      if (!marker.exists()) return;
+      this.shotTaken = true;
+      int scale = (int) mc.getWindow().getGuiScale();
+      int w = mc.getWindow().getWidth();
+      int h = mc.getWindow().getHeight();
+      int idx = 1;
+      String name = "apex-title-g" + scale + "-" + w + "x" + h + "-" + idx + ".png";
+      try {
+         net.minecraft.client.Screenshot.grab(mc.gameDirectory, mc.getMainRenderTarget(), (component) -> {
+            try {
+               java.io.File dir = new java.io.File(mc.gameDirectory, "screenshots");
+               String msg = component == null ? "" : component.getString();
+               String written = msg.substring(msg.lastIndexOf(' ') + 1);
+               java.io.File from = new java.io.File(dir, written);
+               java.io.File to = new java.io.File(dir, name);
+               if (from.exists()) java.nio.file.Files.move(from.toPath(), to.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+               System.out.println("[apex-shot] " + name + " guiScale=" + scale + " window=" + w + "x" + h);
+            } catch (Throwable t) {
+               System.out.println("[apex-shot] could not rename: " + t);
+            }
+         });
+      } catch (Throwable t) {
+         System.out.println("[apex-shot] grab failed: " + t);
+      }
    }
 
    private void plate(GuiGraphics g, int w, int h) {
