@@ -59,9 +59,23 @@ grep -a "\[apex-screen\] title screen opened" "$LOG" | head -2 || echo "(the mar
 # the menu fades in: let it settle, then take the frame two ways - the client's
 # own F2 screenshot, and the X display itself - and keep whichever exists
 sleep 6
-xdotool key F2
-sleep 5
-xdotool key F2
+# the display grab came back black: the client draws into a GL surface that is not
+# in the X framebuffer under Xvfb, so the frame has to come from the client's own
+# screenshot key - which means it has to reach the client's window, and that window
+# is not always titled "Minecraft"
+WID=$(xwininfo -root -tree 2>/dev/null | grep -iE "minecraft|glfw|lwjgl" | awk '{print $1}' | head -1)
+if [ -z "$WID" ]; then
+  WID=$(xwininfo -root -tree 2>/dev/null | awk '/0x[0-9a-f]+/ { for (i=1;i<=NF;i++) if ($i ~ /^[0-9]+x[0-9]+\+/) { split($i,a,"+"); split(a[1],b,"x"); if (b[1] >= 800 && b[2] >= 600) { print $1; exit } } }')
+fi
+echo "window for keys: ${WID:-none}"
+if [ -n "$WID" ]; then
+  xdotool windowactivate "$WID" 2>/dev/null || xdotool windowfocus "$WID" 2>/dev/null || true
+  xdotool key --window "$WID" F2 2>/dev/null || xdotool key F2
+else
+  xdotool key F2
+fi
+sleep 6
+[ -n "$WID" ] && { xdotool key --window "$WID" F2 2>/dev/null || xdotool key F2; }
 sleep 5
 scrot -o "/tmp/title-screen-$LABEL.png" 2>/dev/null || true
 if [ -s "/tmp/title-screen-$LABEL.png" ]; then
