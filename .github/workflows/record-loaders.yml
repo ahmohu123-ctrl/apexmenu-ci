@@ -1,0 +1,70 @@
+name: record-loaders
+# Boots a real client with the built jar in mods/ for every Forge and NeoForge
+# row, and fails the row unless the APEX layout reports itself drawn. A jar that
+# compiled is not a jar that works: this is the only column that says it does.
+on:
+  # dispatch only: ten client boots at once is a deliberate act, not something a
+  # source push should start
+  workflow_dispatch:
+jobs:
+  pause-screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {tree: forge-1.21.1,     loader: forge,    mcver: '1.21.1', loaderver: '52.1.22',     java: '21'}
+          - {tree: forge-1.21.11,    loader: forge,    mcver: '1.21.11', loaderver: '61.2.6',     java: '21'}
+          - {tree: forge-26.1.2,     loader: forge,    mcver: '26.1.2', loaderver: '64.1.8',     java: '25'}
+          - {tree: forge-26.3,       loader: forge,    mcver: '26.3',   loaderver: '66.1.13',    java: '25'}
+          - {tree: forge-26.4.1,     loader: forge,    mcver: '26.4.1', loaderver: '68.0.1',     java: '25'}
+          - {tree: neoforge-1.21.1,  loader: neoforge, mcver: '1.21.1', loaderver: '21.1.80',    java: '21'}
+          - {tree: neoforge-1.21.11, loader: neoforge, mcver: '1.21.11', loaderver: '21.11.48',  java: '21'}
+          - {tree: neoforge-26.1.2,  loader: neoforge, mcver: '26.1.2', loaderver: '26.1.2.130', java: '25'}
+          - {tree: neoforge-26.3,    loader: neoforge, mcver: '26.3',   loaderver: '26.3.0.119', java: '25'}
+          - {tree: neoforge-26.4.1,  loader: neoforge, mcver: '26.4.1', loaderver: '26.4.1.4-beta', java: '25'}
+    steps:
+      - uses: actions/checkout@v4
+      - name: stamp version from version.txt
+        run: bash scripts/set-version.sh
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+      - name: system deps
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/*azure* || true
+          sudo apt-get update -o Acquire::Retries=3 || true
+          sudo apt-get install -y xvfb xdotool scrot ffmpeg imagemagick libopenal1 libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils x11-utils jq bc python3
+      - name: assemble the ${{ matrix.loader }} ${{ matrix.mcver }} client
+        run: python3 scripts/runtime-loader.py "${{ matrix.loader }}" "${{ matrix.mcver }}" "${{ matrix.loaderver }}" /tmp/mcrt
+      - name: build the mod against that runtime
+        run: |
+          bash scripts/build-loader.sh "${{ matrix.tree }}" /tmp/mcrt
+          cp "${{ matrix.tree }}"/build/libs/*.jar /tmp/mcrt/game/mods/
+          ls -l /tmp/mcrt/game/mods/
+      - name: record the pause screen
+        run: |
+          bash scripts/record-loader.sh "/tmp/launch-${{ matrix.loader }}-${{ matrix.mcver }}.sh" "${{ matrix.loader }}-${{ matrix.mcver }}" "/tmp/mcrt/game"
+      - name: the mod must have loaded and drawn
+        if: always()
+        run: |
+          LOG="/tmp/client-${{ matrix.loader }}-${{ matrix.mcver }}.log"
+          echo "----- mod lines"
+          grep -E "apex-forge|apex-neo|apex-verify|apex-layout|apex-click|Loading [0-9]+ mods|Mixin" "$LOG" | head -40 || true
+          echo "----- log tail"
+          tail -40 "$LOG" || true
+          if grep -qiE "apexmenu.*(failed to load|is missing|incompatible)|Missing or unsupported mandatory dependencies|Mixin apply failed|Mixin config .* failed" "$LOG"; then
+            echo "::error::the loader rejected the mod"; exit 1
+          fi
+          grep -q "\[apex-layout\]" "$LOG" || { echo "::error::the APEX layout never reported itself drawn"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: record-${{ matrix.tree }}
+          path: |
+            shots/**
+            /tmp/client-${{ matrix.loader }}-${{ matrix.mcver }}.log
+            ${{ matrix.tree }}/build/libs/*.jar
+          if-no-files-found: warn
