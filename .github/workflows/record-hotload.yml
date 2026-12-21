@@ -59,7 +59,8 @@ jobs:
             "entrypoints": { "client": ["synthetic.Entry"] }
           }
           JSON
-            ( cd /tmp/hotjar/src && javac -d /tmp/hotjar/classes synthetic/Entry.java )
+            # the game runs on Java 21: a class file built by a newer javac is refused at load
+            ( cd /tmp/hotjar/src && javac --release 21 -d /tmp/hotjar/classes synthetic/Entry.java )
             cp /tmp/hotjar/src/fabric.mod.json /tmp/hotjar/classes/
             ( cd /tmp/hotjar/classes && jar --create --file /tmp/hotjar/apexhotprobe-1.0.0.jar . )
             echo "built a synthetic entrypoint-only mod"
@@ -91,7 +92,10 @@ jobs:
         run: |
           set -uo pipefail
           cd '${{ inputs.tree }}'
-          export DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 JAVA_TOOL_OPTIONS="-Dapexmenu.verify=true"
+          export DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1
+          # the agent reaches sun.instrument through IMPL_LOOKUP, which a module system
+          # only opens when it is asked to at launch
+          export JAVA_TOOL_OPTIONS="-Dapexmenu.verify=true --add-opens java.base/java.lang.invoke=ALL-UNNAMED"
           Xvfb :99 -screen 0 1280x800x24 > /tmp/xvfb.log 2>&1 & XPID=$!
           sleep 3
           mkdir -p run
