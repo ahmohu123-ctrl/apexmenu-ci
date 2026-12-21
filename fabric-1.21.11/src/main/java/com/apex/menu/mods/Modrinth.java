@@ -185,8 +185,14 @@ public final class Modrinth {
    }
 
    /** Downloads one version file, then its required dependencies. Temp file first, move last. */
+   // every jar this install touched, in the order it was touched: the in-game
+   // installer hands these to ApexHotLoad, which is what makes a download run
+   // without a restart
+   public static final List<Path> INSTALLED_PATHS = new ArrayList<Path>();
+
    public static List<String> install(String var0, Progress var1) throws Exception {
       ArrayList<String> var2 = new ArrayList<String>();
+      INSTALLED_PATHS.clear();
       installInto(var0, var1, var2, new LinkedHashSet<String>());
       return var2;
    }
@@ -222,6 +228,7 @@ public final class Modrinth {
       Path var13 = com.apex.menu.ModsFolder.dir();
       Files.createDirectories(var13);
       Path var14 = var13.resolve(var21);
+      if (!INSTALLED_PATHS.contains(var14)) INSTALLED_PATHS.add(var14);
       // A file with the right name is not the file the API is pointing at. The byte
       // count it promised is the only check there is, so an older build, or a jar cut
       // off mid-download, under that name used to be called "already installed" - and

@@ -135,9 +135,22 @@ public class ApexDownloadScreen extends Screen {
                this.busy--;
                this.activeFile = null;
                this.activeTarget = 0.0F;
-               this.restartNeeded = true;
                this.reloadInstalled();
-               String var2x = var3.isEmpty() ? "nothing to do" : String.join(", ", var3);
+               // the download is not the install: the jar has to become a mod the
+               // game is running, now. ApexHotLoad says which of those happened,
+               // and only the ones that cannot come up live ask for a restart.
+               StringBuilder said = new StringBuilder();
+               boolean anyNeedsRestart = false;
+               java.nio.file.Path dir = ModsFolder.dir();
+               for (java.nio.file.Path p : Modrinth.INSTALLED_PATHS) {
+                  com.apex.menu.hotload.ApexHotLoad.Result r = com.apex.menu.hotload.ApexHotLoad.add(p, dir);
+                  if (said.length() > 0) said.append("  |  ");
+                  said.append(r.line());
+                  if (!r.ok()) anyNeedsRestart = true;
+                  System.out.println("[apex-hotload] " + r.line());
+               }
+               this.restartNeeded = anyNeedsRestart;
+               String var2x = said.length() > 0 ? said.toString() : (var3.isEmpty() ? "nothing to do" : String.join(", ", var3));
                this.status = var1.title + ": " + Draw.truncate(Minecraft.getInstance().font, var2x, this.pw - 40);
                Sfx.toggle(true);
             });
@@ -256,7 +269,7 @@ public class ApexDownloadScreen extends Screen {
       }
 
       if (this.restartNeeded) {
-         Draw.textRight(var1, this.font, "Restart Minecraft to load new mods", this.px + this.pw - 14, var28, Theme.ACCENT);
+         Draw.textRight(var1, this.font, "The mods marked above need a restart - the rest are already running", this.px + this.pw - 14, var28, Theme.ACCENT);
       }
 
       var1.pose().popMatrix();
