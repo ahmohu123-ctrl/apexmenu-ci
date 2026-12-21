@@ -100,7 +100,11 @@ public final class ApexAgent {
       } catch (Throwable attachFailed) {
          // fall through: the older route may still work, and if neither does the
          // caller reports both reasons rather than a bare null
-         lastAttachApiFailure = attachFailed.getClass().getSimpleName() + ": " + attachFailed.getMessage();
+         Throwable cause = attachFailed;
+         while (cause instanceof java.lang.reflect.InvocationTargetException && cause.getCause() != null) {
+            cause = cause.getCause();
+         }
+         lastAttachApiFailure = cause.getClass().getSimpleName() + ": " + cause.getMessage();
       }
 
       ClassLoader system = ClassLoader.getSystemClassLoader();
