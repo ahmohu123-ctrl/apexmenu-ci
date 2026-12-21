@@ -181,6 +181,21 @@ FIRST_FRAME=$(date +%s.%N)
 echo "first frame at $FIRST_FRAME"
 
 # ------------------------------------------------------------- 6. the walk
+# APEX_STAGE_SHOTS=1 replaces the click walk with the mod's own verify hook: each
+# apex-next file advances one screen, so nothing here depends on the window size
+# or on a coordinate that only works at 854x480.
+if [ "${APEX_STAGE_SHOTS:-0}" = "1" ]; then
+  kill "$FPID" 2>/dev/null || true
+  next_stage() { for d in run runs/client run-client; do [ -d "$d" ] && : > "$d/apex-next"; done; }
+  sleep 2
+  next_stage; sleep 10; scrot -o -a "$GEOM" "$SHOTS/still-pause${SUF}.png" 2>/dev/null || true
+  next_stage; sleep 10; scrot -o -a "$GEOM" "$SHOTS/still-settings-mods${SUF}.png" 2>/dev/null || true
+  next_stage; sleep 8; scrot -o -a "$GEOM" "$SHOTS/still-settings-hud${SUF}.png" 2>/dev/null || true
+  for f in "$SHOTS"/*.png; do [ -f "$f" ] && identify "$f" 2>/dev/null | head -1; done
+  echo "stage shots written to $SHOTS"
+  exit 0
+fi
+
 sleep 2
 # The pause screen. Escape works because the window held focus at launch; the
 # clicks below are addressed in three different ways, and each still is kept so
