@@ -34,7 +34,11 @@ import net.fabricmc.loader.impl.launch.FabricLauncherBase;
  */
 public final class ApexHotLoad {
    public enum Outcome {
+      /** running now: its entrypoints were constructed and initialised */
       LOADED,
+      /** its mixins are registered and every class they change is still unloaded */
+      MIXINS_PENDING,
+      /** it cannot come up live, and the reason says which class or config stopped it */
       MIXINS_NEED_RESTART,
       FAILED
    }
@@ -48,7 +52,8 @@ public final class ApexHotLoad {
       public String line() {
          return switch (outcome) {
             case LOADED -> name + " " + version + " is running (" + String.join(", ", entrypoints) + ")";
-            case MIXINS_NEED_RESTART -> name + " " + version + " needs a restart: it changes game classes";
+            case MIXINS_PENDING -> name + " " + version + " is set up for the next class load: " + detail;
+            case MIXINS_NEED_RESTART -> name + " " + version + " needs a restart: " + detail;
             case FAILED -> "not loaded: " + detail;
          };
       }
@@ -99,8 +104,36 @@ public final class ApexHotLoad {
          name = meta.has("name") ? meta.get("name").getAsString() : modId;
          version = meta.has("version") ? meta.get("version").getAsString() : "?";
          if (hasMixins) {
-            // the jar is installed for the next launch, but it is not running now
-            return new Result(Outcome.MIXINS_NEED_RESTART, modId, name, version, List.of(), mixins.line());
+            // The rule for a mod that changes game classes: apply only to a class the
+            // game has not loaded yet. A loaded class cannot gain the members a mixin
+            // adds, and retransforming one is how a half-applied mixin becomes a crash
+            // later, so anything we cannot prove unloaded is reported as a restart.
+            List<String> targets = mixins.targets();
+            if (mixins.unreadable() || targets.isEmpty()) {
+               return new Result(Outcome.MIXINS_NEED_RESTART, modId, name, version, List.of(),
+                  "cannot tell which classes it changes (" + mixins.line() + ")");
+            }
+            List<String> loaded = ApexLoadedClasses.alreadyLoaded(targets);
+            if (loaded == null) {
+               return new Result(Outcome.MIXINS_NEED_RESTART, modId, name, version, List.of(),
+                  "cannot tell whether " + targets.get(0) + " is loaded yet (" + ApexAgent.status() + ")");
+            }
+            if (!loaded.isEmpty()) {
+               return new Result(Outcome.MIXINS_NEED_RESTART, modId, name, version, List.of(),
+                  "changes " + loaded.get(0) + ", which the game has already loaded");
+            }
+            try {
+               for (String config : mixins.configs()) {
+                  org.spongepowered.asm.mixin.Mixins.addConfiguration(
+                     config.endsWith(".json") ? config : config + ".json");
+               }
+            } catch (Throwable t) {
+               return new Result(Outcome.MIXINS_NEED_RESTART, modId, name, version, List.of(),
+                  "its mixins could not be registered in the running game: " + t);
+            }
+            return new Result(Outcome.MIXINS_PENDING, modId, name, version, List.of(),
+               targets.size() + " class(es) still unloaded, starting with " + targets.get(0)
+                  + " - registered, not yet seen working");
          }
 
          FabricLauncherBase.getLauncher().addToClassPath(target);

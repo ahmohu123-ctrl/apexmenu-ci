@@ -21,9 +21,10 @@ import java.util.jar.JarFile;
  * and nothing in the JVM lets those gain the members a mixin adds.
  */
 public final class ApexMixinScan {
-   public record Result(List<String> configs, List<String> packages) {
+   public record Result(List<String> configs, List<String> packages, List<String> targets,
+                        boolean unreadable) {
       public boolean touchesGame() {
-         return !packages.isEmpty();
+         return !packages.isEmpty() || !targets.isEmpty();
       }
 
       public String line() {
@@ -55,6 +56,8 @@ public final class ApexMixinScan {
          }
       }
       List<String> packages = new ArrayList<>();
+      List<String> targets = new ArrayList<>();
+      boolean unreadable = false;
       for (String config : configs) {
          String name = config.endsWith(".json") ? config : config + ".json";
          JarEntry entry = jar.getJarEntry(name);
@@ -66,23 +69,80 @@ public final class ApexMixinScan {
             if (json.has("package")) {
                packages.add(json.get("package").getAsString());
             }
+            String pkg = json.has("package") ? json.get("package").getAsString() : "";
             if (json.has("mixins")) {
                JsonArray list = json.getAsJsonArray("mixins");
                for (JsonElement element : list) {
                   String target = element.isJsonObject()
                      ? (element.getAsJsonObject().has("class") ? element.getAsJsonObject().get("class").getAsString() : "")
                      : element.getAsString();
-                  String pkg = target.contains(".") ? target.substring(0, target.lastIndexOf('.')) : target;
-                  if (!pkg.isEmpty() && !packages.contains(pkg)) {
-                     packages.add(pkg);
+                  String mixinPkg = target.contains(".") ? target.substring(0, target.lastIndexOf('.')) : target;
+                  if (!mixinPkg.isEmpty() && !packages.contains(mixinPkg)) {
+                     packages.add(mixinPkg);
                   }
+                  targetsIn(jar, pkg, target, targets);
                }
             }
          } catch (Throwable ignored) {
-            // a config we cannot read is still a config, so it still counts
+            // a config we cannot read is still a config, so it still counts, and the
+            // caller is told so instead of being handed an empty target list
             packages.add(config);
+            unreadable = true;
          }
       }
-      return new Result(List.copyOf(configs), List.copyOf(packages));
+      return new Result(List.copyOf(configs), List.copyOf(packages), List.copyOf(targets), unreadable);
+   }
+
+   /** The game classes a config's mixins actually change, from their @Mixin annotations. */
+   private static List<String> targetsIn(JarFile jar, String pkg, String mixinName, List<String> into) {
+      String dir = pkg.isEmpty() ? "" : pkg.replace('.', '/') + "/";
+      JarEntry entry = jar.getJarEntry(dir + mixinName.replace('.', '/') + ".class");
+      if (entry == null) {
+         return into;
+      }
+      try (InputStream in = jar.getInputStream(entry)) {
+         byte[] bytes = in.readAllBytes();
+         new org.objectweb.asm.ClassReader(bytes).accept(new org.objectweb.asm.ClassVisitor(org.objectweb.asm.Opcodes.ASM9) {
+            @Override
+            public org.objectweb.asm.AnnotationVisitor visitAnnotation(String descriptor, boolean visible) {
+               if (!"Lorg/spongepowered/asm/mixin/Mixin;".equals(descriptor)) {
+                  return null;
+               }
+               return new org.objectweb.asm.AnnotationVisitor(org.objectweb.asm.Opcodes.ASM9) {
+                  @Override
+                  public void visit(String name, Object value) {
+                     if ("value".equals(name) && value instanceof org.objectweb.asm.Type type) {
+                        add(type.getInternalName());
+                     }
+                  }
+
+                  @Override
+                  public org.objectweb.asm.AnnotationVisitor visitArray(String name) {
+                     return new org.objectweb.asm.AnnotationVisitor(org.objectweb.asm.Opcodes.ASM9) {
+                        @Override
+                        public void visit(String element, Object value) {
+                           if (value instanceof org.objectweb.asm.Type type && "value".equals(name)) {
+                              add(type.getInternalName());
+                           } else if (value instanceof String text && "targets".equals(name)) {
+                              add(text.replace('.', '/'));
+                           }
+                        }
+                     };
+                  }
+               };
+            }
+
+            private void add(String internalName) {
+               String binary = internalName.replace('/', '.');
+               if (!binary.isEmpty() && !into.contains(binary)) {
+                  into.add(binary);
+               }
+            }
+         }, org.objectweb.asm.ClassReader.SKIP_CODE | org.objectweb.asm.ClassReader.SKIP_DEBUG
+            | org.objectweb.asm.ClassReader.SKIP_FRAMES);
+      } catch (Throwable ignored) {
+         // a mixin we cannot read is still a mixin, and the caller fails closed on that
+      }
+      return into;
    }
 }
