@@ -1,0 +1,23 @@
+// Maven Central answers 429 when a CI runner resolves a whole Minecraft tree from
+// it. A mirror is the same artifacts from a different host, so it goes first and
+// the real hosts stay behind it as fallbacks.
+def mirrors = [
+   'https://maven-central.storage-download.googleapis.com/maven2/',
+   'https://repo.maven.apache.org/maven2/'
+]
+
+settingsEvaluated { settings ->
+   settings.pluginManagement.repositories {
+      mirrors.each { u -> maven { url u } }
+      gradlePluginPortal()
+   }
+}
+
+allprojects { project ->
+   project.buildscript.repositories {
+      mirrors.each { u -> maven { url u } }
+   }
+   project.repositories {
+      mirrors.each { u -> maven { url u } }
+   }
+}

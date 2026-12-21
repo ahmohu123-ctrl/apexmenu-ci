@@ -72,12 +72,21 @@ jobs:
             curl -sL "$URL" -o /tmp/hotjar/$(basename "$URL")
           fi
           ls -l /tmp/hotjar
+      - name: cache the resolved dependency tree
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/caches/fabric-loom
+          key: hotdeps-${{ inputs.tree }}-${{ hashFiles(format('{0}/build.gradle', inputs.tree)) }}
+          restore-keys: |
+            hotdeps-${{ inputs.tree }}-
       - name: warm the build, retrying while the registries throttle
         run: |
           set -uo pipefail
           cd '${{ inputs.tree }}'
-          for i in 1 2 3; do
-            if gradle --no-daemon compileJava > /tmp/compile.log 2>&1; then
+          for i in 1 2 3 4; do
+            if gradle --no-daemon --init-script ../scripts/mirror.gradle compileJava > /tmp/compile.log 2>&1; then
               echo "compile ok on attempt $i"
               exit 0
             fi
@@ -102,7 +111,7 @@ jobs:
           JAR=$(ls /tmp/hotjar/*.jar | head -1)
           echo "$JAR" > run/apex-hotload.txt
           echo "probe will load: $JAR"
-          timeout 1500 gradle --no-daemon runClient > /tmp/client-hotload.log 2>&1 &
+          timeout 1500 gradle --no-daemon --init-script ../scripts/mirror.gradle runClient > /tmp/client-hotload.log 2>&1 &
           CPID=$!
           for i in $(seq 1 600); do
             if grep -qa "\[APEX HOTLOAD\]" /tmp/client-hotload.log; then break; fi
