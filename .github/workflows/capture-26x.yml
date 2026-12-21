@@ -11,6 +11,11 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      # without this the jar carries whatever version the tree was last stamped
+      # with, and the pause screen prints it - the first run said v1.7.4 on a 1.7.5
+      # jar set
+      - name: stamp version from version.txt
+        run: bash scripts/set-version.sh
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -25,7 +30,7 @@ jobs:
         env:
           APEX_W: '1920'
           APEX_H: '1080'
-          APEX_GUI_SCALE: '1'
+          APEX_GUI_SCALE: '2'
         run: python3 scripts/runtime-loader.py neoforge 26.1.2 26.1.2.130 /tmp/mcrt
       - name: build the mod against that runtime
         run: |
@@ -36,7 +41,7 @@ jobs:
         env:
           APEX_W: '1920'
           APEX_H: '1080'
-          APEX_GUI_SCALE: '1'
+          APEX_GUI_SCALE: '2'
           APEX_SETTINGS_SHOT: '1'
         run: |
           bash scripts/record-loader.sh "/tmp/launch-neoforge-26.1.2.sh" "neoforge-26.1.2" "/tmp/mcrt/game" "26.1.2"
