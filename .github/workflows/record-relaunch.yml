@@ -1,0 +1,97 @@
+name: record-relaunch
+# Measures the one number that decides whether the automatic relaunch feels like
+# nothing happened: how long the game takes to come back into the world it was in.
+# The game is started straight into a world with quickPlaySingleplayer, which is
+# exactly the argument the launcher passes after a mod install.
+on:
+  workflow_dispatch:
+    inputs:
+      tree:
+        default: fabric-1.21.11
+      mcver:
+        default: '1.21.11'
+      world:
+        default: 'apex-verify'
+jobs:
+  relaunch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: system deps
+        run: |
+          sudo apt-get update -o Acquire::Retries=3 || true
+          sudo apt-get install -y xvfb libopenal1 libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils jq curl
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '9.9.4'
+      - name: cache the resolved dependency tree
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/caches/fabric-loom
+          key: hotdeps-${{ inputs.tree }}-${{ hashFiles(format('{0}/build.gradle', inputs.tree)) }}
+          restore-keys: |
+            hotdeps-${{ inputs.tree }}-
+      - name: a world to come back to
+        run: |
+          set -uo pipefail
+          cd '${{ inputs.tree }}'
+          mkdir -p run
+          bash ../scripts/make-verify-world.sh '${{ inputs.mcver }}' run
+          ls -d run/saves/* || { echo "::error::no world was made, so there is nothing to measure"; exit 1; }
+      - name: compile before timing anything
+        run: |
+          set -uo pipefail
+          cd '${{ inputs.tree }}'
+          for i in 1 2 3 4; do
+            if gradle --no-daemon --init-script ../scripts/mirror.gradle compileJava > /tmp/compile.log 2>&1; then
+              echo "compile ok on attempt $i"; exit 0
+            fi
+            echo "--- attempt $i failed ---"; grep -aE "429|Could not resolve|error:" /tmp/compile.log | head -8 || true
+            sleep $((i * 25))
+          done
+          echo "::error::the tree never compiled"; tail -30 /tmp/compile.log; exit 1
+      - name: time the return into the world
+        run: |
+          set -uo pipefail
+          cd '${{ inputs.tree }}'
+          export DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1
+          Xvfb :99 -screen 0 1280x800x24 > /tmp/xvfb.log 2>&1 & XPID=$!
+          sleep 3
+          LOG=/tmp/relaunch.log
+          T0=$(date +%s%3N)
+          timeout 900 gradle --no-daemon --init-script ../scripts/mirror.gradle runClient \
+            --args="--quickPlaySingleplayer ${{ inputs.world }}" > "$LOG" 2>&1 & CPID=$!
+          JOINED=''
+          for i in $(seq 1 450); do
+            if grep -qaE "Loaded [0-9]+ advancements|Preparing spawn area: 100%" "$LOG"; then JOINED=$(date +%s%3N); break; fi
+            sleep 2
+          done
+          kill $CPID $XPID 2>/dev/null || true
+          if [ -z "$JOINED" ]; then
+            echo "::error::the game never joined the world - see the log"
+            grep -aE "Setting user|Backend library|Exception|Failed|quickPlay" "$LOG" | head -15 || true
+            tail -40 "$LOG"; exit 1
+          fi
+          # the number the player feels starts when the client process starts working,
+          # not when gradle starts: a player never pays for gradle
+          CLIENT=$(grep -a "Setting user" "$LOG" | head -1 | grep -oaE '^\[[0-9]{2}:[0-9]{2}:[0-9]{2}\]' | tr -d '[]')
+          WORLD=$(grep -aE "Loaded [0-9]+ advancements|Preparing spawn area: 100%" "$LOG" | head -1 | grep -oaE '^\[[0-9]{2}:[0-9]{2}:[0-9]{2}\]' | tr -d '[]')
+          echo "client first line at $CLIENT, world at $WORLD"
+          echo "total including gradle: $((JOINED - T0)) ms"
+          if [ -n "$CLIENT" ] && [ -n "$WORLD" ]; then
+            S=$(( $(date -d "$CLIENT" +%s) )); W=$(( $(date -d "$WORLD" +%s) ))
+            echo "RELAUNCH client-start-to-world: $((W - S)) s"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: relaunch-${{ inputs.tree }}
+          path: /tmp/relaunch.log
+          if-no-files-found: warn
