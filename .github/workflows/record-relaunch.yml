@@ -64,30 +64,41 @@ jobs:
           export DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1
           Xvfb :99 -screen 0 1280x800x24 > /tmp/xvfb.log 2>&1 & XPID=$!
           sleep 3
+          # what Loom would launch, so the game can be started the way the launcher
+          # starts it: java directly, with nothing of Gradle inside the measurement
+          gradle -q --no-daemon printRun > /tmp/run.txt 2>/tmp/printrun.err || {
+            echo "::error::printRun failed"; tail -20 /tmp/printrun.err; exit 1; }
+          MAIN=$(grep '^MAIN=' /tmp/run.txt | cut -d= -f2-)
+          CP=$(grep '^CP=' /tmp/run.txt | cut -d= -f2-)
+          JVMARGS=$(grep '^JVM=' /tmp/run.txt | cut -d= -f2-)
+          ARGS=$(grep '^ARGS=' /tmp/run.txt | cut -d= -f2-)
+          echo "main: $MAIN"
+          echo "args: $ARGS"
           LOG=/tmp/relaunch.log
+          : > "$LOG"
           T0=$(date +%s%3N)
-          timeout 900 gradle --no-daemon runClient \
-            --args="--quickPlaySingleplayer ${{ inputs.world }}" > "$LOG" 2>&1 & CPID=$!
+          java $JVMARGS -cp "$CP" \
+            -Dapexmenu.verify=true -XX:+EnableDynamicAgentLoading -Djdk.attach.allowAttachSelf=true \
+            "$MAIN" $ARGS --quickPlaySingleplayer '${{ inputs.world }}' > "$LOG" 2>&1 & CPID=$!
+          SPAWNED=$(date +%s%3N)
           JOINED=''
-          for i in $(seq 1 450); do
+          for i in $(seq 1 300); do
             if grep -qaE "Loaded [0-9]+ advancements|Preparing spawn area: 100%" "$LOG"; then JOINED=$(date +%s%3N); break; fi
             sleep 2
           done
           kill $CPID $XPID 2>/dev/null || true
           if [ -z "$JOINED" ]; then
-            echo "::error::the game never joined the world - see the log"
-            grep -aE "Setting user|Backend library|Exception|Failed|quickPlay" "$LOG" | head -15 || true
-            tail -40 "$LOG"; exit 1
+            echo "::error::the game never joined the world"
+            grep -aE "Setting user|Backend library|quickPlay|Exception|Failed|atlas/gui" "$LOG" | head -12 || true
+            tail -30 "$LOG"; exit 1
           fi
-          # the number the player feels starts when the client process starts working,
-          # not when gradle starts: a player never pays for gradle
           CLIENT=$(grep -a "Setting user" "$LOG" | head -1 | grep -oaE '^\[[0-9]{2}:[0-9]{2}:[0-9]{2}\]' | tr -d '[]')
           WORLD=$(grep -aE "Loaded [0-9]+ advancements|Preparing spawn area: 100%" "$LOG" | head -1 | grep -oaE '^\[[0-9]{2}:[0-9]{2}:[0-9]{2}\]' | tr -d '[]')
           echo "client first line at $CLIENT, world at $WORLD"
-          echo "total including gradle: $((JOINED - T0)) ms"
+          echo "RELAUNCH spawn-to-world: $(( (JOINED - SPAWNED) / 1000 )) s (wall clock, java only)"
           if [ -n "$CLIENT" ] && [ -n "$WORLD" ]; then
             S=$(( $(date -d "$CLIENT" +%s) )); W=$(( $(date -d "$WORLD" +%s) ))
-            echo "RELAUNCH client-start-to-world: $((W - S)) s"
+            echo "RELAUNCH client-log-first-line-to-world: $((W - S)) s"
           fi
       - uses: actions/upload-artifact@v4
         if: always()
