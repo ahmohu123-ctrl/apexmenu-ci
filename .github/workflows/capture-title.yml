@@ -1,0 +1,53 @@
+name: capture-title
+# The client's own title screen, at both GUI scales, on the loader he plays:
+# Fabric 1.21.11. Every frame is labelled with the loader and the version so a
+# screenshot can never be mistaken for a different build than it is.
+on:
+  workflow_dispatch:
+    inputs:
+      tree:
+        description: tree directory in this repo
+        required: true
+        default: fabric-1.21.11
+      mcver:
+        description: minecraft version
+        required: true
+        default: '1.21.11'
+jobs:
+  title:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        scale: ['1', '2']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: system deps
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/*azure* || true
+          sudo apt-get update -o Acquire::Retries=3 || true
+          sudo apt-get install -y xvfb xdotool scrot imagemagick libopenal1 libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils x11-utils jq mesa-vulkan-drivers vulkan-tools
+      - name: build the mod
+        run: bash scripts/build-2641.sh "${{ inputs.mcver }}" "${{ inputs.tree }}"
+      - name: assemble a fabric ${{ inputs.mcver }} client
+        run: |
+          python3 scripts/runtime-2641.py "${{ inputs.mcver }}" /tmp/mcfab "${{ inputs.tree }}/build/libs" "${{ inputs.tree }}/build/libs"
+      - name: capture the title screen at guiScale ${{ matrix.scale }}
+        env:
+          APEX_W: '1920'
+          APEX_H: '1080'
+        run: |
+          bash scripts/record-title.sh "/tmp/launch-$(echo ${{ inputs.mcver }} | tr -d .).sh" "fabric-${{ inputs.mcver }}-g${{ matrix.scale }}" "/tmp/mcfab/game" "${{ matrix.scale }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: title-fabric-${{ inputs.mcver }}-g${{ matrix.scale }}
+          path: |
+            shots/**
+            /tmp/client-*.log
+          if-no-files-found: warn

@@ -5,7 +5,8 @@
   "client": [
     "PauseScreenMixin",
     "HudMixin",
-    "GuiMixin"
+    "GuiMixin",
+    "TitleScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1
