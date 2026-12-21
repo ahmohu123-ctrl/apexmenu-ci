@@ -89,7 +89,7 @@ public final class ApexUpdater {
    }
 
    public static final class Info {
-      public String version = "1.1.0";
+      public String version = ApexMenu.VERSION;
       public String url = "";
       public String size = "";
       public final List<String> changelog = new ArrayList<>();

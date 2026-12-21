@@ -69,7 +69,7 @@ jobs:
           grep -E "apex-forge|apex-neo|apex-verify|apex-layout|apex-click|Loading [0-9]+ mods|Mixin" "$LOG" | head -40 || true
           echo "----- log tail"
           tail -40 "$LOG" || true
-          if grep -qiE "apexmenu.*(failed to load|is missing|incompatible)|Missing or unsupported mandatory dependencies|Mixin apply failed|Mixin config .* failed" "$LOG"; then
+          if grep -qiE "apexmenu.*(failed to load|is missing|incompatible)|Missing or unsupported mandatory dependencies|Mixin apply failed|Mixin config .* failed|Critical injection failure|Injection failure" "$LOG"; then
             echo "::error::the loader rejected the mod"; exit 1
           fi
           grep -q "\[apex-layout\]" "$LOG" || { echo "::error::the APEX layout never reported itself drawn"; exit 1; }

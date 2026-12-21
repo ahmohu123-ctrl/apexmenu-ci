@@ -76,7 +76,7 @@ public final class Modrinth {
       HttpURLConnection var1 = (HttpURLConnection)new URL(var0).openConnection();
       var1.setConnectTimeout(TIMEOUT);
       var1.setReadTimeout(TIMEOUT);
-      var1.setRequestProperty("User-Agent", "apexmenu/1.1.0 (minecraft mod)");
+      var1.setRequestProperty("User-Agent", "apexmenu/" + com.apex.menu.ApexMenu.VERSION + " (minecraft mod)");
       var1.setRequestProperty("Accept", "application/json");
       int var2 = var1.getResponseCode();
       if (var2 != 200) {
@@ -247,7 +247,7 @@ public final class Modrinth {
          HttpURLConnection var16 = (HttpURLConnection)new URL(var20).openConnection();
          var16.setConnectTimeout(TIMEOUT);
          var16.setReadTimeout(TIMEOUT * 3);
-         var16.setRequestProperty("User-Agent", "apexmenu/1.1.0 (minecraft mod)");
+         var16.setRequestProperty("User-Agent", "apexmenu/" + com.apex.menu.ApexMenu.VERSION + " (minecraft mod)");
          var16.setRequestProperty("Accept", "application/octet-stream");
          if (var16.getResponseCode() != 200) {
             throw new IllegalStateException("download HTTP " + var16.getResponseCode());

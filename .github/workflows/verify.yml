@@ -24,6 +24,22 @@ jobs:
           sudo apt-get install -y xvfb xdotool imagemagick libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils
       - name: launch and capture
         run: bash scripts/verify-client.sh neoforge-1.21.1 runClient
+      - name: fail when the run proved nothing
+        run: |
+          # an upload-artifact step with if: always() cannot fail a job, so a run
+          # that produced no frame and no layout still reported success. This is
+          # the failure condition the job never had.
+          TREE=neoforge-1.21.1
+          if grep -qaE "Game crashed|Mixin apply failed|Critical injection failure|Injection failure|Failed to load mod" /tmp/client.log 2>/dev/null; then
+            echo "::error::$TREE: the client crashed or the loader rejected the mod"
+            grep -aE -A3 "Game crashed|Mixin apply failed|Critical injection failure|Failed to load mod" /tmp/client.log | head -30
+            exit 1
+          fi
+          if ! ls $TREE/shots/*.png >/dev/null 2>&1; then
+            echo "::error::$TREE: no screenshot was produced - a build with no frame proves nothing"
+            exit 1
+          fi
+          echo "$TREE: $(ls $TREE/shots/*.png | wc -l) frame(s)"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -54,6 +70,22 @@ jobs:
           sudo apt-get install -y xvfb xdotool imagemagick libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils
       - name: launch and capture
         run: bash scripts/verify-client.sh forge-1.20.1 runClient
+      - name: fail when the run proved nothing
+        run: |
+          # an upload-artifact step with if: always() cannot fail a job, so a run
+          # that produced no frame and no layout still reported success. This is
+          # the failure condition the job never had.
+          TREE=forge-1.20.1
+          if grep -qaE "Game crashed|Mixin apply failed|Critical injection failure|Injection failure|Failed to load mod" /tmp/client.log 2>/dev/null; then
+            echo "::error::$TREE: the client crashed or the loader rejected the mod"
+            grep -aE -A3 "Game crashed|Mixin apply failed|Critical injection failure|Failed to load mod" /tmp/client.log | head -30
+            exit 1
+          fi
+          if ! ls $TREE/shots/*.png >/dev/null 2>&1; then
+            echo "::error::$TREE: no screenshot was produced - a build with no frame proves nothing"
+            exit 1
+          fi
+          echo "$TREE: $(ls $TREE/shots/*.png | wc -l) frame(s)"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
