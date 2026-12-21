@@ -36,6 +36,28 @@ public final class ApexAgent {
    /** Also used when the JVM attaches us at runtime. */
    public static void agentmain(String args, Instrumentation inst) {
       instrumentation = inst;
+      adopt(inst);
+   }
+
+   /**
+    * When the agent is loaded from a jar the JDK builds, it is a second copy of this
+    * class with its own static fields, so setting ours here tells the game nothing.
+    * The copy the game already has is found by name and handed the same instance.
+    */
+   private static void adopt(Instrumentation inst) {
+      try {
+         for (Class<?> type : inst.getAllLoadedClasses()) {
+            if (type == ApexAgent.class || !"com.apex.menu.hotload.ApexAgent".equals(type.getName())) {
+               continue;
+            }
+            java.lang.reflect.Field field = type.getDeclaredField("instrumentation");
+            field.setAccessible(true);
+            field.set(null, inst);
+            System.out.println("[apex-agent] instrumentation handed to the game's own copy");
+         }
+      } catch (Throwable t) {
+         System.out.println("[apex-agent] could not hand over instrumentation: " + t);
+      }
    }
 
    public static synchronized Instrumentation get() {
@@ -95,9 +117,9 @@ public final class ApexAgent {
                // detaching is tidy, not required
             }
          }
-         if (instrumentation != null) {
-            return;
-         }
+         // the attach either worked or it did not: falling through to the older
+         // route after a successful attach only hides which one failed
+         return;
       } catch (Throwable attachFailed) {
          // fall through: the older route may still work, and if neither does the
          // caller reports both reasons rather than a bare null
