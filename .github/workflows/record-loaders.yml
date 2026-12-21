@@ -36,7 +36,21 @@ jobs:
         run: |
           sudo rm -f /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/*azure* || true
           sudo apt-get update -o Acquire::Retries=3 || true
-          sudo apt-get install -y xvfb xdotool scrot ffmpeg imagemagick libopenal1 libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils x11-utils jq bc python3
+          sudo apt-get install -y xvfb xdotool scrot ffmpeg imagemagick libopenal1 libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils x11-utils jq bc python3 \
+            mesa-vulkan-drivers libvulkan1 vulkan-tools
+      # 26.3 and 26.4.1 render through renderpearl, which asks for a Vulkan surface
+      # first and an OpenGL context second. 26.1.2 gets through on the same runner,
+      # so the driver stack is the suspect, not the client: lavapipe (the software
+      # Vulkan driver) is what gives a headless X server a surface to hand out.
+      # These two lines say what the machine actually offers, so the next row that
+      # fails can be read instead of guessed at.
+      - name: what GL and Vulkan does this runner offer
+        run: |
+          echo "----- mesa dri drivers"; ls /usr/lib/x86_64-linux-gnu/dri 2>/dev/null | head -20
+          echo "----- vulkan icds"; ls /usr/share/vulkan/icd.d 2>/dev/null
+          echo "----- glxinfo"; DISPLAY= Xvfb :98 -screen 0 1280x800x24 > /tmp/xvfb-probe.log 2>&1 & sleep 2; DISPLAY=:98 LIBGL_ALWAYS_SOFTWARE=1 glxinfo -B 2>&1 | head -20 || true
+          echo "----- vulkaninfo"; DISPLAY=:98 vulkaninfo --summary 2>&1 | head -30 || true
+          pkill Xvfb || true
       - name: assemble the ${{ matrix.loader }} ${{ matrix.mcver }} client
         run: python3 scripts/runtime-loader.py "${{ matrix.loader }}" "${{ matrix.mcver }}" "${{ matrix.loaderver }}" /tmp/mcrt
       - name: build the mod against that runtime

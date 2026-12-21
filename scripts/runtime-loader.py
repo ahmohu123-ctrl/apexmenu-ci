@@ -11,7 +11,7 @@ It writes /tmp/launch-<loader>-<mcver>.sh, which starts the client in
 
     python3 scripts/runtime-loader.py <loader> <mcver> <loaderver> <workdir> <modjar>...
 """
-import json, os, subprocess, sys, urllib.request, concurrent.futures
+import json, os, subprocess, sys, urllib.request, concurrent.futures, zipfile
 
 LOADER, MCVER, LOADERVER, WORK = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
 MODJARS = sys.argv[5:]
@@ -158,19 +158,24 @@ for p in cp:
 # under the same name. Matching on the file name, not on "neoforge" in the path,
 # is what catches it: the patched jar carries no loader name at all.
 vanilla_name = os.path.basename(client_jar)
-# the loader's patched client is called minecraft-client-patched-<version>.jar (it
-# carries Automatic-Module-Name: minecraft), so matching on the vanilla file name
-# alone missed it: neoforge 1.21.1 then died with "Module minecraft contains
-# package com.mojang.blaze3d.platform, module _1._21._1 exports package ... to
-# minecraft". Either name means the loader brought its own client.
-def _is_loader_client(path):
-    base = os.path.basename(path)
-    return base == vanilla_name or "minecraft-client-patched" in base or "client-patched" in base
-twins = [p for p in ordered if p != client_jar and _is_loader_client(p)]
-if twins:
+# Two rules with two names got this wrong twice (neoforge 1.21.1: first "Modules
+# minecraft and _1._21._1 export package net.minecraft.client.main", then "Module
+# minecraft contains package com.mojang.blaze3d.platform, module _1._21._1 exports
+# package ... to minecraft"). The loader's patched client has been called
+# minecraft-client-patched-<v>.jar, plain <v>.jar and everything between, so match
+# the property instead of the name: a jar that contains the game's own main class
+# IS a client jar, and two of those on the classpath is always one too many.
+def _is_client_jar(path):
+    try:
+        with zipfile.ZipFile(path) as z:
+            return "net/minecraft/client/main/Main.class" in z.namelist()
+    except Exception:
+        return False
+clients = [p for p in ordered if p != client_jar and _is_client_jar(p)]
+if clients and _is_client_jar(client_jar):
     ordered = [p for p in ordered if p != client_jar]
-    print("[loader-runtime] dropped the plain vanilla client jar: the loader carries %s"
-          % os.path.basename(twins[0]))
+    print("[loader-runtime] dropped the plain vanilla client jar: %s also carries net/minecraft/client/main/Main.class"
+          % os.path.basename(clients[0]))
 
 for jar in MODJARS:
     if os.path.exists(jar):
