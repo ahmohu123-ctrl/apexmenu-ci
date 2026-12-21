@@ -66,7 +66,8 @@ public final class ApexAgent {
       if (attach.isAlive()) {
          failure = "the attach did not return within 5s";
       } else if (thrown[0] != null) {
-         failure = thrown[0].getClass().getSimpleName() + ": " + thrown[0].getMessage();
+         failure = thrown[0].getClass().getSimpleName() + ": " + thrown[0].getMessage()
+            + (lastAttachApiFailure == null ? "" : " (attach api: " + lastAttachApiFailure + ")");
       } else if (instrumentation == null) {
          failure = "the JDK accepted the jar but returned no Instrumentation (attach api: " + lastAttachApiFailure + ")";
       }

@@ -20,6 +20,23 @@ public final class ApexLoadedClasses {
    }
 
    /**
+    * A published mod names its targets in the loader's intermediary namespace
+    * (net.minecraft.class_339), while the running game may be using a different one.
+    * Fabric's own mapping resolver is the authority on that, so it is asked rather
+    * than guessed at; when it cannot answer, the name is left exactly as it came.
+    */
+   private static String toRuntimeName(String name) {
+      try {
+         net.fabricmc.loader.api.MappingResolver resolver =
+            net.fabricmc.loader.api.FabricLoader.getInstance().getMappingResolver();
+         String mapped = resolver.unmapClassName("intermediary", name);
+         return mapped == null || mapped.isEmpty() ? name : mapped;
+      } catch (Throwable ignored) {
+         return name;
+      }
+   }
+
+   /**
     * @return the targets that are already loaded, or null when the JVM will not
     *         tell us - null is not "none of them"
     */
@@ -27,6 +44,11 @@ public final class ApexLoadedClasses {
       if (binaryNames.isEmpty()) {
          return List.of();
       }
+      List<String> runtimeNames = new ArrayList<>();
+      for (String name : binaryNames) {
+         runtimeNames.add(toRuntimeName(name));
+      }
+      binaryNames = runtimeNames;
       Instrumentation inst = ApexAgent.get();
       if (inst == null) {
          return null;
