@@ -63,9 +63,12 @@ sleep 6
 # in the X framebuffer under Xvfb, so the frame has to come from the client's own
 # screenshot key - which means it has to reach the client's window, and that window
 # is not always titled "Minecraft"
+echo "--- window tree ---"
+xwininfo -root -tree 2>/dev/null | head -25 || true
+echo "--- end window tree ---"
 WID=$(xwininfo -root -tree 2>/dev/null | grep -iE "minecraft|glfw|lwjgl" | awk '{print $1}' | head -1)
 if [ -z "$WID" ]; then
-  WID=$(xwininfo -root -tree 2>/dev/null | awk '/0x[0-9a-f]+/ { for (i=1;i<=NF;i++) if ($i ~ /^[0-9]+x[0-9]+\+/) { split($i,a,"+"); split(a[1],b,"x"); if (b[1] >= 800 && b[2] >= 600) { print $1; exit } } }')
+  WID=$(xwininfo -root -tree 2>/dev/null | awk '/0x[0-9a-f]+/ { for (i=1;i<=NF;i++) if ($i ~ /^[0-9]+x[0-9]+\+/) { split($i,a,"+"); split(a[1],b,"x"); if (b[1] >= 200 && b[2] >= 200) { print $1; exit } } }')
 fi
 echo "window for keys: ${WID:-none}"
 if [ -n "$WID" ]; then
@@ -77,7 +80,13 @@ fi
 sleep 6
 [ -n "$WID" ] && { xdotool key --window "$WID" F2 2>/dev/null || xdotool key F2; }
 sleep 5
-scrot -o "/tmp/title-screen-$LABEL.png" 2>/dev/null || true
+if [ -n "$WID" ]; then
+  eval "$(xdotool getwindowgeometry --shell "$WID" 2>/dev/null)"
+  echo "client window geometry: ${X:-?},${Y:-?} ${WIDTH:-?}x${HEIGHT:-?}"
+  scrot -o -a "${X:-0},${Y:-0},${WIDTH:-$W},${HEIGHT:-$H}" "/tmp/title-screen-$LABEL.png" 2>/dev/null || scrot -o "/tmp/title-screen-$LABEL.png" 2>/dev/null || true
+else
+  scrot -o "/tmp/title-screen-$LABEL.png" 2>/dev/null || true
+fi
 if [ -s "/tmp/title-screen-$LABEL.png" ]; then
   cp "/tmp/title-screen-$LABEL.png" "shots/title-$LABEL-screen.png"
   echo "display frame: shots/title-$LABEL-screen.png"
