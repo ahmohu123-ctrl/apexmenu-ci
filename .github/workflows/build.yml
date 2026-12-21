@@ -99,3 +99,61 @@ jobs:
           name: fabric-26.4.1
           path: fabric-26.4.1/build/libs/*.jar
           if-no-files-found: warn
+
+  # Forge and NeoForge rows. A tree nobody builds is a tree that does not exist,
+  # so every loader tree in this repo is built here, named the way the product
+  # names it (apexmenu-<mcver>-<loader>-<version>.jar) and uploaded as its own
+  # artifact.
+  loaders:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {tree: forge-1.21.1,     loader: forge,    mcver: '1.21.1', loaderver: '52.1.22',     java: '21'}
+          - {tree: forge-1.21.11,    loader: forge,    mcver: '1.21.11', loaderver: '61.2.6',     java: '21'}
+          - {tree: forge-26.1.2,     loader: forge,    mcver: '26.1.2', loaderver: '64.1.8',     java: '25'}
+          - {tree: forge-26.3,       loader: forge,    mcver: '26.3',   loaderver: '66.1.13',    java: '25'}
+          - {tree: forge-26.4.1,     loader: forge,    mcver: '26.4.1', loaderver: '68.0.1',     java: '25'}
+          - {tree: neoforge-1.21.1,  loader: neoforge, mcver: '1.21.1', loaderver: '21.1.80',    java: '21'}
+          - {tree: neoforge-1.21.11, loader: neoforge, mcver: '1.21.11', loaderver: '21.11.48',  java: '21'}
+          - {tree: neoforge-26.1.2,  loader: neoforge, mcver: '26.1.2', loaderver: '26.1.2.130', java: '25'}
+          - {tree: neoforge-26.3,    loader: neoforge, mcver: '26.3',   loaderver: '26.3.0.119', java: '25'}
+          - {tree: neoforge-26.4.1,  loader: neoforge, mcver: '26.4.1', loaderver: '26.4.1.4-beta', java: '25'}
+    steps:
+      - uses: actions/checkout@v4
+      - name: stamp version from version.txt
+        run: bash scripts/set-version.sh
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+      - name: assemble the ${{ matrix.loader }} ${{ matrix.mcver }} runtime
+        env:
+          APEX_SKIP_ASSETS: '1'
+        run: python3 scripts/runtime-loader.py "${{ matrix.loader }}" "${{ matrix.mcver }}" "${{ matrix.loaderver }}" /tmp/mcrt
+      - name: build the mod against that runtime
+        run: bash scripts/build-loader.sh "${{ matrix.tree }}" /tmp/mcrt
+      - name: the jar has to carry what the loader reads
+        run: |
+          set -e
+          JAR=$(ls "${{ matrix.tree }}"/build/libs/*.jar | head -1)
+          echo "jar: $JAR"
+          VER=$(tr -d ' \n\r' < version.txt)
+          case "$JAR" in *"apexmenu-${{ matrix.mcver }}-${{ matrix.loader }}-$VER.jar") ;; *)
+            echo "::error::jar is named $JAR, expected apexmenu-${{ matrix.mcver }}-${{ matrix.loader }}-$VER.jar"; exit 1;; esac
+          if [ -f "${{ matrix.tree }}/src/main/resources/apexmenu.mixins.json" ]; then
+            unzip -p "$JAR" META-INF/MANIFEST.MF | grep -qi "^MixinConfigs: apexmenu.mixins.json" \
+              || { echo "::error::the manifest does not name the mixin config, so the loader will never apply it"; exit 1; }
+            unzip -l "$JAR" | grep -q "apexmenu.mixins.json" \
+              || { echo "::error::the mixin config is not in the jar"; exit 1; }
+          fi
+          unzip -p "$JAR" 'META-INF/*.toml' | grep -q "version=\"$VER\"" \
+            || { echo "::error::the loader metadata does not carry version $VER"; exit 1; }
+          echo "jar carries its mixin config and version $VER"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.tree }}
+          path: ${{ matrix.tree }}/build/libs/*.jar
+          if-no-files-found: warn

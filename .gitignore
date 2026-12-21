@@ -1,0 +1,7 @@
+# build output: jars come from the workflows, not from a working copy
+build/
+.gradle/
+run/
+shots/
+# the loader installers write these next to the runtime when run from the tree
+installer-*.jar.log

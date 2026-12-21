@@ -11,6 +11,8 @@ LAUNCH="${1:?launch script}"
 LABEL="${2:?label}"
 GAMEDIR="${3:?game dir}"
 LOG="/tmp/client-$LABEL.log"
+echo "----- mods in the game dir"
+ls -l "$GAMEDIR/mods" 2>/dev/null || echo "no mods dir at $GAMEDIR/mods"
 SHOTS="$PWD/shots"
 mkdir -p "$SHOTS"
 rm -f "$LOG"
@@ -45,6 +47,13 @@ OK=0
 for i in $(seq 1 900); do
   if grep -q "apex-verify\] stage 0" "$LOG"; then OK=1; break; fi
   if grep -q "Game crashed" "$LOG"; then echo "::error::the client crashed"; break; fi
+  # a loader that rejected the jar never reaches the hook: say so now instead of
+  # sitting out the whole 15 minutes and then reporting "no layout"
+  if grep -qiE "Missing or unsupported mandatory dependencies|Mixin apply failed|Mixin config .* failed|Failed to load mod|Mod file .* failed to load|Incompatible mods found" "$LOG"; then
+    echo "::error::the loader rejected the mod (see the log lines above)"
+    grep -iE -A2 "Missing or unsupported|Mixin apply failed|Failed to load mod|Incompatible mods" "$LOG" | head -20
+    break
+  fi
   sleep 1
 done
 echo "verify stage 0 after $(( $(date +%s) - t0 ))s (ok=$OK)"

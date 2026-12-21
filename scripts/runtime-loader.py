@@ -98,8 +98,14 @@ objs = [("https://resources.download.minecraft.net/%s/%s" % (o["hash"][:2], o["h
          os.path.join(ASSETS, "objects", o["hash"][:2], o["hash"]), o.get("size"))
         for o in index["objects"].values()]
 print("[loader-runtime] %d libraries, %d asset objects" % (len(want), len(objs)))
+# A build-only run needs the libraries to compile against, not the textures: the
+# asset objects are the bulk of the download and nothing reads them until the
+# client boots, so a build job skips them with APEX_SKIP_ASSETS=1.
+SKIP_ASSETS = bool(os.environ.get("APEX_SKIP_ASSETS"))
+if SKIP_ASSETS:
+    print("[loader-runtime] APEX_SKIP_ASSETS set: libraries only, no asset objects")
 with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
-    list(ex.map(lambda a: fetch(*a), want + objs))
+    list(ex.map(lambda a: fetch(*a), want + ([] if SKIP_ASSETS else objs)))
 
 # ---- the loader's own installer
 if LOADER == "forge":

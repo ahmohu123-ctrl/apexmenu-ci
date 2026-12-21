@@ -12,7 +12,9 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 @Mod(value = ApexMenu.MOD_ID, dist = Dist.CLIENT)
 public class ApexNeoMod {
    public ApexNeoMod() {
+      System.out.println("[apex-neo] entry point constructed, starting the mod");
       ApexMenu.init();
+      System.out.println("[apex-neo] init returned");
    }
 
    @EventBusSubscriber(modid = ApexMenu.MOD_ID, value = Dist.CLIENT)
