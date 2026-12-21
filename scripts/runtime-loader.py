@@ -150,9 +150,19 @@ for p in cp:
 # the resolver: "Modules _1._21._1 and minecraft export package
 # net.minecraft.server to module neoforge". Drop the plain one when the loader
 # brought its own.
-if LOADER == "neoforge" and any("neoforge" in os.path.basename(p) and "client" in os.path.basename(p) for p in ordered):
+# the loader's installer writes its own patched client under the same file name as
+# Mojang's (1.21.1.jar), in the profile's own directory. Two jars with that name
+# are two modules exporting net.minecraft.client.main - "Modules minecraft and
+# _1._21._1 export package net.minecraft.client.main to module mixinextras.neoforge"
+# on neoforge 1.21.1 - so the plain one goes whenever the loader brought a copy
+# under the same name. Matching on the file name, not on "neoforge" in the path,
+# is what catches it: the patched jar carries no loader name at all.
+vanilla_name = os.path.basename(client_jar)
+twins = [p for p in ordered if p != client_jar and os.path.basename(p) == vanilla_name]
+if twins:
     ordered = [p for p in ordered if p != client_jar]
-    print("[loader-runtime] dropped the plain vanilla client jar: the neoforge profile carries the patched one")
+    print("[loader-runtime] dropped the plain vanilla client jar: the loader carries its own %s at %s"
+          % (vanilla_name, twins[0]))
 
 for jar in MODJARS:
     if os.path.exists(jar):
@@ -243,9 +253,14 @@ for flag, value in STD:
 game += ["--width", W, "--height", H]
 print("[loader-runtime] profile args: %d jvm, %d game" % (len(jvm), len(game)))
 
-args = ["java", "-Xmx2g"] + jvm + [
-    "-Djava.net.preferIPv6Addresses=system",
-    "-Dorg.lwjgl.system.SharedLibraryExtractPath=" + natives,
+# the same JVM flags the fabric rows launch with. This list used to carry two
+# extra -D flags that the fabric path does not have and no headless=false, and on
+# 26.x that is the difference between a window and "Failed to create window for
+# OpenGL context: Couldn't find matching GLX visual": the fabric launcher
+# (runtime-2641.py) sets -Djava.awt.headless=false and leaves the natives on the
+# classpath, and that client comes up on this runner. Same client, same runner,
+# so the environment is the suspect, not the runner.
+args = ["java", "-Xmx2G", "-Djava.awt.headless=false"] + jvm + [
     "-cp", ":".join(ordered), main,
 ] + game
 

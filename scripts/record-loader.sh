@@ -40,9 +40,9 @@ export XDG_RUNTIME_DIR=/tmp/xdg
 export JAVA_TOOL_OPTIONS="-Dapexmenu.verify=true"
 mkdir -p /tmp/xdg
 
-# 26.x renders through its own backend and asks for a GLX visual that a bare
-# Xvfb screen does not offer ("Couldn't find matching GLX visual"), so the GLX
-# extension and a software driver are both forced on
+# a plain Xvfb screen, exactly as the fabric rows run it. The GLX extension is on
+# by default; forcing it with +extension GLX, or forcing MESA_GL_VERSION_OVERRIDE,
+# is what produced "Couldn't find matching GLX visual" on 26.x in the first place
 Xvfb :99 -screen 0 "${APEX_W:-1280}x${APEX_H:-800}x24" > /tmp/xvfb.log 2>&1 &
 XPID=$!
 sleep 3
