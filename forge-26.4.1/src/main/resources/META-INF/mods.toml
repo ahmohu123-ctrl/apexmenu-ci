@@ -4,7 +4,7 @@ license="All Rights Reserved"
 clientSideOnly=true
 [[mods]]
 modId="apexmenu"
-version="1.7.2"
+version="1.7.3"
 displayName="APEX Menu"
 description="APEX CLIENT pause menu and settings screen."
 [[mixins]]
