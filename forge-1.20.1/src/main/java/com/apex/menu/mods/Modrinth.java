@@ -146,18 +146,39 @@ public final class Modrinth {
                   var6 = var5.getEntry("META-INF/mods.toml");
                }
 
-               if (var6 != null && var6.getName().endsWith(".json")) {
-                  try (InputStreamReader var7 = new InputStreamReader(var5.getInputStream(var6), StandardCharsets.UTF_8)) {
-                     JsonObject var8 = JsonParser.parseReader(var7).getAsJsonObject();
-                     if (var8.has("id")) {
-                        var0.add(var8.get("id").getAsString().toLowerCase());
+               // fabric.mod.json is JSON; Forge and NeoForge carry a toml. The old guard
+               // asked a toml to end in .json, so on those two loaders no mod was ever
+               // counted as installed and every dependency was fetched again.
+               if (var6 != null) {
+                  try {
+                     if (var6.getName().endsWith(".json")) {
+                        try (InputStreamReader var7 = new InputStreamReader(var5.getInputStream(var6), StandardCharsets.UTF_8)) {
+                           JsonObject var8 = JsonParser.parseReader(var7).getAsJsonObject();
+                           if (var8.has("id")) {
+                              var0.add(var8.get("id").getAsString().toLowerCase());
+                           }
+                        }
+                     } else {
+                        try (InputStream var7 = var5.getInputStream(var6)) {
+                           String var8 = new String(var7.readAllBytes(), StandardCharsets.UTF_8);
+                           java.util.regex.Matcher var9 = java.util.regex.Pattern
+                              .compile("(?m)^\\s*modId\\s*=\\s*\"([^\"]+)\"")
+                              .matcher(var8);
+                           while (var9.find()) {
+                              var0.add(var9.group(1).toLowerCase());
+                           }
+                        }
                      }
+                  } catch (Exception var7) {
+                     System.err.println("[apex-mods] could not read " + var6.getName() + " in " + var4.getFileName() + ": " + var7);
                   }
                }
             } catch (Exception var17) {
+               System.err.println("[apex-mods] could not open " + var4.getFileName() + ": " + var17);
             }
          }
       } catch (Exception var19) {
+         System.err.println("[apex-mods] could not list " + var1 + ": " + var19);
       }
 
       return var0;
@@ -201,40 +222,57 @@ public final class Modrinth {
       Path var13 = com.apex.menu.ModsFolder.dir();
       Files.createDirectories(var13);
       Path var14 = var13.resolve(var21);
+      // A file with the right name is not the file the API is pointing at. The byte
+      // count it promised is the only check there is, so an older build, or a jar cut
+      // off mid-download, under that name used to be called "already installed" - and
+      // the method returned right here, before it ever looked at the dependencies.
+      boolean var14done = false;
       if (Files.exists(var14)) {
-         var2.add(var21 + " already installed");
-         return;
+         long var14size = -1L;
+         try {
+            var14size = Files.size(var14);
+         } catch (Exception var14e) {
+            System.err.println("[apex-mods] could not measure " + var21 + ": " + var14e);
+         }
+         if (var11 > 0L && var14size == var11) {
+            var14done = true;
+            var2.add(var21 + " already installed");
+         } else {
+            var2.add(var21 + " is on disk at " + var14size + " of " + var11 + " bytes, downloading it again");
+         }
       }
 
-      Path var15 = var13.resolve(var21 + ".part");
-      HttpURLConnection var16 = (HttpURLConnection)new URL(var20).openConnection();
-      var16.setConnectTimeout(TIMEOUT);
-      var16.setReadTimeout(TIMEOUT * 3);
-      var16.setRequestProperty("User-Agent", "apexmenu/1.1.0 (minecraft mod)");
-      var16.setRequestProperty("Accept", "application/octet-stream");
-      if (var16.getResponseCode() != 200) {
-         throw new IllegalStateException("download HTTP " + var16.getResponseCode());
-      } else {
-         long var18 = 0L;
-         try (InputStream var17 = var16.getInputStream()) {
-            byte[] var19 = new byte[16384];
-            var1.begin(var21, var11);
-            int var22;
-            while ((var22 = var17.read(var19)) > 0) {
-               Files.write(var15, java.util.Arrays.copyOf(var19, var22), java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
-               var18 += var22;
-               var1.progress(var21, var18, var11);
+      if (!var14done) {
+         Path var15 = var13.resolve(var21 + ".part");
+         HttpURLConnection var16 = (HttpURLConnection)new URL(var20).openConnection();
+         var16.setConnectTimeout(TIMEOUT);
+         var16.setReadTimeout(TIMEOUT * 3);
+         var16.setRequestProperty("User-Agent", "apexmenu/1.1.0 (minecraft mod)");
+         var16.setRequestProperty("Accept", "application/octet-stream");
+         if (var16.getResponseCode() != 200) {
+            throw new IllegalStateException("download HTTP " + var16.getResponseCode());
+         } else {
+            long var18 = 0L;
+            try (InputStream var17 = var16.getInputStream()) {
+               byte[] var19 = new byte[16384];
+               var1.begin(var21, var11);
+               int var22;
+               while ((var22 = var17.read(var19)) > 0) {
+                  Files.write(var15, java.util.Arrays.copyOf(var19, var22), java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
+                  var18 += var22;
+                  var1.progress(var21, var18, var11);
+               }
             }
-         }
 
-         // the byte count the API promised is the only check there is: a download
-         // cut off mid-file was moved into the folder and called installed
-         if (var11 > 0L && var18 != var11) {
-            Files.deleteIfExists(var15);
-            throw new IllegalStateException("the download stopped early (" + var18 + " of " + var11 + " bytes), so it was deleted");
+            // the byte count the API promised is the only check there is: a download
+            // cut off mid-file was moved into the folder and called installed
+            if (var11 > 0L && var18 != var11) {
+               Files.deleteIfExists(var15);
+               throw new IllegalStateException("the download stopped early (" + var18 + " of " + var11 + " bytes), so it was deleted");
+            }
+            Files.move(var15, var14, StandardCopyOption.REPLACE_EXISTING);
+            var2.add(var21 + " installed");
          }
-         Files.move(var15, var14, StandardCopyOption.REPLACE_EXISTING);
-         var2.add(var21 + " installed");
       }
 
       JsonArray var23 = var4.getAsJsonArray("dependencies");

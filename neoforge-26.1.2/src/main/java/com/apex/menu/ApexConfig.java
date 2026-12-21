@@ -38,6 +38,17 @@ public class ApexConfig {
 
             return new ApexConfig();
          } catch (Exception var6) {
+            // A settings file that cannot be read is not an empty settings file.
+            // Say so, and keep the unreadable file under another name, so the next
+            // save cannot quietly write defaults over what the player had.
+            System.err.println("[apex-config] could not read the settings file: " + var6);
+            try {
+               Path var3 = var0.resolveSibling("apexmenu.json.broken-" + System.currentTimeMillis());
+               Files.move(var0, var3);
+               System.err.println("[apex-config] the unreadable file was kept as " + var3);
+            } catch (Exception var7) {
+               System.err.println("[apex-config] the unreadable file could not be kept aside: " + var7);
+            }
          }
       }
 

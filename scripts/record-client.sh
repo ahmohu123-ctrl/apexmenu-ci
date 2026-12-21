@@ -343,4 +343,10 @@ else
 fi
 if [ -f "$WAV" ]; then cp "$WAV" "$SHOTS/apex-audio.wav"; echo "audio: $(du -h "$WAV" | cut -f1)"; fi
 tail -40 "$LOG" || true
+# No frames means the recording did not happen. Say so instead of leaving a green
+# job behind with an empty artifact.
+if [ "$N" -le 0 ]; then
+  echo "::error::no frames were captured, so there is nothing to show"
+  exit 1
+fi
 exit 0

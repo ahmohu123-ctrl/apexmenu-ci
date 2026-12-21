@@ -98,9 +98,17 @@ public final class VerifyHook {
             // A client started straight into a world (quickPlay, or the launcher's own
             // launch) never shows a TitleScreen, and the old check waited for one
             // forever: the hook stayed silent and a capture job could pass without it.
-            if (var0.level != null && !worldTried) {
-               worldTried = true;
-               System.out.println("[apex-verify] stage 0: already in a world, continuing over terrain");
+            // A world that arrives after enterWorld does so behind a loading screen, with
+            // level still null, so this used to return here on every tick and the hook sat
+            // on stage 0 for the whole run. Advance on the world itself, not on the attempt.
+            if (var0.level != null) {
+               if (worldTried) {
+                  System.out.println("[apex-verify] stage 0: the world finished loading, continuing over terrain");
+               } else {
+                  worldTried = true;
+                  System.out.println("[apex-verify] stage 0: already in a world, continuing over terrain");
+               }
+
                stage = 1;
                return;
             }

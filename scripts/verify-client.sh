@@ -12,8 +12,8 @@
 #   4 -> close
 #
 # So this script only has to launch, wait, drop the flag file, and press F2. No coordinates,
-# no menu walk, no per-loader layout, and it never fails the job: whatever is captured is
-# uploaded with a warning naming anything that did not happen.
+# no menu walk, no per-loader layout. It captures three screens, and it fails when it
+# captures fewer than three: a capture job that cannot fail is not a check.
 set -uo pipefail
 PROJ="${1:?project dir}"
 RUN_TASK="${2:-runClient}"
@@ -53,9 +53,9 @@ for i in $(seq 1 150); do
   sleep 2
 done
 if [ -z "$W" ]; then
-  echo "::warning::no Minecraft window appeared"
+  echo "::error::no Minecraft window appeared"
   tail -60 "$LOG" || true
-  exit 0
+  exit 1
 fi
 echo "window=$W"
 
@@ -69,6 +69,8 @@ sleep 25
 newest_shot() {
   ls -t run/screenshots/*.png runs/client/screenshots/*.png run-client/screenshots/*.png 2>/dev/null | head -1
 }
+
+FAILED=0
 
 capture() {
   local label="$1"
@@ -84,7 +86,8 @@ capture() {
     cp "$n" "shots/$label.png"
     echo "captured $label from $n"
   else
-    echo "::warning::no screenshot file appeared for $label"
+    echo "::error::no screenshot file appeared for $label"
+    FAILED=1
   fi
 }
 
@@ -96,5 +99,15 @@ cp run/screenshots/*.png shots/ 2>/dev/null || true
 cp runs/client/screenshots/*.png shots/ 2>/dev/null || true
 cp run-client/screenshots/*.png shots/ 2>/dev/null || true
 ls -l shots || true
-echo "captured $(ls shots/*.png 2>/dev/null | wc -l) screenshots"
+N=$(ls shots/*.png 2>/dev/null | wc -l)
+echo "captured $N screenshots"
+if [ "$N" -lt 3 ]; then
+  echo "::error::captured $N of 3 screens, so this run proves nothing"
+  tail -40 "$LOG" || true
+  exit 1
+fi
+if [ "$FAILED" -ne 0 ]; then
+  echo "::error::a capture reported no screenshot file for its label"
+  exit 1
+fi
 exit 0

@@ -81,6 +81,7 @@ public final class ModsFolder {
                      }
                   }
                } catch (Exception var20) {
+                  System.err.println("[apex-mods] could not read the jar " + var5 + ": " + var20);
                }
 
                long var24 = 0L;
@@ -93,6 +94,7 @@ public final class ModsFolder {
                var0.add(new ModEntry(var5, var23, var8, var6, var4, var24));
             }
          } catch (Exception var22) {
+            System.err.println("[apex-mods] could not list " + var1 + ": " + var22);
          }
 
          var0.sort(Comparator.comparing(var0x -> var0x.label().toLowerCase()));

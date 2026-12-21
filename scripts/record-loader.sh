@@ -65,9 +65,9 @@ for i in $(seq 1 900); do
   if grep -q "Game crashed" "$LOG"; then echo "::error::the client crashed"; break; fi
   # a loader that rejected the jar never reaches the hook: say so now instead of
   # sitting out the whole 15 minutes and then reporting "no layout"
-  if grep -qiE "Missing or unsupported mandatory dependencies|Mixin apply failed|Mixin config .* failed|Failed to load mod|Mod file .* failed to load|Incompatible mods found" "$LOG"; then
+  if grep -qiE "Missing or unsupported mandatory dependencies|Mixin apply failed|Mixin config .* failed|Failed to load mod|Mod file .* failed to load|Incompatible mods found|Critical injection failure|Injection failure:.*apexmenu\.mixins\.json" "$LOG"; then
     echo "::error::the loader rejected the mod (see the log lines above)"
-    grep -iE -A2 "Missing or unsupported|Mixin apply failed|Failed to load mod|Incompatible mods" "$LOG" | head -20
+    grep -iE -A2 "Missing or unsupported|Mixin apply failed|Failed to load mod|Incompatible mods|Critical injection failure|Injection failure" "$LOG" | head -20
     break
   fi
   sleep 1

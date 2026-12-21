@@ -61,7 +61,20 @@ public final class ModsFolder {
                         }
                      }
                   }
+
+                  // A Forge or NeoForge jar has no fabric.mod.json, so this used to list
+                  // the player's mods with no name and no version at all.
+                  if (var23 == null) {
+                     String[] var25 = tomlMeta(var9);
+                     if (var25[0] != null) {
+                        var23 = var25[0];
+                     }
+                     if (var8 == null) {
+                        var8 = var25[1];
+                     }
+                  }
                } catch (Exception var20) {
+                  System.err.println("[apex-mods] could not read the jar " + var5 + ": " + var20);
                }
 
                long var24 = 0L;
@@ -110,5 +123,42 @@ public final class ModsFolder {
          Desktop.getDesktop().open(var0.toFile());
       } catch (Throwable var1) {
       }
+   }
+
+   /** Forge and NeoForge jars carry their name and version in a toml, not in JSON. */
+   private static String[] tomlMeta(ZipFile var0) {
+      String[] var1 = new String[2];
+      String[] var2 = new String[]{"META-INF/neoforge.mods.toml", "META-INF/mods.toml"};
+
+      for (String var3 : var2) {
+         ZipEntry var4 = var0.getEntry(var3);
+         if (var4 == null) {
+            continue;
+         }
+
+         try (java.io.InputStream var5 = var0.getInputStream(var4)) {
+            String var6 = new String(var5.readAllBytes(), StandardCharsets.UTF_8);
+            var1[0] = tomlValue(var6, "displayName");
+            if (var1[0] == null) {
+               var1[0] = tomlValue(var6, "modId");
+            }
+            String var7 = tomlValue(var6, "version");
+            if (var7 != null && !var7.contains("${")) {
+               var1[1] = var7;
+            }
+            return var1;
+         } catch (Exception var9) {
+            System.err.println("[apex-mods] could not read " + var3 + " in " + var0.getName() + ": " + var9);
+         }
+      }
+
+      return var1;
+   }
+
+   private static String tomlValue(String var0, String var1) {
+      java.util.regex.Matcher var2 = java.util.regex.Pattern
+         .compile("(?m)^\\s*" + var1 + "\\s*=\\s*\"([^\"]*)\"")
+         .matcher(var0);
+      return var2.find() ? var2.group(1) : null;
    }
 }

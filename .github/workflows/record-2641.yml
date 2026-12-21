@@ -30,7 +30,7 @@ jobs:
           echo "----- launcher log tail"
           tail -40 /tmp/client.log || true
           if grep -q "Loading .* mods" /tmp/client.log; then echo "fabric reports mods loaded"; fi
-          if grep -qi "apexmenu" /tmp/client.log; then echo "apexmenu named in the log"; else echo "::warning::apexmenu never appears in the client log"; fi
+          if grep -qi "apexmenu" /tmp/client.log; then echo "apexmenu named in the log"; else echo "::error::apexmenu never appears in the client log, so this run proves nothing"; exit 1; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

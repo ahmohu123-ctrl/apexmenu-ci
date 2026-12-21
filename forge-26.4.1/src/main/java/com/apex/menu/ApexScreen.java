@@ -26,6 +26,10 @@ import net.minecraft.sounds.SoundEvents;
 public class ApexScreen extends Screen {
    private static final int TAB_MODS = 0;
    private static final int TAB_PROFILES = 6;
+   // The harness starts the client with -Dapexmenu.verify=true. No player sets it, so
+   // a player's log is unchanged - but the layout and tab lines the checks wait for
+   // are no longer tied to the debug switch, which defaults off.
+   private static final boolean VERIFY = Boolean.getBoolean("apexmenu.verify");
    private int tab;
    private long tabSwitchNanos = System.nanoTime();
    private long lastTickNanos;
@@ -86,6 +90,10 @@ public class ApexScreen extends Screen {
 
    @Override
    protected void init() {
+      if (VERIFY) {
+         // one line a shipped build emits when this screen opens, whatever the config says
+         System.out.println("[apex-screen] settings screen opened " + this.width + "x" + this.height);
+      }
       this.openNanos = System.nanoTime();
       this.caretNanos = this.openNanos;
       this.lastNanos = 0L;
@@ -114,7 +122,7 @@ public class ApexScreen extends Screen {
       this.panelH = this.contentH;
       this.rx = this.panelX + 7;
       this.rw = this.panelW - 14;
-      if (ApexMenu.DEBUG) System.out.println("[APEX LAYOUT] screen=" + this.width + "x" + this.height
+      if (ApexMenu.DEBUG || VERIFY) System.out.println("[APEX LAYOUT] screen=" + this.width + "x" + this.height
          + " uiScale=" + this.uiScale + " pw=" + this.pw + " ph=" + this.ph
          + " panelX=" + this.panelX + " panelW=" + this.panelW + " panelH=" + this.panelH
          + " rx=" + this.rx + " rw=" + this.rw + " compact=" + this.compact
@@ -266,7 +274,7 @@ public class ApexScreen extends Screen {
          }
 
          int var16 = var11;
-         if (ApexMenu.DEBUG) System.out.println("[apex-tab] " + var12 + " " + (var9 - 3) + "," + (var10 - 4) + " " + (var13 + 6) + "x16");
+         if (ApexMenu.DEBUG || VERIFY) System.out.println("[apex-tab] " + var12 + " " + (var9 - 3) + "," + (var10 - 4) + " " + (var13 + 6) + "x16");
          this.hits.add(new ApexScreen.Hit(var9 - 3, var10 - 4, var13 + 6, 16, () -> {
             if (this.tab != var16) {
                this.tab = var16;
