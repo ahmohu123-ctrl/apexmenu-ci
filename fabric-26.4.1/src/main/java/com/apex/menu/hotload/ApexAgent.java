@@ -22,6 +22,7 @@ import java.util.jar.JarFile;
 public final class ApexAgent {
    private static Instrumentation instrumentation;
    private static String failure;
+   private static String lastAttachApiFailure;
 
    private ApexAgent() {
    }
@@ -67,13 +68,40 @@ public final class ApexAgent {
       } else if (thrown[0] != null) {
          failure = thrown[0].getClass().getSimpleName() + ": " + thrown[0].getMessage();
       } else if (instrumentation == null) {
-         failure = "the JDK accepted the jar but returned no Instrumentation";
+         failure = "the JDK accepted the jar but returned no Instrumentation (attach api: " + lastAttachApiFailure + ")";
       }
       return instrumentation;
    }
 
    private static void attachNow() throws Throwable {
       Path self = Path.of(ApexAgent.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+
+      // The supported route first: the JDK's own attach API, pointed at our own
+      // process. It goes through the same agent loading the java launcher uses, and
+      // it is the one that survives a module system that will not hand out
+      // sun.instrument's internals.
+      try {
+         Class<?> vmClass = Class.forName("com.sun.tools.attach.VirtualMachine");
+         String pid = String.valueOf(ProcessHandle.current().pid());
+         Object vm = vmClass.getMethod("attach", String.class).invoke(null, pid);
+         try {
+            vmClass.getMethod("loadAgent", String.class).invoke(vm, self.toString());
+         } finally {
+            try {
+               vmClass.getMethod("detach").invoke(vm);
+            } catch (Throwable ignored) {
+               // detaching is tidy, not required
+            }
+         }
+         if (instrumentation != null) {
+            return;
+         }
+      } catch (Throwable attachFailed) {
+         // fall through: the older route may still work, and if neither does the
+         // caller reports both reasons rather than a bare null
+         lastAttachApiFailure = attachFailed.getClass().getSimpleName() + ": " + attachFailed.getMessage();
+      }
+
       ClassLoader system = ClassLoader.getSystemClassLoader();
 
       java.lang.invoke.MethodHandles.Lookup trusted = trustedLookup();
