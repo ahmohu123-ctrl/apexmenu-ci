@@ -191,7 +191,7 @@ public class ApexTitleScreen extends Screen {
       if (mc == null || mc.gameDirectory == null) return;
       java.io.File marker = new java.io.File(mc.gameDirectory, "apex-shot");
       if (!marker.exists()) return;
-      this.pendingShot = true;
+      this.shotTaken = true;   // queued once, not once per frame
       // the grab is queued on the client thread rather than made here: inside
       // render() the frame is still batched (that captured the previous frame),
       // and at the top of the next frame the back buffer is empty (that captured
