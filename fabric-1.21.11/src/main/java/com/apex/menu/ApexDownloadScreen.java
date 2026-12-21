@@ -269,7 +269,19 @@ public class ApexDownloadScreen extends Screen {
       }
 
       if (this.restartNeeded) {
-         Draw.textRight(var1, this.font, "The mods marked above need a restart - the rest are already running", this.px + this.pw - 14, var28, Theme.ACCENT);
+         // the mods that could not come up live need a restart, and the player should
+         // not have to find the world again afterwards: this button writes the world
+         // down, closes the game, and the launcher opens it straight back
+         int bw = 118;
+         int bx = this.px + this.pw - 14 - bw;
+         int by = var28 - 4;
+         boolean hot = var2 >= bx && var2 < bx + bw && var3 >= by && var3 < by + 17;
+         Draw.roundedRect(var1, bx, by, bw, 17, 3, Theme.withAlpha(Theme.ACCENT, hot ? 0.30F : 0.16F));
+         Draw.roundedBorder(var1, bx, by, bw, 17, 3, Theme.withAlpha(Theme.ACCENT_DIM, 0.9F));
+         String label = "Restart now";
+         Draw.text(var1, this.font, label, bx + (bw - this.font.width(label)) / 2, by + 5, Theme.TEXT);
+         String note = Draw.truncate(this.font, "Needs a restart - back into your world", this.pw - 40 - bw - 10);
+         Draw.text(var1, this.font, note, this.px + 14, var28, Theme.ACCENT);
       }
 
       var1.pose().popMatrix();
@@ -295,6 +307,33 @@ public class ApexDownloadScreen extends Screen {
       }
 
       this.searchFocused = false;
+      if (this.restartNeeded && var5 == 0) {
+         int bw = 118;
+         int bx = this.px + this.pw - 14 - bw;
+         int by = this.py + this.ph - 24 - 4;
+         if (var1 >= bx && var1 < bx + bw && var3 >= by && var3 < by + 17) {
+            Sfx.click();
+            String world = com.apex.menu.hotload.ApexRelaunch.currentWorld(Minecraft.getInstance());
+            if (world.isEmpty()) {
+               this.status = "Open a world first - the restart goes straight back into it";
+            } else if (!com.apex.menu.hotload.ApexRelaunch.writeRequest(Minecraft.getInstance(), "restart to load a mod")) {
+               this.status = "Could not write the restart request";
+            } else {
+               this.status = "Restarting into " + world + "...";
+               Thread quit = new Thread(() -> {
+                  try {
+                     Thread.sleep(600L);
+                  } catch (InterruptedException ignored) {
+                     Thread.currentThread().interrupt();
+                  }
+                  Minecraft.getInstance().execute(() -> com.apex.menu.hotload.ApexRelaunch.saveAndQuit(Minecraft.getInstance()));
+               }, "apex-relaunch-quit");
+               quit.setDaemon(true);
+               quit.start();
+            }
+            return true;
+         }
+      }
       if (var5 == 0 && this.hovered >= 0 && this.hovered < this.results.size()) { // the API says which button; 0 alone was dead here
          this.install(this.results.get(this.hovered));
          return true;
