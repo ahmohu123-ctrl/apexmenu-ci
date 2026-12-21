@@ -31,7 +31,7 @@ jobs:
         run: |
           sudo rm -f /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/*azure* || true
           sudo apt-get update -o Acquire::Retries=3 || true
-          sudo apt-get install -y xvfb xdotool scrot imagemagick libopenal1 libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils x11-utils jq mesa-vulkan-drivers vulkan-tools
+          sudo apt-get install -y xvfb xdotool scrot imagemagick libopenal1 libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils x11-utils jq mesa-vulkan-drivers vulkan-tools openbox
       - uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '9.9.4'

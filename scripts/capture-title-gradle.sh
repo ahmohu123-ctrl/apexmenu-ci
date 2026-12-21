@@ -40,10 +40,16 @@ mkdir -p run
 Xvfb :99 -screen 0 "${W}x${H}x24" > /tmp/xvfb.log 2>&1 &
 XPID=$!
 sleep 3
+# a window manager, so the client's window is mapped and managed: without one the
+# X tree came back with zero children and neither scrot nor a key press could
+# reach anything
+openbox > /tmp/openbox.log 2>&1 &
+WPID=$!
+sleep 2
 : > "$LOG"
 gradle --no-daemon runClient > "$LOG" 2>&1 &
 CPID=$!
-trap 'kill $CPID 2>/dev/null; kill $XPID 2>/dev/null' EXIT
+trap 'kill $CPID 2>/dev/null; kill $WPID 2>/dev/null; kill $XPID 2>/dev/null' EXIT
 
 # no window search: the Xvfb screen is exactly the size of the frame we want, and
 # a window that is not titled "Minecraft" (a loader names it differently, and the
