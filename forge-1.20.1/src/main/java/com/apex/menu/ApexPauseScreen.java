@@ -17,6 +17,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.GameType;
 
 public class ApexPauseScreen extends Screen {
+   // the capture harness runs the shipped jar with -Dapexmenu.verify=true;
+   // no player sets it. The dumps it reads are otherwise debug-only.
+   private static final boolean VERIFY = Boolean.getBoolean("apexmenu.verify");
    private long openNanos;
    private boolean closing;
    private long closeNanos;
@@ -32,6 +35,12 @@ public class ApexPauseScreen extends Screen {
 
    @Override
    protected void init() {
+      if (Boolean.getBoolean("apexmenu.verify")) {
+         // the harness needs one line that a shipped build emits when this screen
+         // opens, whatever the config says. It is not tied to DEBUG, and no player
+         // sets the property, so a player's log is unchanged.
+         System.out.println("[apex-screen] pause screen opened " + this.width + "x" + this.height);
+      }
       this.openNanos = System.nanoTime();
       Minecraft var0 = Minecraft.getInstance();
       int var0rows = 2 + (var0.player != null ? 1 : 0) + 1 + (var0.hasSingleplayerServer() ? 1 : 0) + 1;
@@ -123,11 +132,11 @@ public class ApexPauseScreen extends Screen {
       }
 
       Sfx.open();
-      if (ApexMenu.DEBUG) System.out.println("[apex-layout] pause screen " + this.width + "x" + this.height + " panel " + this.px + "," + this.py + " " + this.pw + "x" + this.ph + " buttons=" + this.children().size());
+      if (ApexMenu.DEBUG || VERIFY) System.out.println("[apex-layout] pause screen " + this.width + "x" + this.height + " panel " + this.px + "," + this.py + " " + this.pw + "x" + this.ph + " buttons=" + this.children().size());
       for (Object apexChild : this.children()) {
          if (apexChild instanceof ApexButton) {
             ApexButton apexB = (ApexButton) apexChild;
-            if (ApexMenu.DEBUG) System.out.println("[apex-button] " + apexB.getMessage().getString() + " " + apexB.getX() + "," + apexB.getY() + " " + apexB.getWidth() + "x" + apexB.getHeight());
+            if (ApexMenu.DEBUG || VERIFY) System.out.println("[apex-button] " + apexB.getMessage().getString() + " " + apexB.getX() + "," + apexB.getY() + " " + apexB.getWidth() + "x" + apexB.getHeight());
          }
       }
    }

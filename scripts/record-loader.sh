@@ -86,22 +86,8 @@ if [ "$OK" = "0" ]; then
   exit 1
 fi
 
-# 2. the hook advances one screen per apex-next file: stage 1 -> the APEX pause
-#    screen, stage 2 -> the settings screen. Touch it until the layout is drawn.
-DRAWN=0
-# one touch per stage: touching again while a screen is still being drawn walks
-# past it (that is how a settings screen was captured under a pause-screen name)
-for round in $(seq 1 4); do
-  touch "$GAMEDIR/apex-next"
-  for i in $(seq 1 15); do
-    if grep -q "\[apex-layout\]" "$LOG"; then DRAWN=1; break; fi
-    sleep 1
-  done
-  [ "$DRAWN" = "1" ] && break
-done
-
-# 3. stills. A single grab can land before the client has painted (a black root),
-#    so take several and keep the one with the most content.
+# 2. the window first, so the world frame and the screen frame are the same
+#    rectangle taken the same way
 GEOM=""
 W=$(xdotool search --name "Minecraft" 2>/dev/null | head -1 || true)
 if [ -z "$W" ]; then
@@ -115,10 +101,35 @@ if [ -n "$W" ]; then
   echo "game window $W geometry $GEOM"
   xdotool windowfocus "$W" 2>/dev/null || true
 fi
+grab() { if [ -n "$GEOM" ]; then scrot -o -a "$GEOM" "$1" 2>/dev/null || scrot -o "$1"; else scrot -o "$1"; fi; }
+
+# 3. the world before the screen is asked for. This frame is the control: the
+#    screen has to change it, or the screen is not on the screen.
+BEFORE="$SHOTS/world-$LABEL.png"
+grab "$BEFORE"
+echo "world frame $BEFORE mean=$(identify -format '%[mean]' "$BEFORE" 2>/dev/null || echo '?')"
+
+# 4. ask for the pause screen: one touch per stage, because touching again while
+#    a screen is still drawing walks past it. Nothing touches apex-next again
+#    until the frames below are saved.
+DRAWN=0
+for round in $(seq 1 3); do
+  touch "$GAMEDIR/apex-next"
+  for i in $(seq 1 15); do
+    if grep -q "\[apex-layout\]" "$LOG"; then DRAWN=1; break; fi
+    sleep 1
+  done
+  [ "$DRAWN" = "1" ] && break
+done
+echo "layout drawn=$DRAWN"
+
+# 5. the frame, taken now, while the screen is up. A single grab can land before
+#    the client has painted (a black root), so take several and keep the one with
+#    the most content.
 BEST=""; BESTMEAN=-1
 for k in $(seq 1 12); do
   F="$SHOTS/pause-$LABEL-$k.png"
-  if [ -n "$GEOM" ]; then scrot -o -a "$GEOM" "$F" 2>/dev/null || scrot -o "$F"; else scrot -o "$F"; fi
+  grab "$F"
   sleep 0.2
   M=$(identify -format "%[mean]" "$F" 2>/dev/null | cut -d. -f1)
   echo "frame $k mean=$M"
@@ -127,6 +138,7 @@ for k in $(seq 1 12); do
 done
 FRAME="$BEST"
 echo "best frame $FRAME mean=$BESTMEAN"
+
 # 4. click every button for real, one at a time, and keep what happened: the
 #    layout line gives the GUI size and the button rects, the window geometry
 #    gives the factor between them, and the screen logs every click it receives.
@@ -163,7 +175,12 @@ if [ -z "$FRAME" ] || [ "$BESTMEAN" -lt 1 ]; then
   echo "::error::the captured frames are blank (mean $BESTMEAN)"
   exit 1
 fi
-if ! grep -q "\[apex-layout\]" "$LOG"; then
+# the screen has to have been asked for, and the request has to have come back
+grep -q "advancing to stage 2" "$LOG" \
+  || { echo "::error::$LABEL: the hook never asked for the pause screen (no 'advancing to stage 2' in the log)"; exit 1; }
+grep -q "stage 2: setScreen returned without throwing" "$LOG" \
+  || { echo "::error::$LABEL: the hook's request for the pause screen did not return cleanly"; grep "\[apex-verify\] stage 2" "$LOG" | head -5; exit 1; }
+if ! grep -q "\[apex-screen\] pause screen opened" "$LOG"; then
   # the hook now reports what threw; when it did, that is the failure, not the
   # missing layout line it caused
   if grep -q "\[apex-verify\] stage .* failed:" "$LOG"; then
@@ -175,4 +192,15 @@ if ! grep -q "\[apex-layout\]" "$LOG"; then
   fi
   exit 1
 fi
-echo "frame: $FRAME"
+DIFF=$(compare -metric RMSE "$BEFORE" "$FRAME" null: 2>&1 | sed -E 's/ .*//' | cut -d. -f1)
+echo "frame difference from the world frame (RMSE 0-65535): ${DIFF:-?}"
+case "${DIFF:-}" in
+  ''|*[!0-9]*) echo "::error::$LABEL: could not compare the screen frame with the world frame (compare said: ${DIFF:-nothing})"; exit 1;;
+esac
+if [ "$DIFF" -lt "${APEX_MIN_DIFF:-400}" ]; then
+  echo "::error::$LABEL: the pause screen opened and drew its layout, but the captured frame is the same picture as the world frame (RMSE $DIFF), so the screen is not visible in it"
+  exit 1
+fi
+echo "frame: $FRAME (screen up, differs from the world frame by RMSE $DIFF)"
+# one line to read in a run log
+echo "$LABEL: PASS - pause screen opened, the request returned cleanly, and it is visible in $(basename "$FRAME") (differs from the world frame by RMSE $DIFF)"
