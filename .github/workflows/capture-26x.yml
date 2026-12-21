@@ -30,7 +30,7 @@ jobs:
         env:
           APEX_W: '1920'
           APEX_H: '1080'
-          APEX_GUI_SCALE: '2'
+          APEX_GUI_SCALE: '1'
         run: python3 scripts/runtime-loader.py neoforge 26.1.2 26.1.2.130 /tmp/mcrt
       - name: build the mod against that runtime
         run: |
@@ -41,7 +41,7 @@ jobs:
         env:
           APEX_W: '1920'
           APEX_H: '1080'
-          APEX_GUI_SCALE: '2'
+          APEX_GUI_SCALE: '1'
           APEX_SETTINGS_SHOT: '1'
         run: |
           bash scripts/record-loader.sh "/tmp/launch-neoforge-26.1.2.sh" "neoforge-26.1.2" "/tmp/mcrt/game" "26.1.2"
