@@ -5,3 +5,7 @@ run/
 shots/
 # the loader installers write these next to the runtime when run from the tree
 installer-*.jar.log
+
+# python bytecode: a cache is not source
+__pycache__/
+*.pyc

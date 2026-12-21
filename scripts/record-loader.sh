@@ -207,6 +207,7 @@ if ! grep -q "\[apex-screen\] pause screen opened" "$LOG"; then
     echo "::error::the APEX screen never drew, and the hook named why:"
     grep -A9 "\[apex-verify\] stage .* failed:" "$LOG" | head -24
   else
+    phase_report "$LOG"
     echo "::error::the APEX layout never reported itself drawn (the hook reported no exception, so the screen either was never requested or opened and drew nothing)"
     grep "\[apex-verify\]" "$LOG" | tail -15 || true
   fi
