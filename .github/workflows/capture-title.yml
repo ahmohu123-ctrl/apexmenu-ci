@@ -32,8 +32,12 @@ jobs:
           sudo rm -f /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/*azure* || true
           sudo apt-get update -o Acquire::Retries=3 || true
           sudo apt-get install -y xvfb xdotool scrot imagemagick libopenal1 libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils x11-utils jq mesa-vulkan-drivers vulkan-tools
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '9.9.4'
       - name: build the mod
-        run: bash scripts/build-2641.sh "${{ inputs.mcver }}" "${{ inputs.tree }}"
+        working-directory: ${{ inputs.tree }}
+        run: gradle build --no-daemon --stacktrace
       - name: assemble a fabric ${{ inputs.mcver }} client
         run: |
           python3 scripts/runtime-2641.py "${{ inputs.mcver }}" /tmp/mcfab "${{ inputs.tree }}/build/libs" "${{ inputs.tree }}/build/libs"
