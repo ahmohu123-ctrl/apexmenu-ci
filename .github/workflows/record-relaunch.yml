@@ -50,7 +50,7 @@ jobs:
           set -uo pipefail
           cd '${{ inputs.tree }}'
           for i in 1 2 3 4; do
-            if gradle --no-daemon --init-script ../scripts/mirror.gradle compileJava > /tmp/compile.log 2>&1; then
+            if gradle --no-daemon compileJava > /tmp/compile.log 2>&1; then
               echo "compile ok on attempt $i"; exit 0
             fi
             echo "--- attempt $i failed ---"; grep -aE "429|Could not resolve|error:" /tmp/compile.log | head -8 || true
@@ -66,7 +66,7 @@ jobs:
           sleep 3
           LOG=/tmp/relaunch.log
           T0=$(date +%s%3N)
-          timeout 900 gradle --no-daemon --init-script ../scripts/mirror.gradle runClient \
+          timeout 900 gradle --no-daemon runClient \
             --args="--quickPlaySingleplayer ${{ inputs.world }}" > "$LOG" 2>&1 & CPID=$!
           JOINED=''
           for i in $(seq 1 450); do
