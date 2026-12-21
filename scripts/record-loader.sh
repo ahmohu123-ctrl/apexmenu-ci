@@ -163,7 +163,15 @@ if [ -z "$FRAME" ] || [ "$BESTMEAN" -lt 1 ]; then
   exit 1
 fi
 if ! grep -q "\[apex-layout\]" "$LOG"; then
-  echo "::error::the APEX layout never reported itself drawn"
+  # the hook now reports what threw; when it did, that is the failure, not the
+  # missing layout line it caused
+  if grep -q "\[apex-verify\] stage .* failed:" "$LOG"; then
+    echo "::error::the APEX screen never drew, and the hook named why:"
+    grep -A9 "\[apex-verify\] stage .* failed:" "$LOG" | head -24
+  else
+    echo "::error::the APEX layout never reported itself drawn (the hook reported no exception, so the screen either was never requested or opened and drew nothing)"
+    grep "\[apex-verify\]" "$LOG" | tail -15 || true
+  fi
   exit 1
 fi
 echo "frame: $FRAME"

@@ -34,6 +34,7 @@ public final class VerifyHook {
       }
 
       started = true;
+      System.out.println("[apex-verify] hook enabled: apexmenu " + ApexMenu.VERSION + " on minecraft " + ApexMenu.MC);
       Thread var0 = new Thread(VerifyHook::loop, "apex-verify");
       var0.setDaemon(true);
       var0.start();
@@ -87,7 +88,7 @@ public final class VerifyHook {
          System.out.println("[apex-verify] stage 0: loading save '" + var2 + "'");
          enterSave(var0, var2);
       } catch (Throwable var5) {
-         System.out.println("[apex-verify] stage 0: could not enter a world: " + var5);
+         report("stage 0: could not enter a world", var5);
       }
    }
 
@@ -130,6 +131,7 @@ public final class VerifyHook {
 
          Files.deleteIfExists(var1);
          stage++;
+         System.out.println("[apex-verify] advancing to stage " + stage);
          switch (stage) {
             case 2:
                var0.setScreen(new ApexPauseScreen());
@@ -143,7 +145,9 @@ public final class VerifyHook {
             case 5:
                var0.setScreen(null);
          }
+         System.out.println("[apex-verify] stage " + stage + ": setScreen returned without throwing");
       } catch (Throwable var2) {
+         report("stage " + stage + " failed", var2);
       }
    }
 
@@ -164,5 +168,28 @@ public final class VerifyHook {
          catch (Throwable var7) { System.out.println("[apex-verify] stage 0: " + var3.getName() + " failed: " + var7); }
       }
       System.out.println("[apex-verify] stage 0: no usable openWorld/loadLevel on this loader");
+   }
+
+   /**
+    * A swallowed failure is a lie. When a screen cannot be put up, the hook has to
+    * say what threw, where, and with which message - a capture job that reports
+    * "nothing happened" and a job whose screen never opened look identical otherwise.
+    */
+   private static void report(String var0, Throwable var1) {
+      System.out.println("[apex-verify] " + var0 + ": " + var1.getClass().getName() + ": " + var1.getMessage());
+      StackTraceElement[] var2 = var1.getStackTrace();
+      int var3 = var2.length < 8 ? var2.length : 8;
+      for (int var4 = 0; var4 < var3; var4++) {
+         System.out.println("[apex-verify]     at " + var2[var4]);
+      }
+      Throwable var5 = var1.getCause();
+      if (var5 != null && var5 != var1) {
+         System.out.println("[apex-verify]   caused by " + var5.getClass().getName() + ": " + var5.getMessage());
+         StackTraceElement[] var6 = var5.getStackTrace();
+         int var7 = var6.length < 6 ? var6.length : 6;
+         for (int var8 = 0; var8 < var7; var8++) {
+            System.out.println("[apex-verify]     at " + var6[var8]);
+         }
+      }
    }
 }
