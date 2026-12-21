@@ -3,6 +3,7 @@ package com.apex.menu.hotload;
 import java.lang.instrument.Instrumentation;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.jar.JarFile;
 
@@ -75,7 +76,7 @@ public final class ApexAgent {
    }
 
    private static void attachNow() throws Throwable {
-      Path self = Path.of(ApexAgent.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+      Path self = agentJar(Path.of(ApexAgent.class.getProtectionDomain().getCodeSource().getLocation().toURI()));
 
       // The supported route first: the JDK's own attach API, pointed at our own
       // process. It goes through the same agent loading the java launcher uses, and
@@ -127,6 +128,41 @@ public final class ApexAgent {
       // as well is what produced "cannot convert MethodHandle(String)void to
       // (Void,String)void", and the attach never happened
       loadAgent.invoke(self.toString());
+   }
+
+
+   /**
+    * The JDK can only load an agent from a jar. In a shipped build that is the mod's
+    * own jar, but in a development client the classes live in a directory, and the
+    * attach then fails with "Agent JAR not found or no Agent-Class attribute" - which
+    * is what happened here. A directory becomes a small jar holding this one class.
+    */
+   private static Path agentJar(Path self) throws Exception {
+      if (Files.isRegularFile(self)) {
+         return self;
+      }
+      Path out = Files.createTempFile("apex-agent-", ".jar");
+      out.toFile().deleteOnExit();
+      String entry = ApexAgent.class.getName().replace('.', '/') + ".class";
+      byte[] bytes;
+      try (java.io.InputStream in = ApexAgent.class.getClassLoader().getResourceAsStream(entry)) {
+         if (in == null) {
+            throw new IllegalStateException("no class bytes for " + entry);
+         }
+         bytes = in.readAllBytes();
+      }
+      java.util.jar.Manifest manifest = new java.util.jar.Manifest();
+      manifest.getMainAttributes().put(java.util.jar.Attributes.Name.MANIFEST_VERSION, "1.0");
+      manifest.getMainAttributes().put(new java.util.jar.Attributes.Name("Agent-Class"), ApexAgent.class.getName());
+      manifest.getMainAttributes().put(new java.util.jar.Attributes.Name("Premain-Class"), ApexAgent.class.getName());
+      manifest.getMainAttributes().put(new java.util.jar.Attributes.Name("Can-Redefine-Classes"), "true");
+      manifest.getMainAttributes().put(new java.util.jar.Attributes.Name("Can-Retransform-Classes"), "true");
+      try (java.util.jar.JarOutputStream jar = new java.util.jar.JarOutputStream(Files.newOutputStream(out), manifest)) {
+         jar.putNextEntry(new java.util.jar.JarEntry(entry));
+         jar.write(bytes);
+         jar.closeEntry();
+      }
+      return out;
    }
 
    public static String status() {
