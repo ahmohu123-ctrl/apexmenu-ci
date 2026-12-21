@@ -227,6 +227,12 @@ public final class Modrinth {
             }
          }
 
+         // the byte count the API promised is the only check there is: a download
+         // cut off mid-file was moved into the folder and called installed
+         if (var11 > 0L && var18 != var11) {
+            Files.deleteIfExists(var15);
+            throw new IllegalStateException("the download stopped early (" + var18 + " of " + var11 + " bytes), so it was deleted");
+         }
          Files.move(var15, var14, StandardCopyOption.REPLACE_EXISTING);
          var2.add(var21 + " installed");
       }
