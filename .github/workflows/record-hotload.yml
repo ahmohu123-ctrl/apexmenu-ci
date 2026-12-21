@@ -1,0 +1,70 @@
+name: record-hotload
+# Proves the in-game hot-load end to end on the loader he plays: a jar that is NOT
+# in mods/ at launch is handed to the running client and the bridge reports what
+# happened. The log line is the proof; no frame is needed for this one.
+on:
+  workflow_dispatch:
+    inputs:
+      tree:
+        default: fabric-1.21.11
+      mcver:
+        default: '1.21.11'
+      project:
+        default: 'modmenu'
+jobs:
+  hotload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: system deps
+        run: |
+          sudo apt-get update -o Acquire::Retries=3 || true
+          sudo apt-get install -y xvfb xdotool jq curl libopenal1 libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '9.9.4'
+      - name: fetch a real mod jar for this version and loader
+        run: |
+          set -euo pipefail
+          V='${{ inputs.mcver }}'
+          URL=$(curl -s "https://api.modrinth.com/v2/project/${{ inputs.project }}/version?loaders=%5B%22fabric%22%5D&game_versions=%5B%22$V%22%5D" \
+            | jq -r '.[0].files[] | select(.primary==true) | .url' | head -1)
+          [ -n "$URL" ] && [ "$URL" != "null" ] || { echo "::error::no fabric $V build of ${{ inputs.project }}"; exit 1; }
+          echo "jar: $URL"
+          mkdir -p /tmp/hotjar
+          curl -sL "$URL" -o /tmp/hotjar/$(basename "$URL")
+          ls -l /tmp/hotjar
+      - name: run the client with the probe pointed at that jar
+        run: |
+          set -uo pipefail
+          cd '${{ inputs.tree }}'
+          export DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 JAVA_TOOL_OPTIONS="-Dapexmenu.verify=true"
+          Xvfb :99 -screen 0 1280x800x24 > /tmp/xvfb.log 2>&1 & XPID=$!
+          sleep 3
+          mkdir -p run
+          JAR=$(ls /tmp/hotjar/*.jar | head -1)
+          echo "$JAR" > run/apex-hotload.txt
+          echo "probe will load: $JAR"
+          timeout 600 gradle --no-daemon runClient > /tmp/client-hotload.log 2>&1 &
+          CPID=$!
+          for i in $(seq 1 200); do
+            if grep -qa "\[APEX HOTLOAD\]" /tmp/client-hotload.log; then break; fi
+            sleep 2
+          done
+          kill $CPID $XPID 2>/dev/null
+          echo "--- hotload lines ---"
+          grep -a "APEX HOTLOAD\|APEX AGENT" /tmp/client-hotload.log | head -10 || true
+          if ! grep -qa "\[APEX HOTLOAD\]" /tmp/client-hotload.log; then
+            echo "::error::the probe never reported - see the log"; tail -40 /tmp/client-hotload.log; exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hotload-${{ inputs.project }}-${{ inputs.mcver }}
+          path: /tmp/client-hotload.log
+          if-no-files-found: warn
