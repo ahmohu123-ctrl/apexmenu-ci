@@ -32,12 +32,44 @@ jobs:
         run: |
           set -euo pipefail
           V='${{ inputs.mcver }}'
-          URL=$(curl -s "https://api.modrinth.com/v2/project/${{ inputs.project }}/version?loaders=%5B%22fabric%22%5D&game_versions=%5B%22$V%22%5D" \
-            | jq -r '.[0].files[] | select(.primary==true) | .url' | head -1)
-          [ -n "$URL" ] && [ "$URL" != "null" ] || { echo "::error::no fabric $V build of ${{ inputs.project }}"; exit 1; }
-          echo "jar: $URL"
           mkdir -p /tmp/hotjar
-          curl -sL "$URL" -o /tmp/hotjar/$(basename "$URL")
+          if [ '${{ inputs.project }}' = 'synthetic' ]; then
+            # a mod that only has an entrypoint: no mixins, nothing registered.
+            # This is the case that is supposed to load live, and it is built here
+            # so the proof does not depend on a third party's jar layout.
+            mkdir -p /tmp/hotjar/src/synthetic
+            cat > /tmp/hotjar/src/synthetic/Entry.java <<'JAVA'
+          package synthetic;
+          public final class Entry {
+             public Entry() {
+                System.out.println("[SYNTHETIC] Entry constructed in the running client");
+             }
+             public void onInitializeClient() {
+                System.out.println("[SYNTHETIC] onInitializeClient ran in the running client");
+             }
+          }
+          JAVA
+            cat > /tmp/hotjar/src/fabric.mod.json <<'JSON'
+          {
+            "schemaVersion": 1,
+            "id": "apexhotprobe",
+            "version": "1.0.0",
+            "name": "Apex Hot Probe",
+            "environment": "client",
+            "entrypoints": { "client": ["synthetic.Entry"] }
+          }
+          JSON
+            ( cd /tmp/hotjar/src && javac -d /tmp/hotjar/classes synthetic/Entry.java )
+            cp /tmp/hotjar/src/fabric.mod.json /tmp/hotjar/classes/
+            ( cd /tmp/hotjar/classes && jar --create --file /tmp/hotjar/apexhotprobe-1.0.0.jar . )
+            echo "built a synthetic entrypoint-only mod"
+          else
+            URL=$(curl -s "https://api.modrinth.com/v2/project/${{ inputs.project }}/version?loaders=%5B%22fabric%22%5D&game_versions=%5B%22$V%22%5D" \
+              | jq -r '.[0].files[] | select(.primary==true) | .url' | head -1)
+            [ -n "$URL" ] && [ "$URL" != "null" ] || { echo "::error::no fabric $V build of ${{ inputs.project }}"; exit 1; }
+            echo "jar: $URL"
+            curl -sL "$URL" -o /tmp/hotjar/$(basename "$URL")
+          fi
           ls -l /tmp/hotjar
       - name: warm the build, retrying while the registries throttle
         run: |
@@ -74,7 +106,7 @@ jobs:
           done
           kill $CPID $XPID 2>/dev/null
           echo "--- hotload lines ---"
-          grep -a "APEX HOTLOAD\|APEX AGENT" /tmp/client-hotload.log | head -10 || true
+          grep -a "APEX HOTLOAD\|APEX AGENT\|SYNTHETIC" /tmp/client-hotload.log | head -10 || true
           if ! grep -qa "\[APEX HOTLOAD\]" /tmp/client-hotload.log; then
             echo "::error::the probe never reported - see the log"
             grep -aE "apex-screen|apex-render|Setting user|LWJGL|Exception|Backend library|OpenGL|Failed" /tmp/client-hotload.log | head -25 || true

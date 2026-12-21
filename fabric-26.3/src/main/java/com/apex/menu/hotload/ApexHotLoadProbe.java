@@ -18,6 +18,12 @@ import net.minecraft.network.chat.Component;
 public final class ApexHotLoadProbe implements ClientModInitializer {
    @Override
    public void onInitializeClient() {
+      // this class is in the shipped jar's entrypoints so a CI client can use it,
+      // and it does nothing at all unless the run asked for the probe: no thread,
+      // no file read, no work in a player's game
+      if (!"true".equals(System.getProperty("apexmenu.verify"))) {
+         return;
+      }
       Thread thread = new Thread(() -> {
          try {
             Path request = Path.of("apex-hotload.txt");
