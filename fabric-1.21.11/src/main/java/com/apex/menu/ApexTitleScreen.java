@@ -191,13 +191,13 @@ public class ApexTitleScreen extends Screen {
       if (mc == null || mc.gameDirectory == null) return;
       java.io.File marker = new java.io.File(mc.gameDirectory, "apex-shot");
       if (!marker.exists()) return;
-      this.shotTaken = true;   // queued once, not once per frame
-      // the grab is queued on the client thread rather than made here: inside
-      // render() the frame is still batched (that captured the previous frame),
-      // and at the top of the next frame the back buffer is empty (that captured
-      // black). Queued, it runs after the frame that holds the menu is presented -
-      // which is the frame F2 would have taken.
-      mc.execute(this::grabFrame);
+      this.shotTaken = true;   // one frame, not one per frame
+      // grabbed at the end of render, where the target still holds the last
+      // PRESENTED frame - which is the menu, now that the menu is drawn last.
+      // The other two places were tried and measured: at the top of the next
+      // frame the target has just been cleared (black), and queued on the client
+      // thread it reads the same cleared buffer.
+      this.grabFrame();
    }
 
    private void grabFrame() {
