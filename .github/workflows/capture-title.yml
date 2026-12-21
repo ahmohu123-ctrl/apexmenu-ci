@@ -35,23 +35,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '9.9.4'
-      - name: build the mod
-        working-directory: ${{ inputs.tree }}
-        run: gradle build --no-daemon --stacktrace
-      - name: assemble a fabric ${{ inputs.mcver }} client
-        run: |
-          python3 scripts/runtime-2641.py "${{ inputs.mcver }}" /tmp/mcfab "${{ inputs.tree }}/build/libs" "${{ inputs.tree }}/build/libs"
       - name: capture the title screen at guiScale ${{ matrix.scale }}
         env:
           APEX_W: '1920'
           APEX_H: '1080'
         run: |
-          bash scripts/record-title.sh "/tmp/launch-$(echo ${{ inputs.mcver }} | tr -d .).sh" "fabric-${{ inputs.mcver }}-g${{ matrix.scale }}" "/tmp/mcfab/game" "${{ matrix.scale }}"
+          bash scripts/capture-title-gradle.sh "${{ inputs.tree }}" "fabric-${{ inputs.mcver }}-g${{ matrix.scale }}" "${{ matrix.scale }}" 1920 1080
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: title-fabric-${{ inputs.mcver }}-g${{ matrix.scale }}
           path: |
-            shots/**
+            ${{ inputs.tree }}/shots/**
             /tmp/client-*.log
           if-no-files-found: warn
