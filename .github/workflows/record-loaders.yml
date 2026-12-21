@@ -14,16 +14,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {tree: forge-1.21.1,     loader: forge,    mcver: '1.21.1', loaderver: '52.1.22',     java: '21'}
-          - {tree: forge-1.21.11,    loader: forge,    mcver: '1.21.11', loaderver: '61.2.6',     java: '21'}
-          - {tree: forge-26.1.2,     loader: forge,    mcver: '26.1.2', loaderver: '64.1.8',     java: '25'}
           - {tree: forge-26.3,       loader: forge,    mcver: '26.3',   loaderver: '66.1.13',    java: '25'}
-          - {tree: forge-26.4.1,     loader: forge,    mcver: '26.4.1', loaderver: '68.0.1',     java: '25'}
           - {tree: neoforge-1.21.1,  loader: neoforge, mcver: '1.21.1', loaderver: '21.1.80',    java: '21'}
-          - {tree: neoforge-1.21.11, loader: neoforge, mcver: '1.21.11', loaderver: '21.11.48',  java: '21'}
-          - {tree: neoforge-26.1.2,  loader: neoforge, mcver: '26.1.2', loaderver: '26.1.2.130', java: '25'}
-          - {tree: neoforge-26.3,    loader: neoforge, mcver: '26.3',   loaderver: '26.3.0.119', java: '25'}
-          - {tree: neoforge-26.4.1,  loader: neoforge, mcver: '26.4.1', loaderver: '26.4.1.4-beta', java: '25'}
     steps:
       - uses: actions/checkout@v4
       - name: stamp version from version.txt

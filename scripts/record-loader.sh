@@ -30,11 +30,12 @@ mkdir -p "$SHOTS"
 rm -f "$LOG"
 
 export DISPLAY=:99
+# exactly what the fabric rows do, because they get through: software GL and a
+# plain Xvfb screen. Forcing MESA_GL_VERSION_OVERRIDE=4.6 and +extension GLX was
+# a second answer to a problem the fabric path had already solved, and on 26.x it
+# produced "Couldn't find matching GLX visual" - the client asked for a 4.6 core
+# context the forced visual could not match.
 export LIBGL_ALWAYS_SOFTWARE=1
-export MESA_LOADER_DRIVER_OVERRIDE=llvmpipe
-export MESA_GL_VERSION_OVERRIDE=4.6
-export MESA_GLSL_VERSION_OVERRIDE=460
-export __GLX_VENDOR_LIBRARY_NAME=mesa
 export XDG_RUNTIME_DIR=/tmp/xdg
 export JAVA_TOOL_OPTIONS="-Dapexmenu.verify=true"
 mkdir -p /tmp/xdg
@@ -42,7 +43,7 @@ mkdir -p /tmp/xdg
 # 26.x renders through its own backend and asks for a GLX visual that a bare
 # Xvfb screen does not offer ("Couldn't find matching GLX visual"), so the GLX
 # extension and a software driver are both forced on
-Xvfb :99 -screen 0 "${APEX_W:-1280}x${APEX_H:-800}x24" +extension GLX +render -noreset > /tmp/xvfb.log 2>&1 &
+Xvfb :99 -screen 0 "${APEX_W:-1280}x${APEX_H:-800}x24" > /tmp/xvfb.log 2>&1 &
 XPID=$!
 sleep 3
 trap 'kill $CPID 2>/dev/null; kill $XPID 2>/dev/null' EXIT

@@ -144,6 +144,16 @@ for p in cp:
         seen.add(p)
         ordered.append(p)
 
+# NeoForge's own profile already carries the patched client, which declares the
+# minecraft module. Adding the plain vanilla client jar beside it puts two
+# modules that export net.minecraft.server on the path, and the client dies in
+# the resolver: "Modules _1._21._1 and minecraft export package
+# net.minecraft.server to module neoforge". Drop the plain one when the loader
+# brought its own.
+if LOADER == "neoforge" and any("neoforge" in os.path.basename(p) and "client" in os.path.basename(p) for p in ordered):
+    ordered = [p for p in ordered if p != client_jar]
+    print("[loader-runtime] dropped the plain vanilla client jar: the neoforge profile carries the patched one")
+
 for jar in MODJARS:
     if os.path.exists(jar):
         subprocess.check_call(["cp", jar, os.path.join(GAME, "mods")])
