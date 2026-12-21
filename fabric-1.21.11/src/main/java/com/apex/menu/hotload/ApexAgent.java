@@ -72,7 +72,7 @@ public final class ApexAgent {
       return instrumentation;
    }
 
-   private static void attachNow() throws Exception {
+   private static void attachNow() throws Throwable {
       Path self = Path.of(ApexAgent.class.getProtectionDomain().getCodeSource().getLocation().toURI());
       ClassLoader system = ClassLoader.getSystemClassLoader();
 
