@@ -158,24 +158,24 @@ for p in cp:
 # under the same name. Matching on the file name, not on "neoforge" in the path,
 # is what catches it: the patched jar carries no loader name at all.
 vanilla_name = os.path.basename(client_jar)
-# Two rules with two names got this wrong twice (neoforge 1.21.1: first "Modules
-# minecraft and _1._21._1 export package net.minecraft.client.main", then "Module
-# minecraft contains package com.mojang.blaze3d.platform, module _1._21._1 exports
-# package ... to minecraft"). The loader's patched client has been called
-# minecraft-client-patched-<v>.jar, plain <v>.jar and everything between, so match
-# the property instead of the name: a jar that contains the game's own main class
-# IS a client jar, and two of those on the classpath is always one too many.
-def _is_client_jar(path):
-    try:
-        with zipfile.ZipFile(path) as z:
-            return "net/minecraft/client/main/Main.class" in z.namelist()
-    except Exception:
-        return False
-clients = [p for p in ordered if p != client_jar and _is_client_jar(p)]
-if clients and _is_client_jar(client_jar):
-    ordered = [p for p in ordered if p != client_jar]
-    print("[loader-runtime] dropped the plain vanilla client jar: %s also carries net/minecraft/client/main/Main.class"
-          % os.path.basename(clients[0]))
+# NeoForge's BootstrapLauncher loads its own patched client as module "minecraft"
+# from libraryDirectory, and the vanilla jar on the classpath is a second module
+# exporting the same packages: "Modules minecraft and _1._21._1 export package
+# com.mojang.blaze3d.platform to module mixin_synthetic". Four rules on the
+# classpath failed to catch it because the patched jar is never ON the classpath -
+# it is on disk, in the loader's own library folder, and absent from the profile's
+# library list. So the test is the file, not the classpath: when the loader's
+# client jar exists, the vanilla one comes off. Verified by hand: with it removed
+# the neoforge 1.21.1 client boots ("Setting user: Apex", texture atlas created).
+if LOADER == "neoforge":
+    patched = os.path.join(LIBS, "net", "neoforged", "neoforge", LOADERVER,
+                           "neoforge-%s-client.jar" % LOADERVER)
+    if os.path.exists(patched):
+        ordered = [p for p in ordered if p != client_jar]
+        print("[loader-runtime] dropped the plain vanilla client jar: neoforge carries %s"
+              % patched)
+    else:
+        print("[loader-runtime] no neoforge client jar at %s - keeping the vanilla one" % patched)
 
 for jar in MODJARS:
     if os.path.exists(jar):
