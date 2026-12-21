@@ -104,7 +104,7 @@ jobs:
           export DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1
           # the agent reaches sun.instrument through IMPL_LOOKUP, which a module system
           # only opens when it is asked to at launch
-          export JAVA_TOOL_OPTIONS="-Dapexmenu.verify=true --add-opens java.base/java.lang.invoke=ALL-UNNAMED"
+          export JAVA_TOOL_OPTIONS="-Dapexmenu.verify=true --add-opens=java.base/java.lang.invoke=ALL-UNNAMED"
           Xvfb :99 -screen 0 1280x800x24 > /tmp/xvfb.log 2>&1 & XPID=$!
           sleep 3
           mkdir -p run
