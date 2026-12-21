@@ -5,9 +5,14 @@ def mirrors = [
    'https://maven-central.storage-download.googleapis.com/maven2/',
    'https://repo.maven.apache.org/maven2/'
 ]
+// Loom itself is not on Maven Central: it lives on Fabric's own maven, which the
+// tree's settings.gradle declares. An init script that only adds mirrors can leave
+// the plugin unreachable, and the failure reads as a bare "could not resolve".
+def fabric = 'https://maven.fabricmc.net/'
 
 settingsEvaluated { settings ->
    settings.pluginManagement.repositories {
+      maven { url fabric }
       mirrors.each { u -> maven { url u } }
       gradlePluginPortal()
    }
@@ -18,6 +23,7 @@ allprojects { project ->
       mirrors.each { u -> maven { url u } }
    }
    project.repositories {
+      maven { url fabric }
       mirrors.each { u -> maven { url u } }
    }
 }
