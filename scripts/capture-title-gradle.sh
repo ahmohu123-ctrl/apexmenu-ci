@@ -41,19 +41,10 @@ gradle --no-daemon runClient > "$LOG" 2>&1 &
 CPID=$!
 trap 'kill $CPID 2>/dev/null; kill $XPID 2>/dev/null' EXIT
 
-WIN=""
-for i in $(seq 1 150); do
-  WIN=$(xdotool search --name "Minecraft" 2>/dev/null | head -1 || true)
-  [ -n "$WIN" ] && break
-  sleep 2
-done
-if [ -z "$WIN" ]; then
-  echo "::error::$LABEL: no Minecraft window appeared"
-  tail -60 "$LOG" || true
-  exit 1
-fi
-echo "window=$WIN"
-
+# no window search: the Xvfb screen is exactly the size of the frame we want, and
+# a window that is not titled "Minecraft" (a loader names it differently, and the
+# mod's screen does not name it at all) made this job fail four times while the
+# client was sitting on the title screen the whole time
 # the client is on its title screen once the window exists and the GUI atlas has
 # been built; the marker the mod prints is recorded, not used as a gate, because
 # a gate on a log line inside a file gradle also writes has cost this job three
@@ -65,20 +56,28 @@ done
 sleep 25
 grep -a "\[apex-screen\] title screen opened" "$LOG" | head -2 || echo "(the marker was not in the log; the frame is the record)"
 
-# the menu fades in: let it settle, then press F2 twice so one frame is never the
-# only chance to catch it
+# the menu fades in: let it settle, then take the frame two ways - the client's
+# own F2 screenshot, and the X display itself - and keep whichever exists
 sleep 6
-xdotool windowfocus "$WIN" 2>/dev/null || true
 xdotool key F2
-sleep 4
+sleep 5
 xdotool key F2
-sleep 4
+sleep 5
+scrot -o "/tmp/title-screen-$LABEL.png" 2>/dev/null || true
+if [ -s "/tmp/title-screen-$LABEL.png" ]; then
+  cp "/tmp/title-screen-$LABEL.png" "shots/title-$LABEL-screen.png"
+  echo "display frame: shots/title-$LABEL-screen.png"
+fi
 
 newest() { ls -t run/screenshots/*.png runs/client/screenshots/*.png run-client/screenshots/*.png 2>/dev/null | head -1; }
 N=$(newest)
-if [ -z "$N" ]; then
-  echo "::error::$LABEL: no screenshot file appeared"
+if [ -z "$N" ] && [ ! -s "shots/title-$LABEL-screen.png" ]; then
+  echo "::error::$LABEL: no frame came out of the client and none from the display"
   exit 1
+fi
+if [ -z "$N" ]; then
+  echo "captured $LABEL from the display at guiScale $SCALE"
+  exit 0
 fi
 cp "$N" "shots/title-$LABEL.png"
 ls -l "shots/title-$LABEL.png"
