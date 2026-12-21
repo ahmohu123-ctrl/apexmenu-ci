@@ -158,6 +158,29 @@ done
 FRAME="$BEST"
 echo "best frame $FRAME mean=$BESTMEAN"
 
+# 5b. APEX_SETTINGS_SHOT=1 also grabs the settings screen: one more touch walks
+#     the hook to stage 3, which is ApexScreen(0) - the MODS tab. Same window, so
+#     the shot is the same size as the pause one.
+if [ "${APEX_SETTINGS_SHOT:-0}" = "1" ]; then
+  touch "$GAMEDIR/apex-next"
+  for i in $(seq 1 20); do
+    if grep -q "\[apex-screen\] settings screen opened" "$LOG"; then break; fi
+    sleep 1
+  done
+  sleep 2
+  SBEST=""; SMAX=-1
+  for k in $(seq 1 8); do
+    F="$SHOTS/settings-$LABEL-$k.png"
+    grab "$F"
+    sleep 0.25
+    M=$(identify -format "%[mean]" "$F" 2>/dev/null | cut -d. -f1)
+    M=${M:-0}
+    if [ "$M" -gt "$SMAX" ]; then SMAX=$M; SBEST=$F; fi
+  done
+  echo "settings frame $SBEST mean=$SMAX"
+  if [ -n "$SBEST" ]; then cp "$SBEST" "$SHOTS/settings-$LABEL.png"; fi
+fi
+
 # 4. click every button for real, one at a time, and keep what happened: the
 #    layout line gives the GUI size and the button rects, the window geometry
 #    gives the factor between them, and the screen logs every click it receives.

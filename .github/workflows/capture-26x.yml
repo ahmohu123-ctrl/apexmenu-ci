@@ -1,0 +1,55 @@
+name: capture-26x
+# One proven row, captured at 1920x1080 instead of 854x480. The mod draws the
+# pause screen at the window size, so the window size is the whole story: no
+# upscaling anywhere. APEX_W/APEX_H reach both the Xvfb screen and the client's
+# own overrideWidth/overrideHeight through runtime-loader.py.
+on:
+  workflow_dispatch:
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: system deps
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/*azure* || true
+          sudo apt-get update -o Acquire::Retries=3 || true
+          sudo apt-get install -y xvfb xdotool scrot ffmpeg imagemagick libopenal1 libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils x11-utils jq bc python3 \
+            mesa-vulkan-drivers libvulkan1 vulkan-tools
+      - name: assemble the neoforge 26.1.2 client at 1920x1080
+        env:
+          APEX_W: '1920'
+          APEX_H: '1080'
+          APEX_GUI_SCALE: '1'
+        run: python3 scripts/runtime-loader.py neoforge 26.1.2 26.1.2.130 /tmp/mcrt
+      - name: build the mod against that runtime
+        run: |
+          bash scripts/build-loader.sh neoforge-26.1.2 /tmp/mcrt
+          cp neoforge-26.1.2/build/libs/*.jar /tmp/mcrt/game/mods/
+          ls -l /tmp/mcrt/game/mods/
+      - name: capture the pause screen and the settings screen
+        env:
+          APEX_W: '1920'
+          APEX_H: '1080'
+          APEX_GUI_SCALE: '1'
+          APEX_SETTINGS_SHOT: '1'
+        run: |
+          bash scripts/record-loader.sh "/tmp/launch-neoforge-26.1.2.sh" "neoforge-26.1.2" "/tmp/mcrt/game" "26.1.2"
+      - name: what came out
+        if: always()
+        run: |
+          for f in shots/*.png; do [ -f "$f" ] && identify "$f" || true; done
+          grep -a "apex-screen\|apex-tab\|apex-layout" /tmp/client-neoforge-26.1.2.log | head -20 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capture-26x
+          path: |
+            shots/**
+            /tmp/client-neoforge-26.1.2.log
+          if-no-files-found: warn
