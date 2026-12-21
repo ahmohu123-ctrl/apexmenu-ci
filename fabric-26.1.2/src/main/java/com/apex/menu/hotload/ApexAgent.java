@@ -43,31 +43,54 @@ public final class ApexAgent {
       if (failure != null) {
          return null;
       }
+      // Attaching to a running JVM is not guaranteed to return: the JDK's own
+      // loader can block inside the attach, and a probe that waits there forever
+      // says nothing at all. The attach runs on its own thread, this call gives it
+      // five seconds, and a wait that does not end is reported as the failure it is.
+      final Throwable[] thrown = new Throwable[1];
+      Thread attach = new Thread(() -> {
+         try {
+            attachNow();
+         } catch (Throwable t) {
+            thrown[0] = t;
+         }
+      }, "apex-agent-attach");
+      attach.setDaemon(true);
+      attach.start();
       try {
-         Path self = Path.of(ApexAgent.class.getProtectionDomain().getCodeSource().getLocation().toURI());
-         ClassLoader system = ClassLoader.getSystemClassLoader();
-
-         java.lang.invoke.MethodHandles.Lookup trusted = trustedLookup();
-
-         // the system loader must be able to hand the jar to the instrumentation API
-         java.lang.invoke.MethodHandle append = trusted.findVirtual(system.getClass(), "appendToClassPathForInstrumentation",
-            java.lang.invoke.MethodType.methodType(void.class, String.class));
-         try (JarFile jar = new JarFile(self.toFile())) {
-            append.invoke(system, self.toString());
-         } catch (Throwable ignored) {
-            // already on the path, or the JDK does not need it
-         }
-
-         Class<?> impl = Class.forName("sun.instrument.InstrumentationImpl");
-         java.lang.invoke.MethodHandle loadAgent = trusted.findStatic(impl, "loadAgent", java.lang.invoke.MethodType.methodType(void.class, String.class));
-         loadAgent.invoke(null, self.toString());
-         if (instrumentation == null) {
-            failure = "the JDK accepted the jar but returned no Instrumentation";
-         }
-      } catch (Throwable t) {
-         failure = t.getClass().getSimpleName() + ": " + t.getMessage();
+         attach.join(5000L);
+      } catch (InterruptedException ignored) {
+         Thread.currentThread().interrupt();
+      }
+      if (attach.isAlive()) {
+         failure = "the attach did not return within 5s";
+      } else if (thrown[0] != null) {
+         failure = thrown[0].getClass().getSimpleName() + ": " + thrown[0].getMessage();
+      } else if (instrumentation == null) {
+         failure = "the JDK accepted the jar but returned no Instrumentation";
       }
       return instrumentation;
+   }
+
+   private static void attachNow() throws Exception {
+      Path self = Path.of(ApexAgent.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+      ClassLoader system = ClassLoader.getSystemClassLoader();
+
+      java.lang.invoke.MethodHandles.Lookup trusted = trustedLookup();
+
+      // the system loader must be able to hand the jar to the instrumentation API
+      java.lang.invoke.MethodHandle append = trusted.findVirtual(system.getClass(), "appendToClassPathForInstrumentation",
+         java.lang.invoke.MethodType.methodType(void.class, String.class));
+      try (JarFile jar = new JarFile(self.toFile())) {
+         append.invoke(system, self.toString());
+      } catch (Throwable ignored) {
+         // already on the path, or the JDK does not need it
+      }
+
+      Class<?> impl = Class.forName("sun.instrument.InstrumentationImpl");
+      java.lang.invoke.MethodHandle loadAgent = trusted.findStatic(impl, "loadAgent",
+         java.lang.invoke.MethodType.methodType(void.class, String.class));
+      loadAgent.invoke(null, self.toString());
    }
 
    public static String status() {
