@@ -158,11 +158,19 @@ for p in cp:
 # under the same name. Matching on the file name, not on "neoforge" in the path,
 # is what catches it: the patched jar carries no loader name at all.
 vanilla_name = os.path.basename(client_jar)
-twins = [p for p in ordered if p != client_jar and os.path.basename(p) == vanilla_name]
+# the loader's patched client is called minecraft-client-patched-<version>.jar (it
+# carries Automatic-Module-Name: minecraft), so matching on the vanilla file name
+# alone missed it: neoforge 1.21.1 then died with "Module minecraft contains
+# package com.mojang.blaze3d.platform, module _1._21._1 exports package ... to
+# minecraft". Either name means the loader brought its own client.
+def _is_loader_client(path):
+    base = os.path.basename(path)
+    return base == vanilla_name or "minecraft-client-patched" in base or "client-patched" in base
+twins = [p for p in ordered if p != client_jar and _is_loader_client(p)]
 if twins:
     ordered = [p for p in ordered if p != client_jar]
-    print("[loader-runtime] dropped the plain vanilla client jar: the loader carries its own %s at %s"
-          % (vanilla_name, twins[0]))
+    print("[loader-runtime] dropped the plain vanilla client jar: the loader carries %s"
+          % os.path.basename(twins[0]))
 
 for jar in MODJARS:
     if os.path.exists(jar):
