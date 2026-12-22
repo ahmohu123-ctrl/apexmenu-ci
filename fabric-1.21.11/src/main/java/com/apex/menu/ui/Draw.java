@@ -203,6 +203,15 @@ public final class Draw {
       var0.drawString(var1, hasArabic(var6) ? arabic(var6) : Component.literal(var6), var3 - measureRaw(var1, var6) / 2, var4, var5);
    }
 
+   /** Centred, with no lookup: for a line that was looked up already, or cut from one. */
+   public static void textCenteredRaw(GuiGraphics var0, Font var1, String var2, int var3, int var4, int var5) {
+      if (hasArabic(var2)) {
+         var0.drawString(var1, arabic(var2), var3 - measureRaw(var1, var2) / 2, var4, var5);
+      } else {
+         var0.drawString(var1, var2, var3 - measureRaw(var1, var2) / 2, var4, var5);
+      }
+   }
+
    public static void textRight(GuiGraphics var0, Font var1, String var2, int var3, int var4, int var5) {
       String var6 = Strings.tr(var2);
       var0.drawString(var1, hasArabic(var6) ? arabic(var6) : Component.literal(var6), var3 - measureRaw(var1, var6), var4, var5);

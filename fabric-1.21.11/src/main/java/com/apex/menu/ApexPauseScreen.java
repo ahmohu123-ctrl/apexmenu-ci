@@ -254,13 +254,15 @@ public class ApexPauseScreen extends Screen {
       var1.pose().scale(ws, ws);
       Draw.text(var1, this.font, right, 0, 0, -1379860);
       var1.pose().popMatrix();
-      Draw.textCentered(var1, this.font, "v" + ApexMenu.VERSION, var6, this.py + 40, -13721408);
+      Draw.textCenteredRaw(var1, this.font, "v" + ApexMenu.VERSION, var6, this.py + 40, -13721408);
       Minecraft var7 = Minecraft.getInstance();
       // built from translated parts: the whole line used to be one string, so the status
       // half stayed English no matter what the table said
       String var8 = com.apex.menu.ui.Strings.tr("APEX") + " " + com.apex.menu.ui.Strings.tr("CLIENT") + " v" + ApexMenu.VERSION + "  |  "
          + com.apex.menu.ui.Strings.tr(var7.level == null ? "Main Menu" : (var7.hasSingleplayerServer() ? "Connected to Singleplayer World" : "Connected to Server"));
-      Draw.textCentered(var1, this.font, Draw.truncate(this.font, var8, this.pw - 24), var6, this.py + this.ph - 16, -13721408);
+      // already translated part by part above: drawing it through the lookup again named
+      // the finished Arabic line as a missing string
+      Draw.textCenteredRaw(var1, this.font, Draw.truncate(this.font, var8, this.pw - 24), var6, this.py + this.ph - 16, -13721408);
       if (lanStatus != null && System.currentTimeMillis() - lanStatusAt < 8000L) {
          Draw.textCentered(var1, this.font, Draw.truncate(this.font, lanStatus, this.pw - 24), var6, this.py + this.ph - 30,
                  lanStatus.startsWith("LAN world") || lanStatus.startsWith("LAN sharing") ? -11214726 : -4173750);

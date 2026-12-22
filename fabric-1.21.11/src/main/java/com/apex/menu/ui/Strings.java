@@ -269,6 +269,7 @@ public final class Strings {
       PRE.put("The server list could not be read: ", "مقدرتش أقرا قائمة السيرفرات: ");
       PRE.put("Could not open a browser - download: ", "مقدرتش أفتح المتصفح، نزّل من: ");
       PRE.put("Apex Client v", "أبيكس v");
+      PRE.put("FPS: ", "الفريمات: ");
       PRE.put("Minecraft ", "ماينكرافت ");
       PRE.put("Apex Client v", "أبيكس كلاينت v");
       PRE.put("APEX CLIENT  v", "أبيكس كلينت  v");

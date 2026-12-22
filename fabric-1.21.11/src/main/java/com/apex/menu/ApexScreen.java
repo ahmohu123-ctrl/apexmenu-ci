@@ -228,12 +228,14 @@ public class ApexScreen extends Screen {
       Draw.roundedRect(var1, var3 + 1, this.py + 8, 9, 9, 4, Theme.withAlpha(-11214726, 0.16F * var20 * var2));
       Draw.triangle(var1, var3 + 5, this.py + 11, 13, Theme.withAlpha(Theme.ACCENT, 0.72F + 0.28F * var20));
       Draw.text(var1, this.font, "APEX", var3 + 17, this.py + 14, -1379860);
-      Draw.text(var1, this.font, "CLIENT SETTINGS", var3 + 19 + Draw.width(this.font, "APEX "), this.py + 14, -7891572);
+      Draw.text(var1, this.font, "CLIENT SETTINGS", var3 + 19 + Draw.measureRaw(this.font, com.apex.menu.ui.Strings.tr("APEX") + " "), this.py + 14, -7891572);
       int var4 = this.px + this.pw - 14;
+      // the version is a number the jar carries, not a word: looking it up could only
+      // ever miss and name it in the log as if something were untranslated
       String var5 = "v" + ApexMenu.VERSION;
-      Draw.textRight(var1, this.font, var5, var4, this.py + 14, -10720670);
+      Draw.textRaw(var1, this.font, var5, var4 - Draw.measureRaw(this.font, var5), this.py + 14, -10720670);
       int var6 = Draw.width(this.font, "UPDATE") + 12;
-      int var7 = var4 - Draw.width(this.font, var5) - 10 - var6;
+      int var7 = var4 - Draw.measureRaw(this.font, var5) - 10 - var6;
       int var8 = this.py + 10;
       boolean var9 = this.isHover(var7, var8, var6, 14);
       float var10 = Ease.approach(this.anim.getOrDefault("upd", 0.0F), var9 ? 1.0F : 0.0F, 0.016F, 0.15F);
@@ -763,9 +765,12 @@ public class ApexScreen extends Screen {
       this.anim.put("m" + var2.fileName, var9);
       Draw.roundedRect(var1, var3, var4, var5, var6, this.rad(), Theme.mix(1292769042, -1977866208, var9));
       Draw.roundedBorder(var1, var3, var4, var5, var6, this.rad(), Theme.withAlpha(-14339541, 0.5F + 0.3F * var9));
-      Draw.text(var1, this.font, Draw.truncate(this.font, var2.label(), var5 - 70), var3 + 8, var4 + 4, var2.enabled ? -1379860 : -7891572);
+      // two lines in a row 24 high: the name at +4 and the version at +14 put the version
+      // line's last two pixels under the row's bottom edge, which read as cut digits
+      Draw.textRaw(var1, this.font, Draw.truncate(this.font, var2.label(), var5 - 70), var3 + 8, var4 + 3, var2.enabled ? -1379860 : -7891572);
       String var10 = var2.version != null && !var2.version.isBlank() ? var2.version : "unknown";
-      Draw.text(var1, this.font, Draw.truncate(this.font, var10, var5 - 70), var3 + 8, var4 + 14, -10720670);
+      // the mod's own version is a name and a number the jar carries, not a word of ours
+      Draw.textRaw(var1, this.font, Draw.truncate(this.font, var10, var5 - 70), var3 + 8, var4 + 13, -10720670);
       byte var11 = 24;
       byte var12 = 12;
       int var13 = var3 + var5 - var11 - 9;
@@ -895,12 +900,17 @@ public class ApexScreen extends Screen {
       }
 
       int varTextW = var5 - 8 - varInset;
+      // the label is looked up first and cut second. Cutting the English and then looking
+      // it up meant a cut string was never in the table, so an Arabic screen showed
+      // "BACK TO M..." - and the Arabic may be narrower than the English it replaced.
+      String label = com.apex.menu.ui.Strings.tr(var2);
+      String cut = Draw.truncate(this.font, label, varTextW);
       if (varInset > 0) {
          // anchored to the left edge of the space it owns, so a label can never reach the
          // pill on the right however wide the shaped Arabic turns out to be
-         Draw.text(var1, this.font, Draw.truncate(this.font, var2, varTextW), var3 + 6, var12 + (var6 - 8) / 2, var7 ? -1379860 : -7891572);
+         Draw.textRaw(var1, this.font, cut, var3 + 6, var12 + (var6 - 8) / 2, var7 ? -1379860 : -7891572);
       } else {
-         Draw.textCentered(var1, this.font, Draw.truncate(this.font, var2, varTextW), var3 + var5 / 2, var12 + (var6 - 8) / 2, var7 ? -1379860 : -7891572);
+         Draw.textCenteredRaw(var1, this.font, cut, var3 + var5 / 2, var12 + (var6 - 8) / 2, var7 ? -1379860 : -7891572);
       }
       this.hits.add(new ApexScreen.Hit(var3, var4, var5, var6, () -> {
          this.press(var8);

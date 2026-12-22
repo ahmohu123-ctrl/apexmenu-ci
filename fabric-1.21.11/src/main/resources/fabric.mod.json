@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "apexmenu",
-  "version": "1.7.4",
+  "version": "${version}",
   "name": "APEX Menu",
   "description": "APEX CLIENT pause menu and settings screen.",
   "environment": "client",

@@ -10,6 +10,9 @@ version = (findProperty('apexVersion') ?: '1.7.4')
 processResources {
     inputs.property 'version', project.version
     filesMatching('apexmenu-version.txt') { expand(version: project.version) }
+    // the mod list shows this number beside the mod's name; a literal here is how the
+    // list read 1.7.4 while the header read 1.7.26 on the same screen
+    filesMatching('fabric.mod.json') { expand(version: project.version) }
 }
 group = 'com.apex'
 base { archivesName = 'apexmenu-1.21.11' }

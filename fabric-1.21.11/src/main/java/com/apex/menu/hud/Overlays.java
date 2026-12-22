@@ -144,14 +144,14 @@ public final class Overlays {
    private static void key(GuiGraphics var0, Font var1, int var2, int var3, int var4, String var5, boolean var6, boolean var7) {
       if (var6) {
          Draw.roundedRect(var0, var2, var3, var4, var4, 4, -218103809);
-         Draw.textCentered(var0, var1, var5, var2 + var4 / 2, var3 + (var4 - 8) / 2, -16052467);
+         Draw.textCenteredRaw(var0, var1, var5, var2 + var4 / 2, var3 + (var4 - 8) / 2, -16052467);
       } else {
          if (var7) {
             Draw.roundedRect(var0, var2, var3, var4, var4, 4, -1945432307);
             Draw.roundedBorder(var0, var2, var3, var4, var4, 4, 1157627903);
          }
 
-         Draw.textCentered(var0, var1, var5, var2 + var4 / 2, var3 + (var4 - 8) / 2, -1379860);
+         Draw.textCenteredRaw(var0, var1, var5, var2 + var4 / 2, var3 + (var4 - 8) / 2, -1379860);
       }
    }
 }
