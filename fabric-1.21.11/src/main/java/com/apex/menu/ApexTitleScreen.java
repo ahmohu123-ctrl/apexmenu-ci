@@ -133,14 +133,19 @@ public class ApexTitleScreen extends Screen {
    }
 
    private String shadersLine() {
-      String shaders = "None";
-      try {
+      String shaders = "None";      try {
          Class.forName("net.irisshaders.iris.Iris");
          shaders = "Iris";
       } catch (Throwable ignored) {
       }
       boolean boost = ApexMenu.config == null || ApexMenu.config.bool("perf.boost", true);
-      return "Performance Boost: " + (boost ? "ON" : "OFF") + " | Loaded Shaders: " + shaders;
+      // assembled from parts that are looked up one by one: the whole line carries a
+      // value that changes (ON/OFF, the shader name), so a lookup on the whole thing
+      // could only ever miss and leave the line English
+      return com.apex.menu.ui.Strings.tr("Performance Boost: ") + com.apex.menu.ui.Strings.tr(boost ? "ON" : "OFF")
+            + " | " + com.apex.menu.ui.Strings.tr("Loaded Shaders: ")
+            // the shader loader is a name: Iris, OptiFine, none of them are ours to translate
+            + ("None".equals(shaders) ? com.apex.menu.ui.Strings.tr(shaders) : shaders);
    }
 
    // ---------------------------------------------------------------- drawing
@@ -245,32 +250,41 @@ public class ApexTitleScreen extends Screen {
 
    private void plate(GuiGraphics g, int w, int h) {
       int pw = Math.round(w * PLATE_W);
-      int ph = Math.round(h * PLATE_H);
+      // the box has to hold the lines that go in it, in the face that draws them: the
+      // Arabic line is taller than the Latin one it replaced, and a height taken only
+      // from the reference put the second line's tail through the bottom border
+      int ph = Math.round(h * PLATE_H) + 4;
       int px = (w - pw) / 2;
       Draw.roundedRect(g, px, -4, pw, ph, 6, 0xFF14261E);
       Draw.roundedBorder(g, px, -4, pw, ph, 6, GREEN);
-      Draw.textCentered(g, this.font, "APEX CLIENT  v" + this.version(), px + pw / 2, ph / 2 - 8, TEXT);
-      Draw.textCentered(g, this.font, "Modded Client Menu", px + pw / 2, ph / 2 + 3, GREEN_BRIGHT);
+      Draw.textCentered(g, this.font, "APEX CLIENT  v" + this.version(), px + pw / 2, ph / 2 - 9, TEXT);
+      Draw.textCentered(g, this.font, "Modded Client Menu", px + pw / 2, ph / 2 + 2, GREEN_BRIGHT);
    }
 
    private void card(GuiGraphics g, int w, int h, int mouseX, int mouseY) {
       int cw = Math.round(w * CARD_W);
-      int ch = Math.round(h * CARD_H);
+      // same reason as the plate: two lines of the Arabic face do not fit a height that
+      // was measured for two lines of Latin, and the status line landed on the border
+      int ch = Math.max(Math.round(h * CARD_H), this.font.lineHeight * 2 + 12);
       int cx = Math.round(w * 0.989F) - cw;
       int cy = Math.round(h * 0.024F);
       Draw.roundedRect(g, cx, cy, cw, ch, 4, CARD);
       Draw.roundedBorder(g, cx, cy, cw, ch, 4, ROW_BORDER);
       // the head, then the name and the state, then the three small buttons
       Draw.roundedRect(g, cx + 4, cy + 4, ch - 8, ch - 8, 3, 0xFF3B6E3F);
-      Draw.text(g, this.font, Draw.truncate(this.font, this.playerName(), cw - 60), cx + ch, cy + 5, TEXT);
+      // the player's own name is not ours to translate, and a name is never a missing string
+      Draw.textRaw(g, this.font, Draw.truncate(this.font, this.playerName(), cw - 60), cx + ch, cy + 5, TEXT);
       Draw.text(g, this.font, this.online() ? "Online" : "Offline", cx + ch, cy + 5 + this.font.lineHeight, this.online() ? GREEN_BRIGHT : TEXT_DIM);
    }
 
    private void footer(GuiGraphics g, int w, int h) {
-      String left = "Minecraft 1.21.11 / Apex Client v" + this.version() + " / Not affiliated with Mojang Studios";
-      Draw.text(g, this.font, left, Math.round(w * 0.008F), h - this.font.lineHeight - Math.round(h * 0.012F), TEXT);
+      // a player name and a version are not ours to translate; the words around them are
+      String left = com.apex.menu.ui.Strings.tr("Minecraft " + ApexMenu.MC)
+            + " / " + com.apex.menu.ui.Strings.tr("Apex Client v" + this.version())
+            + " / " + com.apex.menu.ui.Strings.tr("Not affiliated with Mojang Studios");
+      Draw.textRaw(g, this.font, left, Math.round(w * 0.008F), h - this.font.lineHeight - Math.round(h * 0.012F), TEXT);
       String right = this.shadersLine();
-      int tw = this.font.width(right);
+      int tw = Draw.measureRaw(this.font, right);
       int pad = 6;
       int pillW = tw + pad * 2;
       int pillH = this.font.lineHeight + 6;
@@ -278,7 +292,7 @@ public class ApexTitleScreen extends Screen {
       int pillY = h - pillH - Math.round(h * 0.010F);
       Draw.roundedRect(g, pillX, pillY, pillW, pillH, 4, PILL);
       Draw.roundedBorder(g, pillX, pillY, pillW, pillH, 4, ROW_BORDER);
-      Draw.text(g, this.font, right, pillX + pad, pillY + 3, TEXT);
+      Draw.textRaw(g, this.font, right, pillX + pad, pillY + 3, TEXT);
    }
 
    private void row(GuiGraphics g, int index, boolean primary) {

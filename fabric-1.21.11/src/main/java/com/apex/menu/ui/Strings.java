@@ -163,6 +163,16 @@ public final class Strings {
       AR.put("No download source published yet", "مفيش مصدر تنزيل منشور لسه");
 
       AR.put("APEX CLIENT SETTINGS", "إعدادات أبيكس");
+      // the title screen's own rows: the four that the miss log named as English on an
+      // Arabic front door. MULTIPLAYER keeps the words the server screen already uses.
+      AR.put("SINGLEPLAYER", "لعب لوحدك");
+      AR.put("MULTIPLAYER", "اللعب الجماعي");
+      AR.put("MOD LIBRARY & MANAGER", "مكتبة المودات وإدارتها");
+      AR.put("QUIT GAME", "اقفل اللعبة");
+      AR.put("Not affiliated with Mojang Studios", "مش تابع لموجانج");
+      AR.put("Performance Boost: ", "تحسين الأداء: ");
+      AR.put("Loaded Shaders: ", "الشيدرز المحمّلة: ");
+      AR.put("None", "مفيش");
       AR.put("BACK TO GAME", "رجوع للعبة");
       AR.put("DISCONNECT / QUIT TO TITLE", "قطع الاتصال أو الخروج للقائمة");
       AR.put("OPTIONS...", "الإعدادات");
@@ -259,6 +269,8 @@ public final class Strings {
       PRE.put("The server list could not be read: ", "مقدرتش أقرا قائمة السيرفرات: ");
       PRE.put("Could not open a browser - download: ", "مقدرتش أفتح المتصفح، نزّل من: ");
       PRE.put("Apex Client v", "أبيكس v");
+      PRE.put("Minecraft ", "ماينكرافت ");
+      PRE.put("Apex Client v", "أبيكس كلاينت v");
       PRE.put("APEX CLIENT  v", "أبيكس كلينت  v");
    }
 

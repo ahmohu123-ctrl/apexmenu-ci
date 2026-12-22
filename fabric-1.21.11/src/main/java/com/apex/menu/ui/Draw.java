@@ -42,8 +42,31 @@ public final class Draw {
 
    /** Width of the line as it will actually be drawn. */
    public static int width(Font var0, String var1) {
-      String var2 = Strings.tr(var1);
-      return hasArabic(var2) ? var0.width(arabic(var2)) : var0.width(var2);
+      return measureRaw(var0, Strings.tr(var1));
+   }
+
+   /**
+    * Width of a line that has already been through the table.
+    *
+    * <p>Measuring through {@link #width} looked the line up a second time, so every
+    * drawn line went through the table twice: the Arabic that came back the first time
+    * was looked up again, missed, and was logged as a missing string. The log then named
+    * lines that were already Arabic, which is how a real miss gets lost in the noise.
+    */
+   public static int measureRaw(Font var0, String var1) {
+      return hasArabic(var1) ? var0.width(arabic(var1)) : var0.width(var1);
+   }
+
+   /**
+    * Draw a line exactly as given, with no lookup. For a proper noun (a player name) and
+    * for a line that was assembled from parts that were each looked up already.
+    */
+   public static void textRaw(GuiGraphics var0, Font var1, String var2, int var3, int var4, int var5) {
+      if (hasArabic(var2)) {
+         var0.drawString(var1, arabic(var2), var3, var4, var5);
+      } else {
+         var0.drawString(var1, var2, var3, var4, var5);
+      }
    }
 
    public static void roundedRect(GuiGraphics var0, int var1, int var2, int var3, int var4, int var5, int var6) {
@@ -149,15 +172,16 @@ public final class Draw {
 
    public static String truncate(Font var0, String var1, int var2) {
       // measured the way the line is drawn: an Arabic label is shaped before it reaches
-      // the font, so measuring the raw string cuts it at the wrong letter.
-      if (width(var0, var1) <= var2) {
+      // the font, so measuring the raw string cuts it at the wrong letter. The line is
+      // cut as it is given, without a lookup, because the caller draws it raw.
+      if (measureRaw(var0, var1) <= var2) {
          return var1;
       } else {
          String var3 = "...";
-         int var4 = width(var0, var3);
+         int var4 = measureRaw(var0, var3);
          StringBuilder var5 = new StringBuilder();
 
-         for (int var6 = 0; var6 < var1.length() && width(var0, var5.toString() + var1.charAt(var6)) + var4 <= var2; var6++) {
+         for (int var6 = 0; var6 < var1.length() && measureRaw(var0, var5.toString() + var1.charAt(var6)) + var4 <= var2; var6++) {
             var5.append(var1.charAt(var6));
          }
 
@@ -176,11 +200,11 @@ public final class Draw {
 
    public static void textCentered(GuiGraphics var0, Font var1, String var2, int var3, int var4, int var5) {
       String var6 = Strings.tr(var2);
-      var0.drawString(var1, hasArabic(var6) ? arabic(var6) : Component.literal(var6), var3 - width(var1, var6) / 2, var4, var5);
+      var0.drawString(var1, hasArabic(var6) ? arabic(var6) : Component.literal(var6), var3 - measureRaw(var1, var6) / 2, var4, var5);
    }
 
    public static void textRight(GuiGraphics var0, Font var1, String var2, int var3, int var4, int var5) {
       String var6 = Strings.tr(var2);
-      var0.drawString(var1, hasArabic(var6) ? arabic(var6) : Component.literal(var6), var3 - width(var1, var6), var4, var5);
+      var0.drawString(var1, hasArabic(var6) ? arabic(var6) : Component.literal(var6), var3 - measureRaw(var1, var6), var4, var5);
    }
 }
