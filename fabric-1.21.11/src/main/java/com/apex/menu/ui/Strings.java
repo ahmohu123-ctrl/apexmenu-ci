@@ -222,7 +222,7 @@ public final class Strings {
       AR.put("A new version of Apex Client is ready to download and install.", "فيه نسخة جديدة من أبيكس كلينت جاهزة تتنزّل وتتثبت.");
       AR.put("Apex Client is on the newest build.", "أبيكس كلينت على آخر نسخة.");
       AR.put("Release notes are in the box above", "ملاحظات الإصدار في الصندوق اللي فوق");
-      AR.put("Modded Client Menu", "قائمة أبيكس");
+      AR.put("APEX CLIENT MENU", "قائمة أبيكس");
       AR.put("Online", "متصل");
       AR.put("Offline", "مش متصل");
       AR.put("PRESS A KEY", "اضغط زرار");

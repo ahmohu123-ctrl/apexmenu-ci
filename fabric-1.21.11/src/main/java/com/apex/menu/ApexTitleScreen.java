@@ -35,6 +35,9 @@ public class ApexTitleScreen extends Screen {
    private static final float PLATE_H = 0.0730F;
    private static final float CARD_W = 0.1410F;
    private static final float CARD_H = 0.0580F;
+   // the plate used to be drawn at -4, hanging off the top edge with no top border.
+   // It sits on the screen now: a plate with three sides reads as a clipped one.
+   private static final int PLATE_Y = 6;
 
    // sampled out of the reference: plain row, highlighted row and its green rim,
    // the card, the performance pill and the text
@@ -57,18 +60,17 @@ public class ApexTitleScreen extends Screen {
 
    private final List<int[]> boxes = new ArrayList<int[]>();
    private int hovered = -1;
-   private long openNanos = System.nanoTime();
 
-   // ---- verify-only frame capture -----------------------------------------
-   // The harness has no window to grab: on Xvfb the client's GL surface is not in
-   // the X framebuffer, so scrot came back black and F2 never reached anything.
-   // The frame therefore comes out of the framebuffer itself, from the render
-   // thread, and only when the harness asked for it with a marker file. No player
-   // sets -Dapexmenu.verify, so nothing here runs in a shipped client.
+
+   // ---- verify-only render counter ----------------------------------------
+   // A grab used to live here. It wrote a 1440x900 PNG that was one colour - pure
+   // black - and logged "[apex-shot] ... guiScale=2 window=1440x900" as if it had
+   // worked. Measured against the same moment: the outside frame was the screen and
+   // the in-game grab was black, so the comment that sent us inside the game had it
+   // backwards. The harness takes the frame off the display now; this keeps only the
+   // frame counter, which is how a frame gets tied to a build.
    private static final boolean VERIFY = Boolean.getBoolean("apexmenu.verify");
    private int framesDrawn;
-   private boolean shotTaken;
-   private boolean pendingShot;
 
    public ApexTitleScreen() {
       super(Component.literal("APEX CLIENT"));
@@ -186,7 +188,6 @@ public class ApexTitleScreen extends Screen {
       for (int i = 0; i < this.boxes.size() && i < LABELS.length; i++) {
          this.row(g, i, i == 0);
       }
-      this.maybeCapture();
       this.logFrame();
    }
 
@@ -202,52 +203,6 @@ public class ApexTitleScreen extends Screen {
       }
    }
 
-   // a frame is taken only once the menu has settled: past the reveal animation,
-   // after enough drawn frames to be the real screen, and only when the harness
-   // dropped its marker file
-   private void maybeCapture() {
-      if (!VERIFY || this.shotTaken) return;
-      long sinceMs = (System.nanoTime() - this.openNanos) / 1000000L;
-      if (this.framesDrawn < 30 || sinceMs < 1500L) return;
-      Minecraft mc = Minecraft.getInstance();
-      if (mc == null || mc.gameDirectory == null) return;
-      java.io.File marker = new java.io.File(mc.gameDirectory, "apex-shot");
-      if (!marker.exists()) return;
-      this.shotTaken = true;   // one frame, not one per frame
-      // grabbed at the end of render, where the target still holds the last
-      // PRESENTED frame - which is the menu, now that the menu is drawn last.
-      // The other two places were tried and measured: at the top of the next
-      // frame the target has just been cleared (black), and queued on the client
-      // thread it reads the same cleared buffer.
-      this.grabFrame();
-   }
-
-   private void grabFrame() {
-      Minecraft mc = Minecraft.getInstance();
-      int scale = (int) mc.getWindow().getGuiScale();
-      int w = mc.getWindow().getWidth();
-      int h = mc.getWindow().getHeight();
-      int idx = 1;
-      String name = "apex-title-g" + scale + "-" + w + "x" + h + "-" + idx + ".png";
-      try {
-         net.minecraft.client.Screenshot.grab(mc.gameDirectory, mc.getMainRenderTarget(), (component) -> {
-            try {
-               java.io.File dir = new java.io.File(mc.gameDirectory, "screenshots");
-               String msg = component == null ? "" : component.getString();
-               String written = msg.substring(msg.lastIndexOf(' ') + 1);
-               java.io.File from = new java.io.File(dir, written);
-               java.io.File to = new java.io.File(dir, name);
-               if (from.exists()) java.nio.file.Files.move(from.toPath(), to.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-               System.out.println("[apex-shot] " + name + " guiScale=" + scale + " window=" + w + "x" + h);
-            } catch (Throwable t) {
-               System.out.println("[apex-shot] could not rename: " + t);
-            }
-         });
-      } catch (Throwable t) {
-         System.out.println("[apex-shot] grab failed: " + t);
-      }
-   }
-
    private void plate(GuiGraphics g, int w, int h) {
       int pw = Math.round(w * PLATE_W);
       // the box has to hold the lines that go in it, in the face that draws them: the
@@ -255,10 +210,10 @@ public class ApexTitleScreen extends Screen {
       // from the reference put the second line's tail through the bottom border
       int ph = Math.round(h * PLATE_H) + 4;
       int px = (w - pw) / 2;
-      Draw.roundedRect(g, px, -4, pw, ph, 6, 0xFF14261E);
-      Draw.roundedBorder(g, px, -4, pw, ph, 6, GREEN);
-      Draw.textCentered(g, this.font, "APEX CLIENT  v" + this.version(), px + pw / 2, ph / 2 - 9, TEXT);
-      Draw.textCentered(g, this.font, "Modded Client Menu", px + pw / 2, ph / 2 + 2, GREEN_BRIGHT);
+      Draw.roundedRect(g, px, PLATE_Y, pw, ph, 6, 0xFF14261E);
+      Draw.roundedBorder(g, px, PLATE_Y, pw, ph, 6, GREEN);
+      Draw.textCentered(g, this.font, "APEX CLIENT  v" + this.version(), px + pw / 2, PLATE_Y + ph / 2 - 9, TEXT);
+      Draw.textCentered(g, this.font, "APEX CLIENT MENU", px + pw / 2, PLATE_Y + ph / 2 + 2, GREEN_BRIGHT);
    }
 
    private void card(GuiGraphics g, int w, int h, int mouseX, int mouseY) {
@@ -270,8 +225,14 @@ public class ApexTitleScreen extends Screen {
       int cy = Math.round(h * 0.024F);
       Draw.roundedRect(g, cx, cy, cw, ch, 4, CARD);
       Draw.roundedBorder(g, cx, cy, cw, ch, 4, ROW_BORDER);
-      // the head, then the name and the state, then the three small buttons
-      Draw.roundedRect(g, cx + 4, cy + 4, ch - 8, ch - 8, 3, 0xFF3B6E3F);
+      // the avatar slot: a plain green square with nothing in it read as a dead box, so
+      // it carries the account's first letter. An offline account has no skin head to
+      // draw, and a monogram says which account this is at a glance.
+      int box = ch - 8;
+      Draw.roundedRect(g, cx + 4, cy + 4, box, box, 3, 0xFF3B6E3F);
+      String initial = this.playerName().isEmpty() ? "?" : this.playerName().substring(0, 1).toUpperCase();
+      Draw.textRaw(g, this.font, initial, cx + 4 + (box - this.font.width(initial)) / 2,
+         cy + 4 + (box - this.font.lineHeight) / 2, 0xFFEFFBF3);
       // the player's own name is not ours to translate, and a name is never a missing string
       Draw.textRaw(g, this.font, Draw.truncate(this.font, this.playerName(), cw - 60), cx + ch, cy + 5, TEXT);
       Draw.text(g, this.font, this.online() ? "Online" : "Offline", cx + ch, cy + 5 + this.font.lineHeight, this.online() ? GREEN_BRIGHT : TEXT_DIM);
