@@ -144,6 +144,53 @@ public final class Strings {
       AR.put("Compact", "مضغوط");
       AR.put("Minimal", "بسيط");
 
+      // ---- batch three: the update, pause, servers and download screens ----
+      AR.put("APEX UPDATE", "تحديث أبيكس");
+      AR.put("Checking for updates...", "بنتشيك على التحديثات...");
+      AR.put("Apex Client is on the newest build.", "أبيكس على أحدث نسخة.");
+      AR.put("No download needed", "مش محتاج تنزيل");
+      AR.put("Ready to Download", "جاهز للتنزيل");
+      AR.put("Release Notes", "ملاحظات الإصدار");
+      AR.put("Release notes are in the box above", "ملاحظات الإصدار في الصندوق اللي فوق");
+      AR.put("Remind Me Later", "فكّرني بعدين");
+      AR.put("Restart after update", "هيعيد التشغيل بعد التحديث");
+      AR.put("Update Now", "حدّث دلوقتي");
+      AR.put("Re-check", "شيّك تاني");
+      AR.put("not published", "مش منشور");
+      AR.put(" (Recommended)", " (مستحسن)");
+      AR.put("Opened the download page in your browser", "فتحت صفحة التنزيل في المتصفح");
+      AR.put("No download source published yet", "مفيش مصدر تنزيل منشور لسه");
+
+      AR.put("APEX CLIENT SETTINGS", "إعدادات أبيكس");
+      AR.put("BACK TO GAME", "رجوع للعبة");
+      AR.put("DISCONNECT / QUIT TO TITLE", "خروج للقائمة");
+      AR.put("OPTIONS...", "الإعدادات...");
+      AR.put("STATISTICS", "الإحصائيات");
+      AR.put("ADVANCEMENTS", "الإنجازات");
+      AR.put("OPEN TO LAN", "افتح على LAN");
+      AR.put("LAN world", "عالم LAN");
+      AR.put("LAN sharing", "المشاركة على LAN");
+      AR.put("Already shared on the LAN", "متشارك على LAN بالفعل");
+      AR.put("Connected to Server", "متصل بسيرفر");
+      AR.put("Connected to Singleplayer World", "متصل بعالم فردي");
+      AR.put("Could not publish on ports 25565-25570", "مقدرتش أنشر على البورتات 25565-25570");
+
+      AR.put("APEX SERVERS & REALMS", "سيرفرات وريلمز أبيكس");
+      AR.put("BACK", "رجوع");
+      AR.put("No servers saved yet - add one in MULTIPLAYER and it appears here.",
+             "مفيش سيرفرات محفوظة لسه، ضيف واحد من اللعب الجماعي وهيبان هنا.");
+
+      AR.put("DOWNLOAD MODS", "نزّل مودات");
+      AR.put("INSTALLED", "متثبت");
+      AR.put("Search Modrinth...", "ابحث في Modrinth...");
+      AR.put("Searching Modrinth...", "بيدوّر في Modrinth...");
+      AR.put("Loading Modrinth...", "بيحمّل Modrinth...");
+      AR.put("No connection to Modrinth. The rest of the menu still works.",
+             "مفيش اتصال بـ Modrinth. باقي القائمة شغالة عادي.");
+      AR.put("Getting the mod ready", "بيجهّز المود");
+      AR.put("You will be back in your world in a moment", "هترجع لعالمك في لحظة");
+
+
 
       AR.put("glow", "لمعة");
       AR.put("controls", "التحكم");
@@ -161,12 +208,44 @@ public final class Strings {
    }
 
    /** The Arabic for a whole string, or the string itself when it is not ours to translate. */
+
+   /**
+    * Lines the screens build at runtime - a version number, a mod name - cannot be looked
+    * up whole. These prefixes are matched instead, so the fixed part is Arabic and the
+    * thing appended to it (a version, a name) is left exactly as it came.
+    */
+   private static final Map<String, String> PRE = new HashMap<>();
+
+   static {
+      PRE.put("New Version: v", "النسخة الجديدة: v");
+      PRE.put("Current Version: v", "النسخة الحالية: v");
+      PRE.put("This build: v", "النسخة اللي عندك: v");
+      PRE.put("WHAT'S NEW IN v", "الجديد في v");
+      PRE.put("New Update Available! (v", "فيه تحديث جديد! (v");
+      PRE.put("Release size: ", "حجم التنزيل: ");
+      PRE.put("Nothing found for ", "مفيش نتايج لـ ");
+      PRE.put("Installing ", "بيثبّت ");
+      PRE.put(" is already installed", " متثبت بالفعل");
+      PRE.put("LAN failed: ", "LAN فشلت: ");
+      PRE.put("The server list could not be read: ", "مقدرتش أقرا قائمة السيرفرات: ");
+      PRE.put("Could not open a browser - download: ", "مقدرتش أفتح المتصفح، نزّل من: ");
+      PRE.put("Apex Client v", "أبيكس v");
+   }
+
    public static String tr(String en) {
       if (en == null || !arabic()) {
          return en;
       }
       String hit = AR.get(en);
-      return hit != null ? hit : en;
+      if (hit != null) {
+         return hit;
+      }
+      for (Map.Entry<String, String> var2 : PRE.entrySet()) {
+         if (en.startsWith(var2.getKey())) {
+            return var2.getValue() + en.substring(var2.getKey().length());
+         }
+      }
+      return en;
    }
 
    /**
