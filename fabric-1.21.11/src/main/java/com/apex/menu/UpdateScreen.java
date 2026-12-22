@@ -176,8 +176,11 @@ public class UpdateScreen extends Screen {
       Draw.text(var1, this.font, var10 ? "Ready to Download" : "No download needed", this.bx, var31, -10720670);
       int var33 = this.bw - 104;
       Draw.roundedRect(var1, this.bx, var31 + 12, var33, 6, 3, 872415231);
-      float var26 = var10 ? 0.0F : 1.0F;
-      if (var26 > 0.0F) {
+      // the bar is a download that is happening. With nothing to download it used to be
+      // drawn full green next to "No download needed", which reads as a finished download
+      // that never happened - a full bar at zero, the same class as the memory bar.
+      float var26 = var10 ? 0.0F : 0.0F;
+      if (var10 && var26 > 0.0F) {
          Draw.roundedRect(var1, this.bx, var31 + 12, Math.max(2, Math.round(var33 * var26)), 6, 3, Theme.ACCENT);
       }
 
