@@ -68,9 +68,11 @@ public class ApexButton extends AbstractWidget {
 
       Minecraft var12 = Minecraft.getInstance();
       int var13 = this.style == ApexButton.Style.PRIMARY ? -851978 : Theme.mix(-4602178, -1, this.hover);
-      if (var14 > 0.35F) {
-         Draw.textCentered(var1, var12.font, this.getMessage().getString(), var5 + var7 / 2, var6 + (var8 - 8) / 2, Theme.withAlpha(var13, var14));
-      }
+      // The label is drawn every frame and only its alpha fades. A threshold here
+      // ("draw only once the fade passes 0.35") leaves a button with no words on it
+      // for the whole fade, and on a machine running at three frames a second that
+      // is seconds, not milliseconds - the player sees an empty button, not a fade.
+      Draw.textCentered(var1, var12.font, this.getMessage().getString(), var5 + var7 / 2, var6 + (var8 - 8) / 2, Theme.withAlpha(var13, var14));
    }
 
    @Override
