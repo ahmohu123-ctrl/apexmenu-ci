@@ -125,6 +125,19 @@ public final class VerifyHook {
             if (firstTryMs == 0L) {
                firstTryMs = now;
             }
+            // A load the launcher already asked for (quickPlay) puts a loading overlay up
+            // while it works. Entering a world from here at the same time locked the same
+            // session.lock twice in one JVM - OverlappingFileLockException - and neither
+            // load finished, so the client sat on the title screen and a capture job that
+            // waited for a world waited forever. While an overlay is up, wait for it.
+            if (var0.getOverlay() != null) {
+               if (now - lastSayMs > 5000L) {
+                  lastSayMs = now;
+                  System.out.println("[apex-verify] stage 0: a world load is already running (overlay="
+                     + var0.getOverlay().getClass().getSimpleName() + "), waiting");
+               }
+               return;
+            }
             if (attempts < 5 && now - lastTryMs > 4000L) {
                lastTryMs = now;
                attempts++;
