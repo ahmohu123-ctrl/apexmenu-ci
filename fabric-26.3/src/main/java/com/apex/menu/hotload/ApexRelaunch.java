@@ -95,9 +95,9 @@ public final class ApexRelaunch {
          // worse than a mod that has to be picked up from Play
          client.execute(() -> {
             if (client.player != null) {
-               client.player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+               client.player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                   "The mod is installed, but your world could not be saved, so the game stayed open. "
-                  + "Save and quit yourself, then open the game again from Play."), false);
+                  + "Save and quit yourself, then open the game again from Play."));
             }
          });
       }
