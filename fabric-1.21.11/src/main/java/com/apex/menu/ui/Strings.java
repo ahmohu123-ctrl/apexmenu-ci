@@ -153,7 +153,7 @@ public final class Strings {
       AR.put("Release Notes", "ملاحظات الإصدار");
       AR.put("Release notes are in the box above", "ملاحظات الإصدار في الصندوق اللي فوق");
       AR.put("Remind Me Later", "فكّرني بعدين");
-      AR.put("Restart after update", "هيعيد التشغيل بعد التحديث");
+      AR.put("Restart after update", "إعادة التشغيل بعد التحديث");
       AR.put("Update Now", "حدّث دلوقتي");
       AR.put("Re-check", "شيّك تاني");
       AR.put("not published", "مش منشور");
@@ -163,11 +163,11 @@ public final class Strings {
 
       AR.put("APEX CLIENT SETTINGS", "إعدادات أبيكس");
       AR.put("BACK TO GAME", "رجوع للعبة");
-      AR.put("DISCONNECT / QUIT TO TITLE", "خروج للقائمة");
+      AR.put("DISCONNECT / QUIT TO TITLE", "قطع الاتصال / خروج للقائمة");
       AR.put("OPTIONS...", "الإعدادات...");
       AR.put("STATISTICS", "الإحصائيات");
       AR.put("ADVANCEMENTS", "الإنجازات");
-      AR.put("OPEN TO LAN", "افتح على LAN");
+      AR.put("OPEN TO LAN", "افتح للشبكة المحلية (LAN)");
       AR.put("LAN world", "عالم LAN");
       AR.put("LAN sharing", "المشاركة على LAN");
       AR.put("Already shared on the LAN", "متشارك على LAN بالفعل");
