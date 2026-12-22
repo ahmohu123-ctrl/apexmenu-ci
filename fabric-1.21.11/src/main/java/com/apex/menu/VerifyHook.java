@@ -146,8 +146,6 @@ public final class VerifyHook {
                stage = 1;
             }
             return;
-
-            return;
          }
 
          Path var1 = var0.gameDirectory.toPath().resolve("apex-next");
