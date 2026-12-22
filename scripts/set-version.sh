@@ -8,6 +8,14 @@ cd "$(dirname "$0")/.."
 VER=$(tr -d ' \n\r' < version.txt)
 [ -n "$VER" ] || { echo "::error::version.txt is empty"; exit 1; }
 
+# What this build is made of, recorded before anything is stamped: the commit it
+# came from and whether the working copy was clean when it started. The file goes
+# into every jar, so a release can refuse a jar that does not carry the commit it
+# claims instead of trusting the filename.
+COMMIT=$(git rev-parse HEAD 2>/dev/null || echo unknown)
+if [ -n "$(git status --porcelain 2>/dev/null)" ]; then DIRTY=true; else DIRTY=false; fi
+echo "build is commit $COMMIT, working copy dirty=$DIRTY"
+
 for tree in fabric-* forge-* neoforge-*; do
   [ -d "$tree" ] || continue
   # the Minecraft version this tree is built against: fabric-26.4.1 -> 26.4.1
@@ -22,6 +30,10 @@ for tree in fabric-* forge-* neoforge-*; do
   mt2="$tree/src/main/resources/META-INF/neoforge.mods.toml"
   [ -f "$mt2" ] && sed -i -E "s/^version=\"[^\"]*\"/version=\"$VER\"/" "$mt2"
 
+  res="$tree/src/main/resources"
+  if [ -d "$res" ]; then
+    printf 'version=%s\nminecraft=%s\ncommit=%s\ndirty=%s\n' "$VER" "$MCVER" "$COMMIT" "$DIRTY" > "$res/apex-build.properties"
+  fi
   g="$tree/build.gradle"
   [ -f "$g" ] && sed -i -E "s/^version = '[^']*'/version = '$VER'/" "$g"
 

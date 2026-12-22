@@ -9,3 +9,5 @@ installer-*.jar.log
 # python bytecode: a cache is not source
 __pycache__/
 *.pyc
+# written into every jar by scripts/set-version.sh: the commit the build came from
+**/src/main/resources/apex-build.properties
