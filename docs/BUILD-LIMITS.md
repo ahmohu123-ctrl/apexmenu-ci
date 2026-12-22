@@ -74,3 +74,12 @@ one level down, in the local gradle files of three trees:
 
 Rule that follows: do not judge a loader tree by a local `gradle build`. The CI path
 is the one that produces a release, and its version comes from the matrix.
+
+## The three trees with no local gradle build
+
+`fabric-26.1.2`, `fabric-26.3` and `forge-26.3` have no `build.gradle` by design.
+Their local gradle files compiled against Minecraft 26.4.1 while the trees are named
+26.1.2 and 26.3, so a local build produced a wrong-version jar under a good name.
+They were deleted rather than annotated. Releases for these trees come from CI
+through the runtime path (`build.yml` -> `runtime-loader.py` + `build-loader.sh`).
+Anyone who needs a local build generates a correct one; nobody inherits a wrong one.
