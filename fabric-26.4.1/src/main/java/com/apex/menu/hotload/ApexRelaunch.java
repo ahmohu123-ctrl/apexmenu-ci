@@ -52,16 +52,38 @@ public final class ApexRelaunch {
       client.stop();
    }
 
-   /** The folder name of the open singleplayer world, or empty when there is none. */
+   /**
+    * The folder name of the open singleplayer world, or empty when there is none.
+    *
+    * <p>The level id is asked for first: the world path can come back as the game
+    * directory itself, and a relaunch pointed at "." opens nothing. Whatever comes
+    * out has to look like a folder name - no separators, no dots-only - or it is
+    * treated as "no world" rather than written into a request the launcher cannot
+    * honour.
+    */
    public static String currentWorld(Minecraft client) {
       try {
          MinecraftServer server = client.getSingleplayerServer();
          if (server == null) {
             return "";
          }
-         Path root = server.getWorldPath(LevelResource.ROOT);
-         Path name = root == null ? null : root.getFileName();
-         return name == null ? "" : name.toString();
+         String id = "";
+         try {
+            id = server.storageSource.getLevelId();
+         } catch (Throwable ignored) {
+            id = "";
+         }
+         if (id.isEmpty()) {
+            Path root = server.getWorldPath(LevelResource.ROOT);
+            Path name = root == null ? null : root.getFileName();
+            id = name == null ? "" : name.toString();
+         }
+         id = id.trim();
+         if (id.isEmpty() || id.equals(".") || id.equals("..") || id.indexOf('/') >= 0 || id.indexOf('\\') >= 0) {
+            System.out.println("[apex-relaunch] the open world has no usable folder name ('" + id + "')");
+            return "";
+         }
+         return id;
       } catch (Throwable t) {
          return "";
       }
