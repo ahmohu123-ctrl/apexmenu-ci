@@ -9,7 +9,8 @@
     "client": [
       "com.apex.menu.ApexMenu",
       "com.apex.menu.hotload.ApexHotLoadProbe",
-      "com.apex.menu.hotload.ApexRelaunchProbe"
+      "com.apex.menu.hotload.ApexRelaunchProbe",
+      "com.apex.menu.hud.HudProbe"
     ]
   },
   "depends": {

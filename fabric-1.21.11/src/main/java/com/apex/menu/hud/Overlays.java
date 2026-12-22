@@ -56,24 +56,25 @@ public final class Overlays {
          int var4 = var0.guiHeight();
          int var5 = Math.max(50, Math.min(150, cfg().num("keys.size", 100)));
          boolean var6 = cfg().bool("keys.background", true) && cfg().bool("hud.background", true);
-         int var7 = 6;
+         // each block has its own place, set in the HUD editor; the defaults are where
+         // they always were, so a config from before the editor still looks the same
          if (cfg().bool("hud.fps", true)) {
-            var7 = drawFps(var0, var2, 6, var7, cfg().str("hud.fpsstyle", "Boxed"), var6) + 4;
+            drawFps(var0, var2, cfg().num("hud.fps.x", 6), cfg().num("hud.fps.y", 6), cfg().str("hud.fpsstyle", "Boxed"), var6);
          }
 
          if (cfg().bool("hud.ping", false)) {
-            var7 = drawPing(var0, var2, 6, var7, var6) + 4;
+            drawPing(var0, var2, cfg().num("hud.ping.x", 6), cfg().num("hud.ping.y", 24), var6);
          }
 
          if (cfg().bool("hud.coords", false)) {
-            var7 = drawCoords(var0, var2, 6, var7, var6, var1) + 4;
+            drawCoords(var0, var2, cfg().num("hud.coords.x", 6), cfg().num("hud.coords.y", 42), var6, var1);
          }
 
          if (cfg().bool("hud.keystrokes", true) && cfg().bool("keys.show", true)) {
             int var8 = Math.round(18 * var5 / 100.0F);
             byte var9 = 2;
             int var10 = var8 * 2 + var9;
-            drawKeystrokes(var0, var1, var2, 6, var4 - var10 - 6, var8, var9, var6);
+            drawKeystrokes(var0, var1, var2, cfg().num("hud.keys.x", 6), cfg().num("hud.keys.y", var4 - var10 - 6), var8, var9, var6);
          }
       }
    }
