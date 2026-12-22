@@ -39,6 +39,31 @@ public final class ApexRelaunch {
       }
    }
 
+   /**
+    * Hands the game back to the launcher: waits for the screen to finish saying what
+    * happened, writes the request, then saves and quits. One code path, so the
+    * install screen and a test hook cannot drift apart.
+    */
+   public static void handover(Minecraft client, String reason) {
+      Thread handover = new Thread(() -> {
+         try {
+            Thread.sleep(1400L);
+         } catch (InterruptedException ignored) {
+            Thread.currentThread().interrupt();
+         }
+         client.execute(() -> {
+            String world = currentWorld(client);
+            boolean written = writeRequest(client, reason);
+            System.out.println("[apex-relaunch] request written=" + written + " world='" + world + "'");
+            if (written) {
+               saveAndQuit(client);
+            }
+         });
+      }, "apex-relaunch-handover");
+      handover.setDaemon(true);
+      handover.start();
+   }
+
    /** Saves and closes the game. Only called after the request is on disk. */
    public static void saveAndQuit(Minecraft client) {
       try {

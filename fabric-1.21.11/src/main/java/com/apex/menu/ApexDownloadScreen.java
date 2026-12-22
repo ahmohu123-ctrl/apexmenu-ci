@@ -153,23 +153,7 @@ public class ApexDownloadScreen extends Screen {
                if (anyNeedsRestart) {
                   // the install is done as far as the player is concerned; the game
                   // hands itself back to the launcher, which reopens it in the world
-                  Thread handover = new Thread(() -> {
-                     try {
-                        Thread.sleep(1400L);
-                     } catch (InterruptedException ignored) {
-                        Thread.currentThread().interrupt();
-                     }
-                     Minecraft.getInstance().execute(() -> {
-                        String world = com.apex.menu.hotload.ApexRelaunch.currentWorld(Minecraft.getInstance());
-                        boolean written = com.apex.menu.hotload.ApexRelaunch.writeRequest(Minecraft.getInstance(), "finish installing a mod");
-                        System.out.println("[apex-relaunch] request written=" + written + " world='" + world + "'");
-                        if (written) {
-                           com.apex.menu.hotload.ApexRelaunch.saveAndQuit(Minecraft.getInstance());
-                        }
-                     });
-                  }, "apex-relaunch-handover");
-                  handover.setDaemon(true);
-                  handover.start();
+                  com.apex.menu.hotload.ApexRelaunch.handover(Minecraft.getInstance(), "finish installing a mod");
                }
                String var2x = said.length() > 0 ? said.toString() : (var3.isEmpty() ? "nothing to do" : String.join(", ", var3));
                this.status = var1.title + ": " + Draw.truncate(Minecraft.getInstance().font, var2x, this.pw - 40);
