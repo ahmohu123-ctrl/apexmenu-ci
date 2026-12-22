@@ -233,18 +233,53 @@ public final class Strings {
       PRE.put("Apex Client v", "أبيكس v");
    }
 
+   /** One line per missing or empty string, not one per frame. */
+   private static final java.util.Set<String> REPORTED = new java.util.HashSet<>();
+
+   private static void report(String what) {
+      try {
+         if (REPORTED.add(what)) {
+            System.out.println("[APEX I18N] " + what);
+         }
+      } catch (Throwable t) {
+         // reporting must never break a screen
+      }
+   }
+
+   private static boolean hasLetters(String s) {
+      for (int i = 0; i < s.length(); i++) {
+         char c = s.charAt(i);
+         if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')) {
+            return true;
+         }
+      }
+      return false;
+   }
+
    public static String tr(String en) {
       if (en == null || !arabic()) {
          return en;
       }
       String hit = AR.get(en);
       if (hit != null) {
-         return hit;
+         if (!hit.isEmpty()) {
+            return hit;
+         }
+         // an empty value in the table draws as a blank label, which looks like a
+         // broken screen and hides the miss: say so and fall back to the English
+         report("empty Arabic for: " + en);
+         return en;
       }
       for (Map.Entry<String, String> var2 : PRE.entrySet()) {
          if (en.startsWith(var2.getKey())) {
             return var2.getValue() + en.substring(var2.getKey().length());
          }
+      }
+      // A miss is English on the screen, never a blank. It is also named once in
+      // the log, so a screen that shipped with an untranslated string announces
+      // itself instead of leaving a button with no words on it.
+      if (!en.isEmpty() && hasLetters(en)) {
+         report("missing Arabic for: " + en);
       }
       return en;
    }
