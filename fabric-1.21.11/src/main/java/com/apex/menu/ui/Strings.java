@@ -27,7 +27,7 @@ public final class Strings {
       AR.put("PERFORMANCE", "الأداء");
       AR.put("KEYSTROKES", "المفاتيح");
       AR.put("COSMETICS", "الشكل");
-      AR.put("KEYBINDS", "الأزرار");
+      AR.put("KEYBINDS", "أزرار التحكم");
       AR.put("PROFILES", "البروفايلات");
 
       // the chrome around the list
