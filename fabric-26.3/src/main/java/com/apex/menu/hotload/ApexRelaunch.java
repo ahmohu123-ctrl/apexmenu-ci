@@ -39,17 +39,69 @@ public final class ApexRelaunch {
       }
    }
 
-   /** Saves and closes the game. Only called after the request is on disk. */
-   public static void saveAndQuit(Minecraft client) {
+   /**
+    * Saves and closes the game. Only called after the request is on disk.
+    *
+    * <p>The save is not a formality: quitting on a save that failed is how a build
+    * gets lost to install a mod. So this waits for the world to finish loading,
+    * retries a save that throws, says out loud whether it completed, and does not
+    * quit at all when it never does - the mod is installed, and the player is told
+    * to open the game again from Play instead.
+    *
+    * @return true when the world was saved and the game is closing
+    */
+   public static boolean saveAndQuit(Minecraft client) {
+      boolean saved = false;
       try {
          MinecraftServer server = client.getSingleplayerServer();
-         if (server != null) {
-            server.saveEverything(true, true, true);
+         if (server == null) {
+            // nothing to save: no world is open
+            saved = true;
+         } else {
+            // the save has to run on the server's own thread. Called from the render
+            // thread it throws - Lithium says exactly why: "ChunkStatusTracker.
+            // onChunkAccessible called on wrong thread" - and a save that throws is a
+            // save that did not happen.
+            for (int attempt = 1; attempt <= 3 && !saved; attempt++) {
+               final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+               final java.util.concurrent.atomic.AtomicReference<Throwable> failed = new java.util.concurrent.atomic.AtomicReference<>();
+               server.execute(() -> {
+                  try {
+                     server.saveEverything(true, true, true);
+                  } catch (Throwable t) {
+                     failed.set(t);
+                  } finally {
+                     done.countDown();
+                  }
+               });
+               if (!done.await(120L, java.util.concurrent.TimeUnit.SECONDS)) {
+                  System.out.println("[apex-relaunch] save attempt " + attempt + " did not finish in two minutes");
+               } else if (failed.get() == null) {
+                  saved = true;
+               } else {
+                  System.out.println("[apex-relaunch] save attempt " + attempt + " failed: " + failed.get());
+                  Thread.sleep(1500L);
+               }
+            }
          }
       } catch (Throwable t) {
          System.out.println("[apex-relaunch] save before quit failed: " + t);
       }
-      client.stop();
+      System.out.println("[apex-relaunch] save complete=" + saved);
+      if (saved) {
+         client.stop();
+      } else if (client.player != null) {
+         // the world is not written, so the game stays open: an unsaved world is far
+         // worse than a mod that has to be picked up from Play
+         client.execute(() -> {
+            if (client.player != null) {
+               client.player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                  "The mod is installed, but your world could not be saved, so the game stayed open. "
+                  + "Save and quit yourself, then open the game again from Play."), false);
+            }
+         });
+      }
+      return saved;
    }
 
    /**

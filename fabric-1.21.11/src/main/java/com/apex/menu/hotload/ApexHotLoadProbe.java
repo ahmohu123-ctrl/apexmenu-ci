@@ -52,6 +52,12 @@ public final class ApexHotLoadProbe implements ClientModInitializer {
             Path jar = Path.of(Files.readString(request).trim());
             Path mods = Path.of("mods");
             ApexHotLoad.Result result = ApexHotLoad.add(jar, mods);
+            // one install, one handover: leaving the request behind would install the
+            // same jar again on the next launch and hand over a second time
+            try {
+               Files.deleteIfExists(request);
+            } catch (Throwable ignored) {
+            }
             String line = "[APEX HOTLOAD] " + result.line();
             System.out.println(line);
             client.execute(() -> {
