@@ -59,6 +59,7 @@ public final class Settings {
       switch (var0) {
          case 1:
             var1.add(toggle("hud.background", "General", "HUD Background", "Soft panel behind every overlay", "true"));
+            var1.add(action("hud.editor", "General", "Move HUD elements", "Drag the overlays with a snap grid"));
             var1.add(toggle("hud.coords", "General", "Coordinates", "Show XYZ under the overlays", "false"));
             var1.add(toggle("hud.keystrokes", "Keystrokes", "Keystrokes Mod", "WASD keys, lit while pressed", "true"));
             var1.add(drop("hud.layout", "Keystrokes", "Layout", "Key arrangement", "Default Layout", "Default Layout", "Compact", "Minimal"));

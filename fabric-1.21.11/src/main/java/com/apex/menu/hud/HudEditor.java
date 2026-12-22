@@ -58,7 +58,9 @@ public class HudEditor extends Screen {
       int w = this.width;
       int h = this.height;
       for (String id : BLOCKS) {
-         int bw = "keys".equals(id) ? 60 : 70;
+         String label = Lang.block(id);
+         // the box is as wide as its own shaped text: a fixed width clipped "البينج"
+         int bw = Math.max("keys".equals(id) ? 60 : 46, this.font.width(label) + 12);
          int bh = "keys".equals(id) ? 44 : 14;
          int[] d = defaults(id, w, h);
          int x = cfg().num("hud." + id + ".x", d[0]);

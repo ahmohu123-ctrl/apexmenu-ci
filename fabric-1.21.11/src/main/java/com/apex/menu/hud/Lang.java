@@ -23,7 +23,8 @@ public final class Lang {
    }
 
    public static String t(String en, String ar) {
-      return arabic() ? ar : en;
+      // the font does not shape Arabic, so the shaped, reordered line is what goes to it
+      return arabic() ? com.apex.menu.ui.Arabic.line(ar) : en;
    }
 
    public static String block(String id) {
@@ -36,7 +37,7 @@ public final class Lang {
    }
 
    public static String off() {
-      return t(" (off)", " (مقفول)");
+      return t(" (off)", ": مقفول");
    }
 
    public static String hint(int step) {

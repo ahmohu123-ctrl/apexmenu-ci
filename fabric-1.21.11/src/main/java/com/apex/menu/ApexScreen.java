@@ -629,7 +629,9 @@ public class ApexScreen extends Screen {
    }
 
    private void runAction(Settings.Def var1) {
-      if (var1.id.equals("bind.vanilla")) {
+      if (var1.id.equals("hud.editor")) {
+         Minecraft.getInstance().setScreen(new com.apex.menu.hud.HudEditor(this));
+      } else if (var1.id.equals("bind.vanilla")) {
          Minecraft var2 = Minecraft.getInstance();
          var2.setScreen(new OptionsScreen(this, var2.options));
       } else if (var1.id.equals("prof.update")) {
