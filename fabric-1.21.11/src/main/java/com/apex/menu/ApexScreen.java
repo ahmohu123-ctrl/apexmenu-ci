@@ -353,7 +353,14 @@ public class ApexScreen extends Screen {
             // a number here has to be one the client just measured and is actually showing:
             // outside a world, or with the counter switched off, the card says nothing
             boolean varLive = Minecraft.getInstance().level != null && this.cfg().bool("hud.fps", true);
-            return "FPS: " + (varLive ? Integer.toString(Overlays.fps()) : "--");
+            if (!varLive) {
+               // nothing measured, so nothing to count: the card says so in words
+               String none = Strings.count(0, "", "", "", "");
+               return none != null ? none : "FPS: --";
+            }
+            // a counted noun in Arabic takes no article: "3 الفريمات" read as "3 the frames"
+            String counted = Strings.count(Overlays.fps(), "فريم واحد", "فريمين", "فريمات", "فريم");
+            return counted != null ? counted : "FPS: " + Overlays.fps();
          case "General":
             return "HUD";
          case "Minimap & Radar":
