@@ -61,7 +61,10 @@ public class HudEditor extends Screen {
          String label = Lang.block(id);
          // the box is as wide as its own shaped text: a fixed width clipped "البينج"
          int bw = Math.max("keys".equals(id) ? 60 : 46, Draw.width(this.font, label) + 12);
-         int bh = "keys".equals(id) ? 44 : 14;
+         // the box is as tall as its own line, not a fixed 14: a fixed height left the
+         // label sitting low in a frame that was taller than the text it held
+         int lineH = this.font.lineHeight;
+         int bh = "keys".equals(id) ? lineH * 3 + 10 : lineH + 6;
          int[] d = defaults(id, w, h);
          int x = cfg().num("hud." + id + ".x", d[0]);
          int y = cfg().num("hud." + id + ".y", d[1]);

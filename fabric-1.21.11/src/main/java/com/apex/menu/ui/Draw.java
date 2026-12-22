@@ -34,7 +34,10 @@ public final class Draw {
     * through to minecraft:default, so "Shift" and the numbers keep the game's look.
     */
    public static Component arabic(String var0) {
-      return Component.literal(var0).withStyle(Style.EMPTY.withFont(ARABIC_FONT));
+      // shaped here, once, for every screen that draws through this class: the game's font
+      // draws Arabic in isolated forms and this client already reorders an Arabic line, so
+      // the only thing missing is the joining
+      return Component.literal(Arabic.line(var0)).withStyle(Style.EMPTY.withFont(ARABIC_FONT));
    }
 
    /** Width of the line as it will actually be drawn. */
