@@ -112,7 +112,11 @@ public final class VerifyHook {
                stage = 1;
                return;
             }
-            if (var0.screen != null && var0.screen.getClass().getSimpleName().equals("TitleScreen")) {
+            // the APEX title screen replaces the vanilla one and is a Screen, not a
+            // TitleScreen, so an exact class-name check meant the hook never opened a
+            // world on this tree - and a run that never enters a world proves nothing
+            String screenName = var0.screen == null ? "" : var0.screen.getClass().getSimpleName();
+            if (var0.screen != null && screenName.contains("TitleScreen")) {
                if (!worldTried) {
                   worldTried = true;
                   enterWorld(var0);
