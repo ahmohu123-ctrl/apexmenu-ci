@@ -348,7 +348,10 @@ public class ApexScreen extends Screen {
             return this.cfg().bool("hud.keystrokes", true) ? "ON" : "OFF";
          case "FPS Counter":
          case "FPS & Ping":
-            return "FPS: " + Overlays.fps();
+            // a number here has to be one the client just measured and is actually showing:
+            // outside a world, or with the counter switched off, the card says nothing
+            boolean varLive = Minecraft.getInstance().level != null && this.cfg().bool("hud.fps", true);
+            return "FPS: " + (varLive ? Integer.toString(Overlays.fps()) : "--");
          case "General":
             return "HUD";
          case "Minimap & Radar":
