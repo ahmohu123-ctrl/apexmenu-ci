@@ -100,6 +100,24 @@ public final class ApexRelaunch {
                }
             }
          }
+         // Neither the path nor the level's own name is guaranteed to equal the folder
+         // - a generated world can be called "world" inside a folder called something
+         // else. One save on disk is unambiguous; more than one is not, and guessing
+         // would put him in the wrong world.
+         for (java.nio.file.Path saves : saveDirs) {
+            java.util.List<String> folders = new java.util.ArrayList<>();
+            try (java.util.stream.Stream<java.nio.file.Path> list = java.nio.file.Files.list(saves)) {
+               list.filter(java.nio.file.Files::isDirectory)
+                  .filter(d -> java.nio.file.Files.exists(d.resolve("level.dat")))
+                  .forEach(d -> folders.add(d.getFileName().toString()));
+            } catch (Throwable ignored) {
+               // no saves here at all
+            }
+            if (folders.size() == 1) {
+               System.out.println("[apex-relaunch] one save on disk, using it: " + folders.get(0));
+               return folders.get(0);
+            }
+         }
          System.out.println("[apex-relaunch] the open world has no folder under " + saveDirs[0] + " or "
             + saveDirs[1] + " (tried " + candidates + ")");
          return "";
