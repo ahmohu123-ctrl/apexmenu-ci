@@ -213,8 +213,11 @@ public class ApexPauseScreen extends Screen {
       int var6 = this.px + this.pw / 2;
       super.render(var1, mouseX, mouseY, partialTick);
       float ws = 1.6F;
-      String left = "APEX";
-      String right = "CLIENT";
+      // Arabic reads right to left: the word drawn on the right is read first, so the
+      // brand has to be laid out in the opposite order or it reads "Client Apex"
+      boolean ar = com.apex.menu.ui.Strings.arabic();
+      String left = ar ? "CLIENT" : "APEX";
+      String right = ar ? "APEX" : "CLIENT";
       int lw = (int)(this.font.width(left) * ws);
       int rw = (int)(this.font.width(right) * ws);
       int mark = 12;
@@ -235,8 +238,10 @@ public class ApexPauseScreen extends Screen {
       var1.pose().popMatrix();
       Draw.textCentered(var1, this.font, "v" + ApexMenu.VERSION, var6, this.py + 40, -13721408);
       Minecraft var7 = Minecraft.getInstance();
-      String var8 = "Apex Client v" + ApexMenu.VERSION + "  |  "
-         + (var7.level == null ? "Main Menu" : (var7.hasSingleplayerServer() ? "Connected to Singleplayer World" : "Connected to Server"));
+      // built from translated parts: the whole line used to be one string, so the status
+      // half stayed English no matter what the table said
+      String var8 = com.apex.menu.ui.Strings.tr("APEX") + " " + com.apex.menu.ui.Strings.tr("CLIENT") + " v" + ApexMenu.VERSION + "  |  "
+         + com.apex.menu.ui.Strings.tr(var7.level == null ? "Main Menu" : (var7.hasSingleplayerServer() ? "Connected to Singleplayer World" : "Connected to Server"));
       Draw.textCentered(var1, this.font, Draw.truncate(this.font, var8, this.pw - 24), var6, this.py + this.ph - 16, -13721408);
       if (lanStatus != null && System.currentTimeMillis() - lanStatusAt < 8000L) {
          Draw.textCentered(var1, this.font, Draw.truncate(this.font, lanStatus, this.pw - 24), var6, this.py + this.ph - 30,

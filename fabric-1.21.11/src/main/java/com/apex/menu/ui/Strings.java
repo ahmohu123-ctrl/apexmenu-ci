@@ -32,6 +32,7 @@ public final class Strings {
 
       // the chrome around the list
       AR.put("APEX", "أبيكس");
+      AR.put("CLIENT", "كلاينت");
       AR.put("CLIENT SETTINGS", "إعدادات الكلاينت");
       AR.put("UPDATE", "تحديث");
       AR.put("Search mods...", "ابحث عن مود...");
@@ -163,11 +164,11 @@ public final class Strings {
 
       AR.put("APEX CLIENT SETTINGS", "إعدادات أبيكس");
       AR.put("BACK TO GAME", "رجوع للعبة");
-      AR.put("DISCONNECT / QUIT TO TITLE", "قطع الاتصال / خروج للقائمة");
-      AR.put("OPTIONS...", "الإعدادات...");
+      AR.put("DISCONNECT / QUIT TO TITLE", "قطع الاتصال أو الخروج للقائمة");
+      AR.put("OPTIONS...", "الإعدادات");
       AR.put("STATISTICS", "الإحصائيات");
       AR.put("ADVANCEMENTS", "الإنجازات");
-      AR.put("OPEN TO LAN", "افتح للشبكة المحلية (LAN)");
+      AR.put("OPEN TO LAN", "افتح للشبكة المحلية");
       AR.put("LAN world", "عالم LAN");
       AR.put("LAN sharing", "المشاركة على LAN");
       AR.put("Already shared on the LAN", "متشارك على LAN بالفعل");
