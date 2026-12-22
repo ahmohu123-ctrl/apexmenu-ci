@@ -67,6 +67,7 @@ jobs:
           for i in $(seq 1 400); do
             if grep -qa "request written=true" "$LOG"; then WROTE=$(date +%s%3N); break; fi
             if grep -qa "request written=false" "$LOG"; then echo "::error::the request was not written"; break; fi
+            if grep -qa "apex-verify\] FAILED no world" "$LOG"; then echo "::error::the client never entered a world - the hook said so"; break; fi
             sleep 2
           done
           # the game quits by itself after the request; wait for that exit
@@ -78,7 +79,7 @@ jobs:
           kill $CPID $XPID 2>/dev/null || true
           if [ -z "$WROTE" ]; then
             echo "::error::no handover happened - see the log"
-            grep -aE "apex-verify|apex-relaunch-probe|Setting user|advancements|Exception" "$LOG" | head -20 || true
+            grep -aE "apex-verify|apex-relaunch-probe|Setting user|advancements|Exception" "$LOG" | head -25 || true
             tail -30 "$LOG"; exit 1
           fi
           CLIENT=$(grep -a "Setting user" "$LOG" | head -1 | grep -oaE '^\[[0-9]{2}:[0-9]{2}:[0-9]{2}\]' | tr -d '[]')

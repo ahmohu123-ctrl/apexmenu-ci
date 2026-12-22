@@ -23,6 +23,11 @@ public final class VerifyHook {
    private static final boolean ENABLED = Boolean.getBoolean("apexmenu.verify");
    private static boolean started;
    private static boolean worldTried;
+   private static int attempts;
+   private static long lastTryMs;
+   private static long lastSayMs;
+   private static long firstTryMs;
+   private static final long startedMs = System.currentTimeMillis();
    private static int stage;
 
    private VerifyHook() {
@@ -102,36 +107,45 @@ public final class VerifyHook {
             // level still null, so this used to return here on every tick and the hook sat
             // on stage 0 for the whole run. Advance on the world itself, not on the attempt.
             if (var0.level != null) {
-               if (worldTried) {
-                  System.out.println("[apex-verify] stage 0: the world finished loading, continuing over terrain");
-               } else {
-                  worldTried = true;
-                  System.out.println("[apex-verify] stage 0: already in a world, continuing over terrain");
-               }
-
+               System.out.println("[apex-verify] stage 0: in a world after " + (System.currentTimeMillis() - startedMs)
+                  + "ms, continuing over terrain");
                stage = 1;
                return;
             }
             // the APEX title screen replaces the vanilla one and is a Screen, not a
             // TitleScreen, so an exact class-name check meant the hook never opened a
             // world on this tree - and a run that never enters a world proves nothing
-            String screenName = var0.screen == null ? "" : var0.screen.getClass().getSimpleName();
-            if (var0.screen != null && screenName.contains("TitleScreen")) {
-               if (!worldTried) {
-                  worldTried = true;
-                  enterWorld(var0);
-                  return;
-               }
-
-               if (var0.level != null) {
-                  System.out.println("[apex-verify] stage 0: in a world, continuing over terrain");
-               } else {
-                  System.out.println("[apex-verify] stage 0: no world, continuing on the title screen");
-               }
-
-               stage = 1;
+            // This used to wait for a screen whose class name was exactly TitleScreen.
+            // On this tree the title screen is ours, and when it is not the current
+            // screen at all the hook waited forever and printed nothing - which is how
+            // a run that never entered a world still looked like one. It now says what
+            // it sees, tries anyway, retries a few times, and fails out loud.
+            String screenName = var0.screen == null ? "none" : var0.screen.getClass().getSimpleName();
+            long now = System.currentTimeMillis();
+            if (firstTryMs == 0L) {
+               firstTryMs = now;
+            }
+            if (attempts < 5 && now - lastTryMs > 4000L) {
+               lastTryMs = now;
+               attempts++;
+               worldTried = true;
+               System.out.println("[apex-verify] stage 0: trying to enter a world (attempt " + attempts
+                  + ", screen=" + screenName + ", overlay="
+                  + (var0.getOverlay() == null ? "none" : var0.getOverlay().getClass().getSimpleName()) + ")");
+               enterWorld(var0);
                return;
             }
+            if (now - lastSayMs > 5000L) {
+               lastSayMs = now;
+               System.out.println("[apex-verify] stage 0: still no world (screen=" + screenName
+                  + ", attempts=" + attempts + ", " + (now - startedMs) + "ms in)");
+            }
+            if (attempts >= 5 && now - firstTryMs > 90000L) {
+               System.out.println("[apex-verify] FAILED no world after " + attempts + " attempts and "
+                  + (now - startedMs) + "ms; screen=" + screenName);
+               stage = 1;
+            }
+            return;
 
             return;
          }
