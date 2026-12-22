@@ -55,11 +55,10 @@ public final class ApexRelaunch {
    /**
     * The folder name of the open singleplayer world, or empty when there is none.
     *
-    * <p>The level id is asked for first: the world path can come back as the game
-    * directory itself, and a relaunch pointed at "." opens nothing. Whatever comes
-    * out has to look like a folder name - no separators, no dots-only - or it is
-    * treated as "no world" rather than written into a request the launcher cannot
-    * honour.
+    * <p>The world path alone is not enough: it can come back as the game directory
+    * itself, and a relaunch pointed at "." opens nothing. So a candidate is only
+    * accepted when it names a real save under saves/, and the level's own name is
+    * tried as a second candidate. Anything else is "no world", said out loud.
     */
    public static String currentWorld(Minecraft client) {
       try {
@@ -67,23 +66,34 @@ public final class ApexRelaunch {
          if (server == null) {
             return "";
          }
-         String id = "";
+         java.nio.file.Path saves = client.gameDirectory.toPath().resolve("saves");
+         java.util.List<String> candidates = new java.util.ArrayList<>();
          try {
-            id = server.storageSource.getLevelId();
+            java.nio.file.Path root = server.getWorldPath(LevelResource.ROOT);
+            java.nio.file.Path name = root == null ? null : root.getFileName();
+            if (name != null) {
+               candidates.add(name.toString());
+            }
          } catch (Throwable ignored) {
-            id = "";
+            // the path is one way to know; the level's name is the other
          }
-         if (id.isEmpty()) {
-            Path root = server.getWorldPath(LevelResource.ROOT);
-            Path name = root == null ? null : root.getFileName();
-            id = name == null ? "" : name.toString();
+         try {
+            candidates.add(String.valueOf(server.getWorldData().getLevelName()));
+         } catch (Throwable ignored) {
+            // neither is required; an empty list means no world
          }
-         id = id.trim();
-         if (id.isEmpty() || id.equals(".") || id.equals("..") || id.indexOf('/') >= 0 || id.indexOf('\\') >= 0) {
-            System.out.println("[apex-relaunch] the open world has no usable folder name ('" + id + "')");
-            return "";
+         for (String candidate : candidates) {
+            String id = candidate == null ? "" : candidate.trim();
+            if (id.isEmpty() || id.equals(".") || id.equals("..")
+               || id.indexOf('/') >= 0 || id.indexOf('\\') >= 0) {
+               continue;
+            }
+            if (java.nio.file.Files.isDirectory(saves.resolve(id))) {
+               return id;
+            }
          }
-         return id;
+         System.out.println("[apex-relaunch] the open world has no folder under " + saves + " (tried " + candidates + ")");
+         return "";
       } catch (Throwable t) {
          return "";
       }
