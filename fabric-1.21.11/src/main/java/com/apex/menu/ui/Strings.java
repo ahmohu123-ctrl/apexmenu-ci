@@ -78,6 +78,73 @@ public final class Strings {
       AR.put("chunks", "تشانك");
       AR.put("shadows", "ظلال");
       AR.put("flat", "مسطح");
+
+      // ---- batch two: the settings rows themselves, label and the line under it ----
+      // HUD overlays
+      AR.put("HUD Background", "خلفية العناصر");
+      AR.put("Soft panel behind every overlay", "لوحة خفيفة ورا كل عنصر");
+      AR.put("Move HUD elements", "حرّك العناصر");
+      AR.put("Drag the overlays with a snap grid", "اسحب العناصر، وبتتثبت على شبكة");
+      AR.put("Coordinates", "الإحداثيات");
+      AR.put("Show XYZ under the overlays", "بتعرض XYZ تحت العناصر");
+      AR.put("Keystrokes Mod", "مود المفاتيح");
+      AR.put("WASD keys, lit while pressed", "أزرار WASD بتنوّر لما تضغطها");
+      AR.put("Ping Counter", "عداد البينج");
+      AR.put("Server latency in ms", "تأخير السيرفر بالمللي");
+      AR.put("Live frames per second", "عدد الفريمات في الثانية");
+      AR.put("Keystrokes Overlay", "عنصر المفاتيح");
+      AR.put("Master switch for the overlay", "المفتاح الرئيسي للعنصر");
+      AR.put("Key Background", "خلفية المفاتيح");
+      AR.put("Draw a panel behind the keys", "لوحة ورا أزرار المفاتيح");
+      AR.put("Key Size", "حجم المفاتيح");
+      AR.put("Scale of the key boxes", "كبر مربعات المفاتيح");
+      AR.put("Sprint Key", "زر الجري");
+      AR.put("Show the sprint key", "بتعرض زر الجري");
+
+      // performance
+      AR.put("FPS Limit", "حد الفريمات");
+      AR.put("Caps the frame rate", "بيحد أعلى عدد فريمات");
+      AR.put("Render Distance", "مسافة الرندر");
+      AR.put("Chunks drawn around you", "عدد الشانكات حواليك");
+      AR.put("Entity Shadows", "ظل الكائنات");
+      AR.put("Shadow under each entity", "ظل تحت كل كائن");
+      AR.put("View Bobbing", "اهتزاز الكاميرا");
+      AR.put("Camera bob while walking", "الكاميرا بتهتز وانت ماشي");
+      AR.put("APEX Animations", "حركة أبيكس");
+      AR.put("Motion inside APEX screens", "الحركة جوه شاشات أبيكس");
+
+      // cosmetics
+      AR.put("Corner Radius", "انحناء الأطراف");
+      AR.put("Roundness of panels and rows", "قد إيه الأطراف مدوّرة");
+      AR.put("Panel Opacity", "شفافية اللوحات");
+      AR.put("Darkness of the glass panels", "غُمق لوحات الزجاج");
+      AR.put("Glow Effects", "توهج");
+      AR.put("Soft glow on active elements", "توهج خفيف على العناصر الشغالة");
+      AR.put("Menu Blur", "تمويه القائمة");
+      AR.put("Blur the world behind the menu", "بيموّه العالم ورا القائمة");
+
+      // vanilla and profiles
+      AR.put("Minecraft Controls...", "تحكم ماينكرافت...");
+      AR.put("Open the vanilla controls screen", "بيفتح شاشة التحكم الأصلية");
+      AR.put("Vanilla Pause Menu", "قائمة الإيقاف الأصلية");
+      AR.put("Use Minecraft's own pause screen, with APEX CLIENT SETTINGS inside it",
+             "بتستخدم شاشة الإيقاف بتاعة ماينكرافت، و APEX CLIENT SETTINGS جواها");
+      AR.put("Check for Updates", "تشييك على التحديثات");
+      AR.put("Open the APEX update screen", "بيفتح شاشة تحديث أبيكس");
+      AR.put("Save Current Settings", "احفظ الإعدادات الحالية");
+      AR.put("Store this setup as a profile", "بيحفظ الإعدادات دي كبروفايل");
+
+      // the row controls and the values they cycle through
+      AR.put("OPEN", "افتح");
+      AR.put("Key arrangement", "ترتيب المفاتيح");
+      AR.put("How the counter is drawn", "شكل عداد الفريمات");
+      AR.put("Style", "النوع");
+      AR.put("Boxed", "بإطار");
+      AR.put("Plain", "من غير إطار");
+      AR.put("Compact", "مضغوط");
+      AR.put("Minimal", "بسيط");
+
+
       AR.put("glow", "لمعة");
       AR.put("controls", "التحكم");
       AR.put("unknown", "مش معروف");
