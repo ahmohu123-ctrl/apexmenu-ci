@@ -60,7 +60,7 @@ public class HudEditor extends Screen {
       for (String id : BLOCKS) {
          String label = Lang.block(id);
          // the box is as wide as its own shaped text: a fixed width clipped "البينج"
-         int bw = Math.max("keys".equals(id) ? 60 : 46, this.font.width(label) + 12);
+         int bw = Math.max("keys".equals(id) ? 60 : 46, Draw.width(this.font, label) + 12);
          int bh = "keys".equals(id) ? 44 : 14;
          int[] d = defaults(id, w, h);
          int x = cfg().num("hud." + id + ".x", d[0]);
@@ -112,18 +112,18 @@ public class HudEditor extends Screen {
          Draw.roundedRect(g, p[0], p[1], s[0], s[1], 4, fill);
          Draw.roundedBorder(g, p[0], p[1], s[0], s[1], 4, line);
          String label = Lang.block(id) + (on ? "" : Lang.off());
-         g.drawString(this.font, label, p[0] + 4, p[1] + 3, on ? 0xffe8e8ee : 0xff9a9aa4);
+         Draw.text(g, this.font, label, p[0] + 4, p[1] + 3, on ? 0xffe8e8ee : 0xff9a9aa4);
          if (held) {
             // Latin letters around the numbers: an Arabic screen otherwise renders the
             // pair backwards, and the mark that fixes that has no glyph in this font and
             // drew a box. "X 104  Y 56" reads the same in both languages.
             String at = "X " + p[0] + "  Y " + p[1];
-            g.drawString(this.font, at, p[0], p[1] - 10, Theme.ACCENT);
+            Draw.text(g, this.font, at, p[0], p[1] - 10, Theme.ACCENT);
          }
       }
 
       String hint = Lang.hint(STEP);
-      g.drawString(this.font, hint, 8, this.height - 14, 0xffb8b8c2);
+      Draw.text(g, this.font, hint, 8, this.height - 14, 0xffb8b8c2);
       super.render(g, mouseX, mouseY, partialTick);
    }
 

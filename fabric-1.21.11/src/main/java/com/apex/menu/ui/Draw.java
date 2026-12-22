@@ -2,9 +2,44 @@ package com.apex.menu.ui;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.chat.Style;
+import net.minecraft.resources.Identifier;
 
 public final class Draw {
    private Draw() {
+   }
+
+   /** The mod's own font: Arabic in the interface's face, everything else from vanilla. */
+   public static final FontDescription ARABIC_FONT =
+         new FontDescription.Resource(Identifier.fromNamespaceAndPath("apexmenu", "arabic"));
+
+   /** True when the line holds a character the game's default font cannot draw. */
+   public static boolean hasArabic(String var0) {
+      if (var0 == null) {
+         return false;
+      }
+      for (int var1 = 0; var1 < var0.length(); var1++) {
+         char var2 = var0.charAt(var1);
+         if ((var2 >= '\u0600' && var2 <= '\u06ff') || (var2 >= '\ufe70' && var2 <= '\ufeff')) {
+            return true;
+         }
+      }
+      return false;
+   }
+
+   /**
+    * The line as a component in the mod's font. Latin, digits and punctuation fall
+    * through to minecraft:default, so "Shift" and the numbers keep the game's look.
+    */
+   public static Component arabic(String var0) {
+      return Component.literal(var0).withStyle(Style.EMPTY.withFont(ARABIC_FONT));
+   }
+
+   /** Width of the line as it will actually be drawn. */
+   public static int width(Font var0, String var1) {
+      return hasArabic(var1) ? var0.width(arabic(var1)) : var0.width(var1);
    }
 
    public static void roundedRect(GuiGraphics var0, int var1, int var2, int var3, int var4, int var5, int var6) {
@@ -125,14 +160,18 @@ public final class Draw {
    }
 
    public static void text(GuiGraphics var0, Font var1, String var2, int var3, int var4, int var5) {
-      var0.drawString(var1, var2, var3, var4, var5);
+      if (hasArabic(var2)) {
+         var0.drawString(var1, arabic(var2), var3, var4, var5);
+      } else {
+         var0.drawString(var1, var2, var3, var4, var5);
+      }
    }
 
    public static void textCentered(GuiGraphics var0, Font var1, String var2, int var3, int var4, int var5) {
-      var0.drawString(var1, var2, var3 - var1.width(var2) / 2, var4, var5);
+      var0.drawString(var1, hasArabic(var2) ? arabic(var2) : Component.literal(var2), var3 - width(var1, var2) / 2, var4, var5);
    }
 
    public static void textRight(GuiGraphics var0, Font var1, String var2, int var3, int var4, int var5) {
-      var0.drawString(var1, var2, var3 - var1.width(var2), var4, var5);
+      var0.drawString(var1, hasArabic(var2) ? arabic(var2) : Component.literal(var2), var3 - width(var1, var2), var4, var5);
    }
 }
