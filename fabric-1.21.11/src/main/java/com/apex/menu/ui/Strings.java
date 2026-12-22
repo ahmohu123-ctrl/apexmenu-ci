@@ -212,6 +212,14 @@ public final class Strings {
       AR.put("A new version of Apex Client is ready to download and install.", "فيه نسخة جديدة من أبيكس كلينت جاهزة تتنزّل وتتثبت.");
       AR.put("Apex Client is on the newest build.", "أبيكس كلينت على آخر نسخة.");
       AR.put("Release notes are in the box above", "ملاحظات الإصدار في الصندوق اللي فوق");
+      AR.put("Modded Client Menu", "قائمة أبيكس");
+      AR.put("Online", "متصل");
+      AR.put("Offline", "مش متصل");
+      AR.put("PRESS A KEY", "اضغط زرار");
+      AR.put("Saved and applied", "اتحفظ واتطبق");
+      AR.put("Could not save the settings file - the log has the reason", "مقدرتش أحفظ ملف الإعدادات، والسبب في اللوج");
+      AR.put("APEX MENU", "قائمة أبيكس");
+      AR.put("MODS  |  HUD", "المودات  |  عناصر الشاشة");
       AR.put("glow", "لمعة");
       AR.put("controls", "التحكم");
       AR.put("unknown", "مش معروف");
@@ -251,6 +259,7 @@ public final class Strings {
       PRE.put("The server list could not be read: ", "مقدرتش أقرا قائمة السيرفرات: ");
       PRE.put("Could not open a browser - download: ", "مقدرتش أفتح المتصفح، نزّل من: ");
       PRE.put("Apex Client v", "أبيكس v");
+      PRE.put("APEX CLIENT  v", "أبيكس كلينت  v");
    }
 
    /** One line per missing or empty string, not one per frame. */

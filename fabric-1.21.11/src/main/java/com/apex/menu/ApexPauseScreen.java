@@ -224,6 +224,7 @@ public class ApexPauseScreen extends Screen {
                if (want.equals("servers")) mc0.setScreen(new ApexServersScreen(this));
                else if (want.equals("downloads")) mc0.setScreen(new ApexDownloadScreen(this));
                else if (want.equals("update")) mc0.setScreen(new UpdateScreen(this));
+               else if (want.equals("title")) mc0.setScreen(new ApexTitleScreen());
             });
          }
       }
