@@ -2,7 +2,15 @@ plugins {
     id 'fabric-loom' version '1.20.2'
     id 'java'
 }
-version = '1.7.4'
+// one product, one number: the launcher release version is passed in
+// (-PapexVersion=1.7.26) and lands in the jar as a resource. The in-game string reads
+// it at runtime, so nobody types a version number into the source.
+version = (findProperty('apexVersion') ?: '1.7.4')
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('apexmenu-version.txt') { expand(version: project.version) }
+}
 group = 'com.apex'
 base { archivesName = 'apexmenu-1.21.11' }
 repositories {
