@@ -109,8 +109,11 @@ public class UpdateScreen extends Screen {
       Draw.roundedBorder(var1, this.px, this.py, this.pw, this.ph, 9, -14339541);
       Draw.roundedRectGradient(var1, this.px + 1, this.py + 1, this.pw - 2, 34, 8, -267109845, -234220528);
       Draw.triangle(var1, this.px + 16, this.py + 11, 14, Theme.ACCENT);
-      Draw.text(var1, this.font, "APEX", this.px + 28, this.py + 14, -1379860);
-      Draw.text(var1, this.font, "CLIENT", this.px + 30 + this.font.width("APEX "), this.py + 14, -7891572);
+      // Arabic reads from the right, so the brand is laid out in the opposite order
+      // or it reads "Client Apex" - the same fix the pause screen needed
+      boolean ar = com.apex.menu.ui.Strings.arabic();
+      Draw.text(var1, this.font, ar ? "CLIENT" : "APEX", this.px + 28, this.py + 14, -1379860);
+      Draw.text(var1, this.font, ar ? "APEX" : "CLIENT", this.px + 30 + this.font.width("APEX "), this.py + 14, -7891572);
       this.downloadIcon(var1, this.px + this.pw - 30, this.py + 11);
       var1.fill(this.px + 1, this.py + 34, this.px + this.pw - 1, this.py + 35, Theme.withAlpha(-14339541, 0.9F));
       ApexUpdater.Info var9 = this.info;
@@ -134,7 +137,10 @@ public class UpdateScreen extends Screen {
       Draw.text(
          var1, this.font, "New Version: v" + var11 + (var10 ? " (Recommended)" : ""), this.bx + var14 + 22, this.py + 72, var10 ? Theme.ACCENT : -10720670
       );
-      Draw.text(var1, this.font, "Release size: " + (var9 != null && !var9.size.isEmpty() ? var9.size : "not published"), this.bx, this.py + 84, -10720670);
+      // built from two translated parts: the whole line used to go through the table
+      // once, so the prefix matched and the tail ("not published") stayed English
+      String sizeText = var9 != null && !var9.size.isEmpty() ? var9.size : com.apex.menu.ui.Strings.tr("not published");
+      Draw.text(var1, this.font, "Release size: " + sizeText, this.bx, this.py + 84, -10720670);
       int var15 = this.py + 96;
       int var16 = this.ph - (var15 - this.py) - 60;
       Draw.roundedRect(var1, this.bx, var15, this.bw, var16, 5, 1712329745);

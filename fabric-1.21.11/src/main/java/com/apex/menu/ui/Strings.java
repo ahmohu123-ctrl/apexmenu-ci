@@ -193,6 +193,25 @@ public final class Strings {
 
 
 
+      AR.put("Seven tabs: MODS, HUD, PERFORMANCE, KEYS, COSMETICS, BINDS, PROFILES",
+            "سبع تبويبات: المودات، عناصر الشاشة، الأداء، المفاتيح، الشكل، أزرار التحكم، البروفايلات");
+      AR.put("Sidebar groups with icons and live values", "مجموعات في الشريط الجانبي بأيقونات وقيم بتتغير");
+      AR.put("Real toggles, dropdowns and draggable sliders", "مفاتيح تشغيل وقوائم وشرائط بتتسحب");
+      AR.put("Settings saved to config/apexmenu.json instantly", "الإعدادات بتتحفظ في config/apexmenu.json على طول");
+      AR.put("PERFORMANCE drives vanilla FPS cap, distance, particles", "الأداء بيتحكم في حد الفريمات والمسافة والبارتكلز");
+      AR.put("Keystrokes: layout, key size, background", "المفاتيح: الترتيب، حجم الزرار، الخلفية");
+      AR.put("Profile snapshots you can save and reload", "نسخ من البروفايل تحفظها وترجعها");
+      AR.put("Update screen with changelog and update check", "شاشة تحديث فيها الجديد وفحص التحديث");
+      AR.put("No update feed is configured for this build - showing the installed build.",
+            "مفيش مصدر تحديثات متظبط في النسخة دي، فبوريك النسخة اللي متثبتة.");
+      AR.put("not published", "مش منشور لسه");
+      AR.put("Remind Me Later", "فكّرني بعدين");
+      AR.put("Release Notes", "ملاحظات الإصدار");
+      AR.put("Update Now", "حدّث دلوقتي");
+      AR.put("Checking for updates...", "بيشيّك على التحديثات...");
+      AR.put("A new version of Apex Client is ready to download and install.", "فيه نسخة جديدة من أبيكس كلينت جاهزة تتنزّل وتتثبت.");
+      AR.put("Apex Client is on the newest build.", "أبيكس كلينت على آخر نسخة.");
+      AR.put("Release notes are in the box above", "ملاحظات الإصدار في الصندوق اللي فوق");
       AR.put("glow", "لمعة");
       AR.put("controls", "التحكم");
       AR.put("unknown", "مش معروف");
@@ -221,6 +240,7 @@ public final class Strings {
       PRE.put("New Version: v", "النسخة الجديدة: v");
       PRE.put("Current Version: v", "النسخة الحالية: v");
       PRE.put("This build: v", "النسخة اللي عندك: v");
+      PRE.put("You're up to date (v", "إنت على آخر نسخة (v");
       PRE.put("WHAT'S NEW IN v", "الجديد في v");
       PRE.put("New Update Available! (v", "فيه تحديث جديد! (v");
       PRE.put("Release size: ", "حجم التنزيل: ");
