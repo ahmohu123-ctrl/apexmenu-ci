@@ -2,6 +2,7 @@ package com.apex.menu;
 
 import com.apex.menu.hud.Overlays;
 import com.apex.menu.ui.Draw;
+import com.apex.menu.ui.Strings;
 import com.apex.menu.ui.Ease;
 import com.apex.menu.ui.Sfx;
 import com.apex.menu.ui.Theme;
@@ -203,12 +204,12 @@ public class ApexScreen extends Screen {
       Draw.roundedRect(var1, var3 + 1, this.py + 8, 9, 9, 4, Theme.withAlpha(-11214726, 0.16F * var20 * var2));
       Draw.triangle(var1, var3 + 5, this.py + 11, 13, Theme.withAlpha(Theme.ACCENT, 0.72F + 0.28F * var20));
       Draw.text(var1, this.font, "APEX", var3 + 17, this.py + 14, -1379860);
-      Draw.text(var1, this.font, "CLIENT SETTINGS", var3 + 19 + this.font.width("APEX "), this.py + 14, -7891572);
+      Draw.text(var1, this.font, "CLIENT SETTINGS", var3 + 19 + Draw.width(this.font, "APEX "), this.py + 14, -7891572);
       int var4 = this.px + this.pw - 14;
       String var5 = "v" + ApexMenu.VERSION;
       Draw.textRight(var1, this.font, var5, var4, this.py + 14, -10720670);
-      int var6 = this.font.width("UPDATE") + 12;
-      int var7 = var4 - this.font.width(var5) - 10 - var6;
+      int var6 = Draw.width(this.font, "UPDATE") + 12;
+      int var7 = var4 - Draw.width(this.font, var5) - 10 - var6;
       int var8 = this.py + 10;
       boolean var9 = this.isHover(var7, var8, var6, 14);
       float var10 = Ease.approach(this.anim.getOrDefault("upd", 0.0F), var9 ? 1.0F : 0.0F, 0.016F, 0.15F);
@@ -229,7 +230,7 @@ public class ApexScreen extends Screen {
       int var4 = 0;
 
       for (String var8 : Settings.TABS) {
-         var4 += this.font.width(var8);
+         var4 += Draw.width(this.font, var8);
       }
 
       int var17 = Settings.TABS.length;
@@ -247,7 +248,7 @@ public class ApexScreen extends Screen {
 
       for (int var11 = 0; var11 < var17; var11++) {
          String var12 = Settings.TABS[var11];
-         int var13 = (int)(this.font.width(var12) * var19);
+         int var13 = (int)(Draw.width(this.font, var12) * var19);
          boolean var14 = this.tab == var11;
          float var15 = Ease.approach(
             this.anim.getOrDefault("th" + var11, 0.0F), !var14 && !this.isHover(var9 - 3, var10 - 4, var13 + 6, 16) ? 0.0F : 1.0F, var2, 0.15F
@@ -316,7 +317,8 @@ public class ApexScreen extends Screen {
                }
             }
 
-            return var4 + " active";
+            String var20 = Strings.activeLine(var4);
+            return var20 != null ? var20 : var4 + " active";
          case "Keystrokes":
          case "Keystrokes (WASD)":
             return this.cfg().bool("hud.keystrokes", true) ? "ON" : "OFF";
@@ -349,7 +351,8 @@ public class ApexScreen extends Screen {
          case "Vanilla":
             return "controls";
          case "Profiles":
-            return this.profiles.size() + " saved";
+            String var20b = Strings.savedLine(this.profiles.size());
+            return var20b != null ? var20b : this.profiles.size() + " saved";
          default:
             return "";
       }
@@ -669,7 +672,7 @@ public class ApexScreen extends Screen {
       String var9 = this.query.isEmpty() ? "Search mods..." : this.query;
       Draw.text(var1, this.font, Draw.truncate(this.font, var9, var7 - 16), var5 + 7, var6 + 5, this.query.isEmpty() ? -10720670 : -1379860);
       if (this.searchFocused && (var2 - this.caretNanos) / 500000000L % 2L == 0L) {
-         int var10 = this.query.isEmpty() ? 0 : this.font.width(this.query);
+         int var10 = this.query.isEmpty() ? 0 : Draw.width(this.font, this.query);
          var1.fill(var5 + 7 + var10, var6 + 4, var5 + 8 + var10, var6 + 14, Theme.ACCENT);
       }
 
@@ -687,7 +690,11 @@ public class ApexScreen extends Screen {
          }
       }
 
-      Draw.text(var1, this.font, var21.size() + (var21.size() == 1 ? " mod  -  " : " mods  -  ") + var11 + " disabled", var5 + 1, var6 + 23, -10720670);
+      String var21line = Strings.modsLine(var21.size(), var11);
+      if (var21line == null) {
+         var21line = var21.size() + (var21.size() == 1 ? " mod  -  " : " mods  -  ") + var11 + " disabled";
+      }
+      Draw.text(var1, this.font, var21line, var5 + 1, var6 + 23, -10720670);
       int var22 = var6 + 34;
       int var23 = this.panelY + this.panelH - var22 - 26;
       byte var14 = 24;

@@ -42,7 +42,8 @@ public final class Draw {
 
    /** Width of the line as it will actually be drawn. */
    public static int width(Font var0, String var1) {
-      return hasArabic(var1) ? var0.width(arabic(var1)) : var0.width(var1);
+      String var2 = Strings.tr(var1);
+      return hasArabic(var2) ? var0.width(arabic(var2)) : var0.width(var2);
    }
 
    public static void roundedRect(GuiGraphics var0, int var1, int var2, int var3, int var4, int var5, int var6) {
@@ -163,6 +164,7 @@ public final class Draw {
    }
 
    public static void text(GuiGraphics var0, Font var1, String var2, int var3, int var4, int var5) {
+      var2 = Strings.tr(var2);
       if (hasArabic(var2)) {
          var0.drawString(var1, arabic(var2), var3, var4, var5);
       } else {
@@ -171,10 +173,12 @@ public final class Draw {
    }
 
    public static void textCentered(GuiGraphics var0, Font var1, String var2, int var3, int var4, int var5) {
-      var0.drawString(var1, hasArabic(var2) ? arabic(var2) : Component.literal(var2), var3 - width(var1, var2) / 2, var4, var5);
+      String var6 = Strings.tr(var2);
+      var0.drawString(var1, hasArabic(var6) ? arabic(var6) : Component.literal(var6), var3 - width(var1, var6) / 2, var4, var5);
    }
 
    public static void textRight(GuiGraphics var0, Font var1, String var2, int var3, int var4, int var5) {
-      var0.drawString(var1, hasArabic(var2) ? arabic(var2) : Component.literal(var2), var3 - width(var1, var2), var4, var5);
+      String var6 = Strings.tr(var2);
+      var0.drawString(var1, hasArabic(var6) ? arabic(var6) : Component.literal(var6), var3 - width(var1, var6), var4, var5);
    }
 }
