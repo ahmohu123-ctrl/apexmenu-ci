@@ -66,7 +66,13 @@ public final class ApexRelaunch {
          if (server == null) {
             return "";
          }
-         java.nio.file.Path saves = client.gameDirectory.toPath().resolve("saves");
+         // the game directory is not always the one holding saves/: a development
+         // client keeps them one level down, and the launcher's own install keeps them
+         // at the root. Both are checked, and the first that really holds the world wins.
+         java.nio.file.Path[] saveDirs = new java.nio.file.Path[] {
+            client.gameDirectory.toPath().resolve("saves"),
+            client.gameDirectory.toPath().resolve("run").resolve("saves")
+         };
          java.util.List<String> candidates = new java.util.ArrayList<>();
          try {
             java.nio.file.Path root = server.getWorldPath(LevelResource.ROOT);
@@ -88,11 +94,14 @@ public final class ApexRelaunch {
                || id.indexOf('/') >= 0 || id.indexOf('\\') >= 0) {
                continue;
             }
-            if (java.nio.file.Files.isDirectory(saves.resolve(id))) {
-               return id;
+            for (java.nio.file.Path saves : saveDirs) {
+               if (java.nio.file.Files.isDirectory(saves.resolve(id))) {
+                  return id;
+               }
             }
          }
-         System.out.println("[apex-relaunch] the open world has no folder under " + saves + " (tried " + candidates + ")");
+         System.out.println("[apex-relaunch] the open world has no folder under " + saveDirs[0] + " or "
+            + saveDirs[1] + " (tried " + candidates + ")");
          return "";
       } catch (Throwable t) {
          return "";
