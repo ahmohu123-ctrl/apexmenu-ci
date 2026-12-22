@@ -102,12 +102,26 @@ public class ApexScreen extends Screen {
    }
 
    private void computeLayout() {
-      float var0s = Math.min(1.0F, Math.min((this.width - 24.0F) / 690.0F, (this.height - 16.0F - 44.0F) / 336.0F));
-      this.uiScale = var0s;
-      this.pw = 690;
-      this.ph = 336;
-      this.px = (int)((this.width / var0s - 690.0F) / 2.0F);
-      this.py = (int)((this.height / var0s - 336.0F) / 2.0F);
+      // The panel is laid out in the pixels it occupies, not in a design space that is
+      // then scaled: text rasterised at 690/1280 of its size and scaled up again is a
+      // smear no font survives. The panel takes the room the window has, up to the size
+      // the layout was drawn for, and only a window too small for even the compact
+      // layout falls back to scaling the whole thing.
+      float var0s = 1.0F;
+      int varW = Math.min(690, this.width - 24);
+      int varH = Math.min(336, this.height - 16 - 44);
+      if (varW >= 380 && varH >= 170) {
+         this.uiScale = 1.0F;
+         this.pw = varW;
+         this.ph = varH;
+      } else {
+         var0s = Math.min(1.0F, Math.min((this.width - 24.0F) / 690.0F, (this.height - 16.0F - 44.0F) / 336.0F));
+         this.uiScale = var0s;
+         this.pw = 690;
+         this.ph = 336;
+      }
+      this.px = (int)((this.width / var0s - this.pw) / 2.0F);
+      this.py = (int)((this.height / var0s - this.ph) / 2.0F);
       this.compact = this.ph < 250 || this.pw < 420;
       this.contentY = this.py + (this.compact ? 60 : 66);
       this.contentH = this.ph - (this.contentY - this.py) - (this.compact ? 26 : 32);

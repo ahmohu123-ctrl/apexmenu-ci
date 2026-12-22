@@ -34,13 +34,13 @@ public final class Strings {
       AR.put("APEX", "أبيكس");
       AR.put("CLIENT SETTINGS", "إعدادات الكلاينت");
       AR.put("UPDATE", "تحديث");
-      AR.put("Search mods...", "دوّر على مود...");
+      AR.put("Search mods...", "ابحث عن مود...");
       AR.put("Download mods", "نزّل مودات");
       AR.put("Open mods folder", "افتح فولدر المودات");
       AR.put("BACK TO MENU", "رجوع للقائمة");
       AR.put("SHIFT & APPLY", "Shift وتطبيق");
       AR.put("SAVE & APPLY", "حفظ وتطبيق");
-      AR.put("Reset to Default", "رجّع الافتراضي");
+      AR.put("Reset to Default", "رجوع للافتراضي");
       AR.put("Download mods", "نزّل مودات");
       AR.put("Open mods Folder", "افتح فولدر المودات");
       AR.put("SOON", "قريب");
