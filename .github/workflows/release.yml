@@ -1,0 +1,77 @@
+name: release
+# Publishes a release from the artifacts of the build run for the tagged commit, and
+# from nothing else. A release made by hand can skip every check in this repo, so the
+# one path that publishes runs the same gate: the jars must say they are this commit's
+# build, this version, from a clean copy, and there must be one for every loader row.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'tag to publish, e.g. v1.7.6'
+        required: true
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: the tag, the version file and this commit have to agree
+        id: tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          case "$TAG" in v*) ;; *) echo "::error::'$TAG' is not a version tag (v1.7.6)"; exit 1;; esac
+          VER=$(tr -d ' \n\r' < version.txt)
+          if [ "${TAG#v}" != "$VER" ]; then
+            echo "::error::$TAG, but version.txt says $VER - the tag is not this source's version"; exit 1
+          fi
+          COMMIT=$(git rev-list -n1 "$TAG")
+          if [ "$COMMIT" != "$(git rev-parse HEAD)" ]; then
+            echo "::error::$TAG points at $COMMIT, the checkout is $(git rev-parse HEAD)"; exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "commit=$COMMIT" >> "$GITHUB_OUTPUT"
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+      - name: find the successful build run for this commit
+        id: build
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          COMMIT='${{ steps.tag.outputs.commit }}'
+          RUN=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/runs?head_sha=$COMMIT&status=success&per_page=1" \
+            --jq '.workflow_runs[0].id // empty')
+          if [ -z "$RUN" ]; then
+            echo "::error::no successful build run for $COMMIT - there are no artifacts of this commit to publish, and building here would publish a jar nobody gated"
+            exit 1
+          fi
+          echo "run=$RUN" >> "$GITHUB_OUTPUT"
+          echo "publishing the artifacts of build run $RUN"
+      - name: download exactly that run's artifacts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh run download '${{ steps.build.outputs.run }}' --repo "$GITHUB_REPOSITORY" --dir dist
+          mkdir -p /tmp/release-jars
+          find dist -name '*.jar' -print -exec cp {} /tmp/release-jars/ \;
+      - name: the gate
+        run: EXPECT_ALL=1 bash scripts/release-check.sh /tmp/release-jars '${{ steps.tag.outputs.commit }}'
+      - name: publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release create '${{ steps.tag.outputs.tag }}' \
+            --repo "$GITHUB_REPOSITORY" \
+            --title '${{ steps.tag.outputs.version }}' \
+            --generate-notes \
+            /tmp/release-jars/*.jar
