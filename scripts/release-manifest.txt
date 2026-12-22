@@ -1,0 +1,20 @@
+# What a release ships, one jar per line, $VER replaced with version.txt.
+# This is the list the release gate holds a release to. A tree that exists but is
+# not built anywhere is not on it: fabric-1.20.1 and forge-1.20.1 exist in this repo
+# and no workflow builds them, so they are not shipped and the gate does not ask for
+# them. If those rows should ship, add them to build.yml and to this list together.
+apexmenu-1.21.1-$VER.jar
+apexmenu-1.21.1-forge-$VER.jar
+apexmenu-1.21.1-neoforge-$VER.jar
+apexmenu-1.21.11-$VER.jar
+apexmenu-1.21.11-forge-$VER.jar
+apexmenu-1.21.11-neoforge-$VER.jar
+apexmenu-26.1.2-$VER.jar
+apexmenu-26.1.2-forge-$VER.jar
+apexmenu-26.1.2-neoforge-$VER.jar
+apexmenu-26.3-$VER.jar
+apexmenu-26.3-forge-$VER.jar
+apexmenu-26.3-neoforge-$VER.jar
+apexmenu-26.4.1-$VER.jar
+apexmenu-26.4.1-forge-$VER.jar
+apexmenu-26.4.1-neoforge-$VER.jar

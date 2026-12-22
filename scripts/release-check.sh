@@ -41,22 +41,22 @@ for jar in "${jars[@]}"; do
   [ "$fail" = 0 ] && echo "ok $name: version $jver, commit $jcommit, clean"
 done
 
-# With EXPECT_ALL=1 the check also requires one jar per tree in the repo, named the
-# way the product names it: a release that quietly ships 13 of 15 rows is the same
-# wrong artifact as one that ships an old jar.
+# With EXPECT_ALL=1 the check also requires every jar on scripts/release-manifest.txt:
+# a release that quietly ships 13 of 15 rows is the same wrong artifact as one that
+# ships an old jar.
 if [ "${EXPECT_ALL:-0}" = "1" ]; then
-  for tree in fabric-* forge-* neoforge-*; do
-    [ -d "$tree" ] || continue
-    mcver="${tree#*-}"
-    case "$tree" in
-      fabric-*)   want="apexmenu-$mcver-$VER.jar" ;;
-      forge-*)    want="apexmenu-$mcver-forge-$VER.jar" ;;
-      neoforge-*) want="apexmenu-$mcver-neoforge-$VER.jar" ;;
-    esac
-    if [ ! -f "$DIR/$want" ]; then
-      echo "::error::$want is missing from $DIR - this release would ship without the $tree row"; fail=1
-    fi
-  done
+  MANIFEST="scripts/release-manifest.txt"
+  if [ ! -f "$MANIFEST" ]; then
+    echo "::error::$MANIFEST is missing, so the check cannot say what a release ships"; fail=1
+  else
+    while IFS= read -r line; do
+      case "$line" in ''|'#'*) continue ;; esac
+      want=$(printf '%s' "$line" | sed "s/\$VER/$VER/g")
+      if [ ! -f "$DIR/$want" ]; then
+        echo "::error::$want is on the release manifest and missing from $DIR"; fail=1
+      fi
+    done < "$MANIFEST"
+  fi
 fi
 
 [ "$fail" = 0 ] || { echo "::error::the release was refused - the jars above are not this commit's build"; exit 1; }
