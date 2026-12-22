@@ -20,6 +20,7 @@ public class ApexPauseScreen extends Screen {
    // the capture harness runs the shipped jar with -Dapexmenu.verify=true;
    // no player sets it. The dumps it reads are otherwise debug-only.
    private static final boolean VERIFY = Boolean.getBoolean("apexmenu.verify");
+   private boolean redirected;
    private long openNanos;
    private boolean closing;
    private long closeNanos;
@@ -210,6 +211,22 @@ public class ApexPauseScreen extends Screen {
       var1.pose().translate(var3, var4);
       var1.pose().scale(var5, var5);
       var1.pose().translate(-var3, -var4);
+      // The capture harness can open one of the other screens directly instead of
+      // clicking through to it: -Dapexmenu.screen=servers|downloads|update. Only the
+      // harness sets it (apexmenu.verify is already on in that mode), so a shipped
+      // client never takes this branch.
+      if (VERIFY) {
+         String want = System.getProperty("apexmenu.screen");
+         if (want != null && !want.isEmpty() && !this.redirected) {
+            this.redirected = true;
+            net.minecraft.client.Minecraft mc0 = net.minecraft.client.Minecraft.getInstance();
+            mc0.execute(() -> {
+               if (want.equals("servers")) mc0.setScreen(new ApexServersScreen(this));
+               else if (want.equals("downloads")) mc0.setScreen(new ApexDownloadScreen(this));
+               else if (want.equals("update")) mc0.setScreen(new UpdateScreen(this));
+            });
+         }
+      }
       int var6 = this.px + this.pw / 2;
       super.render(var1, mouseX, mouseY, partialTick);
       float ws = 1.6F;

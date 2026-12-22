@@ -20,6 +20,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 
 public class UpdateScreen extends Screen {
+
+   private boolean stamped;
    private final Screen parent;
    private ApexUpdater.Info info;
    private boolean loading = true;
@@ -80,6 +82,11 @@ public class UpdateScreen extends Screen {
 
    @Override
    public void render(GuiGraphics var1, int mouseX, int mouseY, float partialTick) {
+      if (!this.stamped) {
+         this.stamped = true;
+         // the capture harness reads this to tie a frame to the jar it came from
+         System.out.println("[APEX LAYOUT] screen=update build=" + com.apex.menu.ApexMenu.BUILD);
+      }
       long var2 = System.nanoTime();
       float var4 = this.lastNanos == 0L ? 0.016F : Math.min(0.05F, (float)(var2 - this.lastNanos) / 1.0E9F);
       this.lastNanos = var2;
@@ -108,8 +115,8 @@ public class UpdateScreen extends Screen {
       var1.fill(this.px + 1, this.py + 34, this.px + this.pw - 1, this.py + 35, Theme.withAlpha(-14339541, 0.9F));
       ApexUpdater.Info var9 = this.info;
       boolean var10 = var9 != null && (var9.newer || ApexMenu.config.bool("update.preview", false));
-      String var11 = var10 ? (var9.version.equals("1.1.0") ? "1.2.0" : var9.version) : "1.1.0";
-      String var12 = var10 ? "New Update Available! (v" + var11 + ")" : "You're up to date (v1.1.0)";
+      String var11 = var10 ? (var9.version.equals(ApexMenu.VERSION) ? "1.2.0" : var9.version) : ApexMenu.VERSION;
+      String var12 = var10 ? "New Update Available! (v" + var11 + ")" : "You're up to date (v" + ApexMenu.VERSION + ")";
       Draw.text(var1, this.font, Draw.truncate(this.font, var12, this.bw - 4), this.bx, this.py + 44, -1379860);
       String var13 = this.loading
          ? "Checking for updates..."
@@ -119,8 +126,9 @@ public class UpdateScreen extends Screen {
                : (var9 != null && !var9.error.isEmpty() ? var9.error + " - showing the installed build." : "Apex Client is on the newest build.")
          );
       Draw.text(var1, this.font, Draw.truncate(this.font, var13, this.bw - 4), this.bx, this.py + 58, -7891572);
-      Draw.text(var1, this.font, "Current Version: v1.1.0", this.bx, this.py + 72, -10720670);
-      int var14 = this.font.width("Current Version: v1.1.0");
+      String currentLine = "Current Version: v" + ApexMenu.VERSION;
+      Draw.text(var1, this.font, currentLine, this.bx, this.py + 72, -10720670);
+      int var14 = this.font.width(currentLine);
       var1.fill(this.bx + var14 + 8, this.py + 76, this.bx + var14 + 16, this.py + 77, -10720670);
       var1.fill(this.bx + var14 + 16, this.py + 74, this.bx + var14 + 18, this.py + 79, -10720670);
       Draw.text(
@@ -204,7 +212,7 @@ public class UpdateScreen extends Screen {
       this.button(var1, "Remind Me Later", this.px + this.pw - 12 - 100 - 8 - 86, var29, 86, 16, false, "later", this::onClose);
       this.button(var1, "Release Notes", this.px + this.pw - 12 - 100, var29, 100, 16, false, "notes", () -> {
          this.scrollTarget = 0.0F;
-         this.status = var10 ? "Release notes are in the box above" : "This build: v1.1.0";
+         this.status = var10 ? "Release notes are in the box above" : "This build: v" + ApexMenu.VERSION;
       });
       if (!this.status.isEmpty()) {
          Draw.text(var1, this.font, Draw.truncate(this.font, this.status, this.bw), this.bx, var29 + 4, -10720670);

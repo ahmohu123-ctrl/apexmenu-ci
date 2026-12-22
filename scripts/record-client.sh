@@ -305,9 +305,15 @@ xdotool key Escape; sleep 2
 # layout line in the client log and retried a few pixels either side.
 click_tab() { # x  tab-name
   local x=$1 name=$2 dx
+  local before
   for dx in 0 -10 10 -20 20 -30 30; do
+    # only lines written after this click count. The whole log holds the line the
+    # screen printed when it first opened, so grepping all of it let the last tab
+    # pass on a line printed before any click - a check that answered a question
+    # nobody asked.
+    before=$(wc -l < /tmp/client.log 2>/dev/null || echo 0)
     click_ui $(( x + dx )) $TAB_Y; sleep 1
-    if grep -q "tab=[0-9](.*$name" /tmp/client.log 2>/dev/null; then
+    if tail -n +$(( before + 1 )) /tmp/client.log 2>/dev/null | grep -q "tab=[0-9](.*$name"; then
       echo "tab $name reached at x=$(( x + dx ))"
       return 0
     fi

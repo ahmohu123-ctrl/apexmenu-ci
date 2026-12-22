@@ -19,6 +19,8 @@ import net.minecraft.network.chat.Component;
  * so nothing here is a second copy of the truth.
  */
 public class ApexServersScreen extends Screen {
+
+   private boolean stamped;
    private final Screen parent;
    private final List<ServerData> servers = new ArrayList<ServerData>();
    private final List<int[]> boxes = new ArrayList<int[]>();
@@ -57,6 +59,11 @@ public class ApexServersScreen extends Screen {
 
    @Override
    public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
+      if (!this.stamped) {
+         this.stamped = true;
+         // the capture harness reads this to tie a frame to the jar it came from
+         System.out.println("[APEX LAYOUT] screen=servers build=" + com.apex.menu.ApexMenu.BUILD);
+      }
       g.fill(0, 0, this.width, this.height, 0xE0101014);
       Draw.textCentered(g, this.font, "APEX SERVERS & REALMS", this.width / 2, Math.round(this.height * 0.16F), 0xFFE8E8EE);
       if (this.servers.isEmpty()) {

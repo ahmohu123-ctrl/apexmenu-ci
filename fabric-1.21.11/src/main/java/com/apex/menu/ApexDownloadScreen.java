@@ -24,6 +24,8 @@ import net.minecraft.network.chat.Component;
  * matching build is never shown. Nothing here touches the network except api.modrinth.com.
  */
 public class ApexDownloadScreen extends Screen {
+
+   private boolean stamped;
    private final Screen parent;
    private final long openNanos = System.nanoTime();
    private String query = "";
@@ -190,6 +192,11 @@ public class ApexDownloadScreen extends Screen {
 
    @Override
    public void render(GuiGraphics var1, int var2, int var3, float var4) {
+      if (!this.stamped) {
+         this.stamped = true;
+         // the capture harness reads this to tie a frame to the jar it came from
+         System.out.println("[APEX LAYOUT] screen=downloads build=" + com.apex.menu.ApexMenu.BUILD);
+      }
       var1.pose().pushMatrix();
       var1.pose().scale(this.uiScale, this.uiScale);
       this.bgPainted = false;
