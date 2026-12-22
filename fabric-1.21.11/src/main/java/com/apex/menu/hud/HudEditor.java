@@ -109,15 +109,18 @@ public class HudEditor extends Screen {
          int line = held ? Theme.ACCENT : (on ? 0xff8a8a96 : 0xff4a4a52);
          Draw.roundedRect(g, p[0], p[1], s[0], s[1], 4, fill);
          Draw.roundedBorder(g, p[0], p[1], s[0], s[1], 4, line);
-         String label = id + (on ? "" : " (off)");
+         String label = Lang.block(id) + (on ? "" : Lang.off());
          g.drawString(this.font, label, p[0] + 4, p[1] + 3, on ? 0xffe8e8ee : 0xff9a9aa4);
          if (held) {
-            String at = p[0] + ", " + p[1];
+            // Latin letters around the numbers: an Arabic screen otherwise renders the
+            // pair backwards, and the mark that fixes that has no glyph in this font and
+            // drew a box. "X 104  Y 56" reads the same in both languages.
+            String at = "X " + p[0] + "  Y " + p[1];
             g.drawString(this.font, at, p[0], p[1] - 10, Theme.ACCENT);
          }
       }
 
-      String hint = "Drag a block: it snaps to " + STEP + " px. Shift drags freely. Right click closes.";
+      String hint = Lang.hint(STEP);
       g.drawString(this.font, hint, 8, this.height - 14, 0xffb8b8c2);
       super.render(g, mouseX, mouseY, partialTick);
    }
