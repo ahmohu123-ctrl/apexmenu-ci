@@ -8,6 +8,8 @@ import net.minecraft.server.level.ParticleStatus;
 public class ApexMenu implements ClientModInitializer {
    public static final String MOD_ID = "apexmenu";
    public static final String VERSION = "1.7.4";
+   /** Build stamp: printed at screen open so a frame can be tied to the jar that drew it. */
+   public static final String BUILD = "b2026-12-22-0800";
    // APEX Client product version: the one the screens print. One place, one story.
    public static final String MC = "1.21.11";
    public static final String[] CHANGELOG = {

@@ -127,7 +127,17 @@ public class ApexScreen extends Screen {
       this.contentH = this.ph - (this.contentY - this.py) - (this.compact ? 26 : 32);
       this.sideX = this.px + 10;
       this.sideY = this.contentY;
-      this.sideW = this.compact ? 96 : 118;
+      // the sidebar sizes itself to its longest label, the way the HUD blocks do: a card
+      // that clips its own text is a card that lies about what it says. The width is taken
+      // across every tab, not just the open one, so switching tabs never shifts the panel.
+      int varNeed = 0;
+      for (int varT = 0; varT < Settings.TABS.length; varT++) {
+         for (String varG : Settings.groups(varT)) {
+            varNeed = Math.max(varNeed, Draw.width(this.font, varG));
+         }
+      }
+      this.sideW = Math.max(this.compact ? 96 : 118, Math.min(varNeed + 26, 160));
+      this.sideW = Math.min(this.sideW, Math.max(80, this.pw - 24 - 140));
       this.sideH = this.contentH;
       this.panelX = this.sideX + this.sideW + 8;
       this.panelY = this.contentY;
@@ -140,7 +150,7 @@ public class ApexScreen extends Screen {
          + " panelX=" + this.panelX + " panelW=" + this.panelW + " panelH=" + this.panelH
          + " rx=" + this.rx + " rw=" + this.rw + " compact=" + this.compact
          + " tab=" + this.tab + "(" + Settings.TABS[this.tab] + ")" + " defs=" + Settings.defs(this.tab).size() + " probeHud=" + Settings.defs(1).size()
-         + " cls=" + ApexScreen.class.getName() + " origin=" + String.valueOf(ApexScreen.class.getResource("/com/apex/menu/ApexScreen.class")));
+         + " build=" + ApexMenu.BUILD + " cls=" + ApexScreen.class.getName() + " origin=" + String.valueOf(ApexScreen.class.getResource("/com/apex/menu/ApexScreen.class")));
    }
 
    @Override
@@ -816,16 +826,35 @@ public class ApexScreen extends Screen {
    private void drawFooter(GuiGraphics var1, float var2) {
       int var3 = this.py + this.ph - (this.compact ? 24 : 30);
       int var4 = this.compact ? 16 : 18;
-      int var5 = this.compact ? 84 : 100;
-      this.button(var1, "Reset to Default", this.px + 12, var3, var5 + 20, var4, false, "reset", () -> {
+      // the footer buttons are sized to the words they carry, so an Arabic label wider
+      // than its English one grows its button instead of running into the next one.
+      int varPad = this.compact ? 7 : 10;
+      int varPill = 30;
+      int varGap = 6;
+      int varResetW = Draw.width(this.font, "Reset to Default") + varPad * 2;
+      // Draw.width reports less than the shaped Arabic line actually draws, so the save
+      // button takes the larger of the measured width and a floor wide enough for the
+      // label plus its pill. The label itself is truncated to what is left.
+      int varSaveW = Math.max(Draw.width(this.font, "SAVE & APPLY") + varPad * 2 + varPill + 8, this.compact ? 104 : 118);
+      int varBackW = Draw.width(this.font, "BACK TO MENU") + varPad * 2;
+      int varRight = this.px + this.pw - 12;
+      int varBackX = varRight - varBackW;
+      int varSaveX = varBackX - varGap - varSaveW;
+      int varResetX = this.px + 12;
+      int varResetMax = varSaveX - varGap - varResetX;
+      if (ApexMenu.DEBUG || VERIFY) System.out.println("[APEX FOOTER] saveW=" + varSaveW + " labelW=" + Draw.width(this.font, "SAVE & APPLY") + " resetW=" + varResetW + " backW=" + varBackW + " sideW=" + this.sideW);
+      if (varResetW > varResetMax) {
+         varResetW = Math.max(56, varResetMax);
+      }
+      this.button(var1, "Reset to Default", varResetX, var3, varResetW, var4, false, "reset", () -> {
          ApexMenu.config.values.clear();
          ApexMenu.config.save();
          ApexMenu.applyRuntimeSettings();
          ApexMenu.applyPerfSettings();
       });
-      this.button(var1, "BACK TO MENU", this.px + this.pw - 12 - var5, var3, var5, var4, false, "back", () -> Minecraft.getInstance().disconnect(new net.minecraft.client.gui.screens.TitleScreen(), false));
-      int var6 = this.px + this.pw - 12 - var5 * 2 - 6;
-      this.button(var1, "SAVE & APPLY", var6, var3, var5, var4, true, "save", () -> {
+      this.button(var1, "BACK TO MENU", varBackX, var3, varBackW, var4, false, "back", () -> Minecraft.getInstance().disconnect(new net.minecraft.client.gui.screens.TitleScreen(), false));
+      int var6 = varSaveX;
+      this.button(var1, "SAVE & APPLY", var6, var3, varSaveW, var4, true, "save", () -> {
          boolean varOk = ApexMenu.config.save();
          ApexMenu.applyRuntimeSettings();
          ApexMenu.applyPerfSettings();
@@ -841,15 +870,15 @@ public class ApexScreen extends Screen {
          Draw.textCentered(var1, this.font, this.savedOk ? "Saved and applied" : "Could not save the settings file - the log has the reason",
             this.px + this.pw / 2, var3 - 11, this.savedOk ? -14814780 : -65536);
       }
-      int var7 = 16;
-      int var8 = 10;
-      int var9 = var6 + var5 - var7 - 6;
-      int var10 = var3 + (var4 - var8) / 2;
-      Draw.roundedRect(var1, var9, var10, var7, var8, 3, -16118240);
-      Draw.textCentered(var1, this.font, "ON", var9 + var7 / 2, var10 + 1, -11214726);
    }
 
    private void button(GuiGraphics var1, String var2, int var3, int var4, int var5, int var6, boolean var7, String var8, Runnable var9) {
+      this.buttonInset(var1, var2, var3, var4, var5, var6, var7, var8, 0, var9);
+   }
+
+   /** A button whose label is centred in the space left of {@code var10} pixels: the save
+    *  button carries its ON pill there, and a centred label used to run underneath it. */
+   private void buttonInset(GuiGraphics var1, String var2, int var3, int var4, int var5, int var6, boolean var7, String var8, int varInset, Runnable var9) {
       boolean var10 = this.isHover(var3, var4, var5, var6);
       float var11 = Ease.approach(this.anim.getOrDefault("b" + var8, 0.0F), var10 ? 1.0F : 0.0F, 0.016F, 0.15F);
       this.anim.put("b" + var8, var11);
@@ -862,7 +891,14 @@ public class ApexScreen extends Screen {
          Draw.roundedBorder(var1, var3, var12, var5, var6, 4, Theme.withAlpha(-14339541, 0.9F));
       }
 
-      Draw.textCentered(var1, this.font, Draw.truncate(this.font, var2, var5 - 8), var3 + var5 / 2, var12 + (var6 - 8) / 2, var7 ? -1379860 : -7891572);
+      int varTextW = var5 - 8 - varInset;
+      if (varInset > 0) {
+         // anchored to the left edge of the space it owns, so a label can never reach the
+         // pill on the right however wide the shaped Arabic turns out to be
+         Draw.text(var1, this.font, Draw.truncate(this.font, var2, varTextW), var3 + 6, var12 + (var6 - 8) / 2, var7 ? -1379860 : -7891572);
+      } else {
+         Draw.textCentered(var1, this.font, Draw.truncate(this.font, var2, varTextW), var3 + var5 / 2, var12 + (var6 - 8) / 2, var7 ? -1379860 : -7891572);
+      }
       this.hits.add(new ApexScreen.Hit(var3, var4, var5, var6, () -> {
          this.press(var8);
          this.click();

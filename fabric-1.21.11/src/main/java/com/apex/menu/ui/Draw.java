@@ -148,14 +148,16 @@ public final class Draw {
    }
 
    public static String truncate(Font var0, String var1, int var2) {
-      if (var0.width(var1) <= var2) {
+      // measured the way the line is drawn: an Arabic label is shaped before it reaches
+      // the font, so measuring the raw string cuts it at the wrong letter.
+      if (width(var0, var1) <= var2) {
          return var1;
       } else {
          String var3 = "...";
-         int var4 = var0.width(var3);
+         int var4 = width(var0, var3);
          StringBuilder var5 = new StringBuilder();
 
-         for (int var6 = 0; var6 < var1.length() && var0.width(var5.toString() + var1.charAt(var6)) + var4 <= var2; var6++) {
+         for (int var6 = 0; var6 < var1.length() && width(var0, var5.toString() + var1.charAt(var6)) + var4 <= var2; var6++) {
             var5.append(var1.charAt(var6));
          }
 
