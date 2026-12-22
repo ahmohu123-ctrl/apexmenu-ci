@@ -15,6 +15,23 @@ MCVER="${1:?mcver}"
 GAME="${2:?game dir}"
 SAVE="$GAME/saves/apex-verify"
 
+# The version's own server needs a java that can run it: a 26.x server is class
+# file 69 (Java 25), and an older shell java fails to load it - after which this
+# script waits out its ninety tries for a world that cannot exist, and the row is
+# blamed on the mod. Ask the version, then say which java it needs.
+JAVA_BIN="${JAVA:-java}"
+JAVA_MAJOR=$("$JAVA_BIN" -version 2>&1 | awk -F'"' '/version/{split($2,a,"."); print (a[1]=="1"?a[2]:a[1]); exit}')
+case "$MCVER" in
+  26.*) NEED=25 ;;
+  1.2[1-9]*) NEED=21 ;;
+  *) NEED=17 ;;
+esac
+if [ -z "${JAVA_MAJOR:-}" ] || [ "$JAVA_MAJOR" -lt "$NEED" ] 2>/dev/null; then
+  echo "::error::a $MCVER server needs java $NEED, and '$JAVA_BIN' is ${JAVA_MAJOR:-not a java}. Point JAVA at a $NEED JDK."
+  exit 1
+fi
+echo "world generator: $JAVA_BIN (java $JAVA_MAJOR), needs $NEED for $MCVER"
+
 if [ -f "$SAVE/level.dat" ]; then
   echo "save ready: $SAVE ($(find "$SAVE" -name '*.mca' 2>/dev/null | wc -l) chunk files, $(du -sh "$SAVE" 2>/dev/null | cut -f1))"
   exit 0
@@ -40,7 +57,7 @@ printf 'level-name=world\nlevel-type=minecraft\\:flat\nlevel-seed=1\nonline-mode
 rm -f /tmp/srvin && mkfifo /tmp/srvin
 ( sleep 600 > /tmp/srvin ) &
 HOLD=$!
-( cd "$SRV" && java -Xms512M -Xmx1200M -jar server.jar nogui < /tmp/srvin > /tmp/server.log 2>&1 ) &
+( cd "$SRV" && "$JAVA_BIN" -Xms512M -Xmx1200M -jar server.jar nogui < /tmp/srvin > /tmp/server.log 2>&1 ) &
 SPID=$!
 for i in $(seq 1 90); do grep -q 'Done (' /tmp/server.log 2>/dev/null && break; sleep 2; done
 # a fresh server writes level.dat before it writes any chunk: force the spawn
