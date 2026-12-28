@@ -11,7 +11,7 @@
 set -euo pipefail
 
 MC="${MC:-1.21.11}"
-LOADER="${LOADER:-0.17.2}"
+LOADER="${LOADER:-0.17.3}"
 DIR="${1:-/tmp/real-client}"
 MODS_DIR="${MODS_DIR:-}"
 
