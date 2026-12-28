@@ -1,4 +1,4 @@
-package com.apexmenu;
+package com.apex.menu;
 
 import com.apex.menu.ui.Draw;
 import com.apex.menu.ui.Sfx;
