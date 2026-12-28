@@ -1,0 +1,70 @@
+name: capture-title-1211
+# The APEX title screen on fabric 1.21.11.
+#
+# The 26.4.1 capture never produced a frame: that client asks for Vulkan, Xvfb has no
+# VK_KHR_surface, and its OpenGL fallback answers "Couldn't find matching GLX visual",
+# so no window is ever created and there is nothing to photograph. 1.21.11 opens a
+# window in this container (its rows run in the verify job), and it carries the same
+# ApexTitleScreen, so the frame comes from there and says so on the artifact.
+on:
+  push:
+    paths:
+      - 'fabric-1.21.11/src/main/java/com/apex/menu/ApexTitleScreen.java'
+      - 'scripts/record-title.sh'
+      - '.github/workflows/capture-title-1211.yml'
+  workflow_dispatch:
+jobs:
+  title:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        scale: ['1', '2']
+    steps:
+      - uses: actions/checkout@v4
+      - name: stamp version from version.txt
+        run: bash scripts/set-version.sh
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '9.9.4'
+      - name: system deps
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/*azure* || true
+          sudo apt-get update -o Acquire::Retries=3 || true
+          sudo apt-get install -y xvfb xdotool scrot imagemagick libopenal1 libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils x11-utils openbox python3
+      - name: a launcher that goes through loom
+        run: |
+          cat > /tmp/launch-1211.sh <<'SH'
+          #!/bin/bash
+          cd "$GITHUB_WORKSPACE/fabric-1.21.11"
+          exec gradle --no-daemon runClient "$@"
+          SH
+          chmod +x /tmp/launch-1211.sh
+          cat /tmp/launch-1211.sh
+      - name: capture the title screen at guiScale ${{ matrix.scale }}
+        env:
+          APEX_W: '1920'
+          APEX_H: '1080'
+        run: |
+          bash scripts/record-title.sh /tmp/launch-1211.sh \
+            "fabric-1.21.11-g${{ matrix.scale }}" \
+            "$GITHUB_WORKSPACE/fabric-1.21.11/run" "${{ matrix.scale }}"
+      - name: what came out
+        if: always()
+        run: |
+          ls -l shots || true
+          for f in shots/*.png; do [ -f "$f" ] && identify "$f" || true; done
+          grep -a "apex-screen\|apex-verify" /tmp/client-fabric-1.21.11-g${{ matrix.scale }}.log | head -20 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: title-fabric-1.21.11-g${{ matrix.scale }}
+          path: |
+            shots/**
+            /tmp/client-fabric-1.21.11-g${{ matrix.scale }}.log
+          if-no-files-found: warn

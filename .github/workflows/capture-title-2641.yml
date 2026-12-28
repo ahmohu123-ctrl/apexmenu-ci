@@ -4,13 +4,11 @@ name: capture-title-2641
 # capture-1920 launches it. Both GUI scales come from one dispatch, so the frame
 # that judges the look and the frame that proves it scales are never a run apart.
 # No world is generated: the title screen is the first thing the client draws.
+# The 26.4.1 client cannot open a window in this container at all (Vulkan has no
+# VK_KHR_surface under Xvfb, and the OpenGL fallback answers "Couldn't find matching
+# GLX visual"), so this workflow is dispatch-only: it stays here for the day the
+# runner has a real GPU, and capture-title-1211 is the one that produces frames.
 on:
-  push:
-    paths:
-      - 'fabric-26.4.1/src/main/java/com/apex/menu/ApexTitleScreen.java'
-      - 'scripts/record-title.sh'
-      - 'scripts/runtime-2641.py'
-      - '.github/workflows/capture-title-2641.yml'
   workflow_dispatch:
 jobs:
   title:
