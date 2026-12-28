@@ -92,6 +92,18 @@ jobs:
           bash scripts/record-title.sh /tmp/launch-1211.sh \
             "fabric-1.21.11-g${{ matrix.scale }}-settings" \
             "$GITHUB_WORKSPACE/fabric-1.21.11/run" "${{ matrix.scale }}"
+      - name: capture the loading screen at guiScale ${{ matrix.scale }}
+        if: matrix.scale == '2'
+        continue-on-error: true
+        env:
+          APEX_W: '1920'
+          APEX_H: '1080'
+          APEX_SCREEN: 'loading'
+        run: |
+          rm -rf fabric-1.21.11/run/mods
+          bash scripts/record-title.sh /tmp/launch-1211.sh \
+            "fabric-1.21.11-g${{ matrix.scale }}-loading" \
+            "$GITHUB_WORKSPACE/fabric-1.21.11/run" "${{ matrix.scale }}"
       - name: what came out
         if: always()
         run: |
