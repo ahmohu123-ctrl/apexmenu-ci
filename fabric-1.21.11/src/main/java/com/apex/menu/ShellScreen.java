@@ -584,9 +584,9 @@ public abstract class ShellScreen extends Screen {
       int cy = y + s / 2;
       switch (index) {
          case 0 -> {   // gear: a square body with four short nubs and a hole
-            int a = Math.max(1, s / 4);
+            int a = Math.max(1, s / 5);
             g.fill(x + a, y + a, x + s - a, y + s - a, color);
-            int nub = Math.max(1, s / 5);
+            int nub = Math.max(1, s / 6);
             g.fill(cx - nub / 2, y, cx + nub / 2 + 1, y + a, color);
             g.fill(cx - nub / 2, y + s - a, cx + nub / 2 + 1, y + s, color);
             g.fill(x, cy - nub / 2, x + a, cy + nub / 2 + 1, color);
@@ -594,16 +594,21 @@ public abstract class ShellScreen extends Screen {
             int hole = Math.max(2, s / 5);
             g.fill(cx - hole / 2, cy - hole / 2, cx + hole / 2, cy + hole / 2, 0xFF12151A);
          }
-         case 1 -> {   // eye: a lens widest across the middle, with a pupil
-            for (int i = 0; i < s; i++) {
-               int w = s - Math.abs(i - s / 2) * 2;
-               if (w > 0) {
-                  g.fill(cx - w / 2, y + i, cx + w / 2, y + i + 1, color);
+         case 1 -> {   // eye: a flat almond with a pupil
+            int lens = Math.max(2, s / 3);
+            int top = cy - lens / 2;
+            int bottom = cy + lens / 2;
+            for (int i = top; i <= bottom; i++) {
+               int d = Math.abs(i - cy);
+               int w = s - (d * s) / Math.max(1, lens);
+               if (w > 1) {
+                  g.fill(cx - w / 2, i, cx + w / 2, i + 1, color);
                }
             }
-            g.fill(cx - q / 2, cy - q / 2, cx + q / 2, cy + q / 2, 0xFF12151A);
-            int pupil = Math.max(1, q / 2);
-            g.fill(cx - pupil / 2, cy - pupil / 2, cx + pupil / 2, cy + pupil / 2, color);
+            int pupil = Math.max(2, lens / 2);
+            g.fill(cx - pupil / 2, cy - pupil / 2, cx + pupil / 2, cy + pupil / 2, 0xFF12151A);
+            int dot = Math.max(1, pupil / 2);
+            g.fill(cx - dot / 2, cy - dot / 2, cx + dot / 2, cy + dot / 2, color);
          }
          case 2 -> {   // monitor: a filled screen with a gap, and a stand
             g.fill(x, y, x + s, y + s - 2 * q, color);
