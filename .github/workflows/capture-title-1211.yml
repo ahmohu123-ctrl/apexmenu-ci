@@ -70,6 +70,7 @@ jobs:
           ls -l fabric-1.21.11/run/mods || true
       - name: capture the mods panel at guiScale ${{ matrix.scale }}
         if: matrix.scale == '2'
+        continue-on-error: true
         env:
           APEX_W: '1920'
           APEX_H: '1080'
@@ -78,6 +79,13 @@ jobs:
           bash scripts/record-title.sh /tmp/launch-1211.sh \
             "fabric-1.21.11-g${{ matrix.scale }}-mods" \
             "$GITHUB_WORKSPACE/fabric-1.21.11/run" "${{ matrix.scale }}"
+      - name: why a mod was rejected, in full
+        if: always() && matrix.scale == '2'
+        run: |
+          log=/tmp/client-fabric-1.21.11-g2-mods.log
+          [ -f "$log" ] || log=$(ls /tmp/client-*mods*.log 2>/dev/null | head -1)
+          echo "log: $log"
+          if [ -n "$log" ]; then grep -a -A25 "Incompatible mods found" "$log" | head -40; fi
       - name: what came out
         if: always()
         run: |
