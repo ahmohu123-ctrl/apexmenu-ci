@@ -758,63 +758,60 @@ public class ModsScreen extends Screen {
       g.fill(x + size - 1, y + size - 1, x + size + 1, y + size + 1, TEXT_DIM);
    }
 
+   // the same solid glyph language as the settings sidebar, in this panel's own order
    private void navIcon(GuiGraphics g, int index, int x, int y, int s, int color) {
-      int t = Math.max(1, s / 8);
+      int q = Math.max(2, s / 5);
+      int cx = x + s / 2;
+      int cy = y + s / 2;
       switch (index) {
-         case 0 -> {   // a cube, for every mod
-            g.fill(x, y + s / 4, x + s, y + s / 4 + t, color);
-            g.fill(x, y + 3 * s / 4 - t, x + s, y + 3 * s / 4, color);
-            g.fill(x, y + s / 4, x + t, y + 3 * s / 4, color);
-            g.fill(x + s - t, y + s / 4, x + s, y + 3 * s / 4, color);
-            g.fill(x + s / 2 - t / 2, y, x + s / 2 + t, y + s / 4, color);
+         case 0 -> {   // cube, for All Mods
+            g.fill(x + s / 4, y, x + s - s / 4, y + s / 3, color);
+            g.fill(x, y + s / 3, x + s, y + s - s / 3, color);
+            g.fill(x + s / 4, y + s - s / 3, x + s - s / 4, y + s, color);
+            g.fill(cx - 1, y + s / 3, cx + 1, y + s - s / 3, 0xFF12151A);
          }
-         case 1 -> {   // a bolt, for performance
-            for (int i = 0; i < s / 2; i++) {
-               g.fill(x + s / 2 - i / 2, y + i, x + s / 2 - i / 2 + t, y + i + 1, color);
-               g.fill(x + i / 2, y + s / 2 + i, x + i / 2 + t, y + s / 2 + i + 1, color);
-            }
-            g.fill(x + s / 4, y + s / 2 - t, x + s / 2, y + s / 2, color);
+         case 1 -> {   // bolt, for Performance
+            int step = Math.max(2, s / 3);
+            g.fill(cx - q, y, cx + q, y + step, color);
+            g.fill(cx - q - step / 2, y + step, cx + q - step / 2, y + 2 * step, color);
+            g.fill(cx - q - step, y + 2 * step, cx + q - step, y + s, color);
          }
-         case 2 -> {   // a palette with its thumb hole, for visuals
-            int cx = x + s / 2;
-            int cy = y + s / 2;
-            int r = s / 2;
-            int inner = Math.max(1, r - t);
-            for (int yy = -r; yy <= r; yy++) {
-               for (int xx = -r; xx <= r; xx++) {
-                  int d2 = xx * xx + yy * yy;
-                  if (d2 <= r * r && d2 >= inner * inner) {
-                     g.fill(cx + xx, cy + yy, cx + xx + 1, cy + yy + 1, color);
-                  }
+         case 2 -> {   // eye, for Visuals
+            int lens = Math.max(3, (s * 3) / 5);
+            for (int i = cy - lens / 2; i <= cy + lens / 2; i++) {
+               int d = Math.abs(i - cy);
+               int w = s - (d * s) / Math.max(1, lens);
+               if (w > 1) {
+                  g.fill(cx - w / 2, i, cx + w / 2, i + 1, color);
                }
             }
-            g.fill(cx - s / 6, cy + s / 6, cx - s / 6 + t, cy + s / 6 + t, color);
+            g.fill(cx - q / 2, cy - q / 2, cx + q / 2, cy + q / 2, 0xFF12151A);
          }
-         case 3 -> {   // a monitor, for the HUD
-            g.fill(x, y, x + s, y + 3 * s / 4, color);
-            g.fill(x + t, y + t, x + s - t, y + 3 * s / 4 - t, 0xFF1A1D22);
-            g.fill(x + s / 3, y + 3 * s / 4, x + 2 * s / 3, y + s, color);
+         case 3 -> {   // monitor, for HUD & UI
+            g.fill(x, y, x + s, y + s - 2 * q, color);
+            g.fill(x + q / 2, y + q, x + s - q / 2, y + s - 2 * q - q / 2, 0xFF12151A);
+            g.fill(cx - q / 2, y + s - 2 * q, cx + q / 2 + 1, y + s, color);
          }
-         case 4 -> {   // sparkles, for gameplay tweaks
-            g.fill(x + s / 2 - t / 2, y, x + s / 2 + t, y + s, color);
-            g.fill(x, y + s / 2 - t / 2, x + s, y + s / 2 + t, color);
-            g.fill(x + s / 4, y + s / 4, x + s / 4 + t, y + s / 4 + t, color);
+         case 4 -> {   // sparkles, for Gameplay
+            g.fill(cx - q / 2, y, cx + q / 2, y + s, color);
+            g.fill(x, cy - q / 2, x + s, cy + q / 2, color);
          }
-         case 5 -> {   // a puzzle piece, for add-ons
+         case 5 -> {   // puzzle, for Custom
             g.fill(x + s / 4, y, x + 3 * s / 4, y + s / 4, color);
             g.fill(x, y + s / 4, x + s, y + s, color);
-            g.fill(x + s / 3, y + s / 3, x + 2 * s / 3, y + 3 * s / 4, 0xFF1A1D22);
+            g.fill(cx - q, cy + q / 2, cx + q, y + s - q, 0xFF12151A);
          }
-         default -> {  // a struck-through box, for the disabled
-            g.fill(x, y, x + s, y + t, color);
-            g.fill(x, y + s - t, x + s, y + s, color);
-            g.fill(x, y, x + t, y + s, color);
-            g.fill(x + s - t, y, x + s, y + s, color);
+         default -> {  // struck box, for Disabled
+            g.fill(x, y, x + s, y + q / 2, color);
+            g.fill(x, y + s - q / 2, x + s, y + s, color);
+            g.fill(x, y, x + q / 2, y + s, color);
+            g.fill(x + s - q / 2, y, x + s, y + s, color);
             for (int i = 0; i < s; i++) {
                g.fill(x + i, y + s - i, x + i + 1, y + s - i + 1, color);
             }
          }
       }
    }
+
 
 }
