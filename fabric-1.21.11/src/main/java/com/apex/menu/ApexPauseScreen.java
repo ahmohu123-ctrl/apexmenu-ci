@@ -332,14 +332,15 @@ public class ApexPauseScreen extends Screen {
    // ---------------------------------------------------------------- type
    private int spacedWidth(String text, int size, int tracking) {
       int w = 0;
+      float factor = Math.max(1, Math.round(size / 9.0F));
       for (int i = 0; i < text.length(); i++) {
-         w += Math.round(this.font.width(String.valueOf(text.charAt(i))) * size / 9.0F) + tracking;
+         w += Math.round(this.font.width(String.valueOf(text.charAt(i))) * factor) + tracking;
       }
       return Math.max(0, w - tracking);
    }
 
    private void spaced(GuiGraphics g, String text, int x, int y, int size, int tracking, int color) {
-      float scale = size / 9.0F;
+      float scale = Math.max(1, Math.round(size / 9.0F));
       int cx = x;
       for (int i = 0; i < text.length(); i++) {
          String ch = String.valueOf(text.charAt(i));

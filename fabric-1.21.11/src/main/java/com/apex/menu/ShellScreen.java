@@ -465,14 +465,19 @@ public abstract class ShellScreen extends Screen {
       return -1;
    }
 
+   /** Text is drawn at whole multiples of the font's own 9px line, never a fraction of it. */
+   protected int textFactor(int size) {
+      return Math.max(1, Math.round(size / 9.0F));
+   }
+
    protected int textWidth(String text, int size) {
-      return Math.round(this.font.width(text) * (size / 9.0F));
+      return this.font.width(text) * this.textFactor(size);
    }
 
    protected void text(GuiGraphics g, String text, int x, int y, int size, int color, boolean bold) {
-      float s = size / 9.0F;
+      float s = this.textFactor(size);
       g.pose().pushMatrix();
-      g.pose().translate(x, y);
+      g.pose().translate(Math.round(x), Math.round(y));
       g.pose().scale(s, s);
       Draw.textRaw(g, this.font, text, 0, 0, color);
       if (bold) {

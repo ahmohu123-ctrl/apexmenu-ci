@@ -663,18 +663,18 @@ public class ModsScreen extends Screen {
       return -1;
    }
 
-   private float fontScale(int size) {
-      return size / 9.0F;
+   private int fontFactor(int size) {
+      return Math.max(1, Math.round(size / 9.0F));
    }
 
    private int textWidth(String text, int size) {
-      return Math.round(this.font.width(text) * this.fontScale(size));
+      return this.font.width(text) * this.fontFactor(size);
    }
 
    private void text(GuiGraphics g, String text, int x, int y, int size, int color, boolean bold) {
-      float s = this.fontScale(size);
+      float s = this.fontFactor(size);
       g.pose().pushMatrix();
-      g.pose().translate(x, y);
+      g.pose().translate(Math.round(x), Math.round(y));
       g.pose().scale(s, s);
       Draw.textRaw(g, this.font, text, 0, 0, color);
       if (bold) {
