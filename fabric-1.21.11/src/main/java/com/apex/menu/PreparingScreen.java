@@ -131,11 +131,11 @@ public class PreparingScreen extends Screen {
       int by = y + unit * 34;
       Draw.roundedRect(g, bx, by, mark, mark, unit * 12, 0xFF17301F);
       Draw.roundedBorder(g, bx, by, mark, mark, unit * 12, 0x664FC98A);
-      Glyphs.draw(g, 0, bx + mark / 4, by + mark / 4, mark / 2, 0xFF7FE3FF);
+      this.mark(g, bx + mark / 4, by + mark / 5, mark / 2);
 
       int wx = bx + mark + unit * 10;
-      Glyphs.draw(g, 6, wx, by + unit * 6, unit * 14, 0xFFC77BF0);
-      this.text(g, NAME.substring(1), wx + unit * 12, by + unit * 4, 0xFFFFFFFF);
+      this.mark(g, wx, by + unit * 6, unit * 14);
+      this.text(g, NAME.substring(1), wx + unit * 13, by + unit * 4, 0xFFFFFFFF);
       int lineY = by + unit * 26;
       this.text(g, "v" + ApexMenu.VERSION, wx, lineY, 0xFF7FE3FF);
       int vw = this.font.width("v" + ApexMenu.VERSION);
@@ -157,7 +157,7 @@ public class PreparingScreen extends Screen {
       this.text(g, sub, (this.width - this.font.width(sub)) / 2, titleY + unit * 26, 0xFF9C9CA8);
 
       // the bar and its real percentage
-      int barW = unit * 460;
+      int barW = Math.min(unit * 460, w - unit * 96);
       int barH = unit * 26;
       int barX = x + (w - barW) / 2;
       int barY = titleY + unit * 52;
@@ -201,6 +201,24 @@ public class PreparingScreen extends Screen {
       if (Boolean.getBoolean("apexmenu.verify") && this.framesDrawn++ == 5) {
          ApexTitleScreen.writeFrameTo("apex-loading.png");
       }
+   }
+
+   /** The A of the wordmark: two strokes and a crossbar, in the client's violet. */
+   private void mark(GuiGraphics g, int x, int y, int size) {
+      int thick = Math.max(1, Math.round(size * 0.17F));
+      int w = Math.max(thick * 2 + 1, Math.round(size * 0.86F));
+      for (int i = 0; i < size; i++) {
+         float t = i / (float) Math.max(1, size - 1);
+         int color = 0xFF000000 | (Math.round(0x7F + (0xE0 - 0x7F) * t) << 16)
+            | (Math.round(0xE3 + (0x7F - 0xE3) * t) << 8) | 0xFF;
+         int half = Math.round((w - thick) * 0.5F * t);
+         int cx = x + w / 2;
+         g.fill(cx - half, y + i, cx - half + thick, y + i + 1, color);
+         g.fill(cx + half, y + i, cx + half + thick, y + i + 1, color);
+      }
+      int barY = y + Math.round(size * 0.62F);
+      g.fill(x + Math.round(w * 0.12F), barY, x + w - Math.round(w * 0.12F),
+         barY + Math.max(1, Math.round(size * 0.13F)), 0xFFC08BF0);
    }
 
    private void text(GuiGraphics g, String text, int x, int y, int color) {
