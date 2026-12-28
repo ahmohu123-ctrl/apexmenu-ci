@@ -78,6 +78,19 @@ public final class Glyphs {
                g.fill(cx - w / 2, y + s / 2 + i, cx + w / 2, y + s / 2 + i + 1, color);
             }
          }
+         case 8 -> {   // a four-point sparkle
+            for (int i = 0; i < s; i++) {
+               int d = Math.abs(i - s / 2);
+               int w = Math.max(1, (s / 2 - d));
+               g.fill(cx - w, y + i, cx + w, y + i + 1, color);
+               g.fill(x + i, cy - w, x + i + 1, cy + w, color);
+            }
+         }
+         case 9 -> {   // a puzzle piece: a body with a nub on top and a notch cut out
+            g.fill(x + s / 4, y, x + 3 * s / 4, y + s / 3, color);
+            g.fill(x, y + s / 3, x + s, y + s, color);
+            g.fill(cx - q / 2, y + s / 2, cx + q / 2, y + s - q / 2, 0xFF12151A);
+         }
          case 7 -> {   // a struck-through box, for disabled things
             g.fill(x, y, x + s, y + q / 2, color);
             g.fill(x, y + s - q / 2, x + s, y + s, color);

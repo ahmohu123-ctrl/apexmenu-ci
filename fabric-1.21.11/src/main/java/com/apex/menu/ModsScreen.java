@@ -765,7 +765,7 @@ public class ModsScreen extends Screen {
    // the same shapes as the settings sidebar, drawn from the one shared glyph set, in
    // this panel's own order
    private void navIcon(GuiGraphics g, int index, int x, int y, int s, int color) {
-      int[] shape = { 6, 3, 1, 2, 4, 5, 7 };
+      int[] shape = { 6, 3, 1, 2, 8, 9, 7 };
       Glyphs.draw(g, shape[Math.min(index, shape.length - 1)], x, y, s, color);
    }
 
