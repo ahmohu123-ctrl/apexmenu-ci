@@ -6,8 +6,7 @@
     "PauseScreenMixin",
     "HudMixin",
     "GuiMixin",
-    "TitleScreenMixin",
-    "MinecraftTickMixin"
+    "TitleScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1
