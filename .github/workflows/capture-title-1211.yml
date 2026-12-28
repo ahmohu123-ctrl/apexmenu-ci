@@ -58,6 +58,16 @@ jobs:
           bash scripts/record-title.sh /tmp/launch-1211.sh \
             "fabric-1.21.11-g${{ matrix.scale }}" \
             "$GITHUB_WORKSPACE/fabric-1.21.11/run" "${{ matrix.scale }}"
+      - name: put real mods in the instance, so the panel photographs cards
+        if: matrix.scale == '2'
+        run: |
+          set -e
+          mkdir -p fabric-1.21.11/run/mods
+          for project in sodium lithium; do
+            url=$(curl -s "https://api.modrinth.com/v2/project/$project/version?game_versions=%5B%221.21.11%22%5D&loaders=%5B%22fabric%22%5D" | jq -r '.[0].files[0].url // empty')
+            if [ -n "$url" ]; then curl -sL "$url" -o "fabric-1.21.11/run/mods/$(basename "$url")"; fi
+          done
+          ls -l fabric-1.21.11/run/mods
       - name: capture the mods panel at guiScale ${{ matrix.scale }}
         if: matrix.scale == '2'
         env:
