@@ -125,8 +125,18 @@ grab() { if [ -n "$GEOM" ]; then scrot -o -a "$GEOM" "$1" 2>/dev/null || scrot -
 # 3. the world before the screen is asked for. This frame is the control: the
 #    screen has to change it, or the screen is not on the screen.
 BEFORE="$SHOTS/world-$LABEL.png"
+# the hook speaks the moment the world is joined, and the client keeps drawing the
+# loading screen for a few seconds after that: the first world frame was a
+# "Loading terrain" screen with no HUD on it, which proves nothing about the HUD.
+sleep 10
 grab "$BEFORE"
 echo "world frame $BEFORE mean=$(identify -format '%[mean]' "$BEFORE" 2>/dev/null || echo '?')"
+# a second frame later still, so a HUD element that fades in or samples its value
+# over half a second is caught after it has settled
+sleep 6
+HUD="$SHOTS/hud-$LABEL.png"
+grab "$HUD"
+echo "hud frame $HUD mean=$(identify -format '%[mean]' "$HUD" 2>/dev/null || echo '?')"
 
 # 4. ask for the pause screen: one touch per stage, because touching again while
 #    a screen is still drawing walks past it. Nothing touches apex-next again
