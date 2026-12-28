@@ -44,7 +44,9 @@ public class ApexPauseScreen extends Screen {
       }
       this.openNanos = System.nanoTime();
       Minecraft var0 = Minecraft.getInstance();
-      int var0rows = 2 + (var0.player != null ? 1 : 0) + 1 + (var0.hasSingleplayerServer() ? 1 : 0) + 1;
+      // the row count has to include the MODS / HUD OVERLAYS row, or the panel is one
+      // row short and the last button hangs off its bottom edge
+      int var0rows = 2 + 1 + (var0.player != null ? 1 : 0) + 1 + (var0.hasSingleplayerServer() ? 1 : 0) + 1;
       // the panel is the title screen's block, not a small card in the middle: same
       // width and the same row height, so the two screens read as one product
       this.pw = Math.max(320, Math.round(this.width * 0.34F));
