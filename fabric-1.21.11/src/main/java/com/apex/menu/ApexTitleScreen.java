@@ -218,8 +218,12 @@ public class ApexTitleScreen extends Screen {
       if (this.framesDrawn == 40 && "mods".equals(System.getProperty("apexmenu.screen"))) {
          net.minecraft.client.Minecraft.getInstance().setScreen(new ModsScreen());
       }
-      // the start-up screen, once, the first time the client reaches a menu
-      if (ApexMenu.PREPARE_PENDING && this.framesDrawn == 2) {
+      // the start-up screen, once, the first time the client reaches a menu. Not under
+      // the capture harness: it replaces this screen at frame 2, so the harness would
+      // never reach the frame where it asks for the screen it wants to photograph -
+      // which is exactly how the mods, settings and loading shots all came back as the
+      // loading screen. The harness asks for the start-up screen by name instead.
+      if (!VERIFY && ApexMenu.PREPARE_PENDING && this.framesDrawn == 2) {
          ApexMenu.PREPARE_PENDING = false;
          net.minecraft.client.Minecraft.getInstance().setScreen(PreparingScreen.startup());
       }
