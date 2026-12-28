@@ -112,7 +112,9 @@ if [ -n "$W" ]; then xdotool key --window "$W" F2 2>/dev/null || xdotool key F2;
 sleep 3
 
 newest_shot() {
-  ls -t "$GAMEDIR"/screenshots/*.png "$GAMEDIR"/screens/*.png 2>/dev/null | head -1
+  # the mod writes the frame itself in verify mode, because this container gives the
+  # client no window for F2 or scrot to reach
+  ls -t "$GAMEDIR"/apex-title.png "$GAMEDIR"/screenshots/*.png "$GAMEDIR"/screens/*.png 2>/dev/null | head -1
 }
 SHOT=$(newest_shot)
 if [ -n "$SHOT" ]; then

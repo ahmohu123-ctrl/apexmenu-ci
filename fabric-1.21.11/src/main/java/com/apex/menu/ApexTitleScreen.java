@@ -197,9 +197,49 @@ public class ApexTitleScreen extends Screen {
    private void logFrame() {
       if (!VERIFY) return;
       this.framesDrawn++;
+      // The capture job has no window to photograph: under Xvfb the client's window is
+      // not in the X tree and a display grab comes back black, so the frame is read out
+      // of the framebuffer here, once the menu has finished fading in.
+      if (this.framesDrawn == 45) {
+         writeFrame();
+      }
       if (this.framesDrawn == 1 || this.framesDrawn % 60 == 0) {
          System.out.println("[apex-render] frame " + this.framesDrawn + " screen=" + this.getClass().getSimpleName()
             + " size=" + this.width + "x" + this.height);
+      }
+   }
+
+   /**
+    * Write the frame the client is drawing straight out of the framebuffer. No window
+    * manager, no screenshot key, no display server involved - the pixels are read where
+    * they are rendered and saved as a PNG next to the game.
+    */
+   private void writeFrame() {
+      try {
+         Minecraft mc = Minecraft.getInstance();
+         int w = mc.getWindow().getWidth();
+         int h = mc.getWindow().getHeight();
+         java.nio.ByteBuffer buf = org.lwjgl.BufferUtils.createByteBuffer(w * h * 4);
+         org.lwjgl.opengl.GL11.glPixelStorei(org.lwjgl.opengl.GL11.GL_PACK_ALIGNMENT, 1);
+         org.lwjgl.opengl.GL11.glReadPixels(0, 0, w, h,
+            org.lwjgl.opengl.GL11.GL_RGBA, org.lwjgl.opengl.GL11.GL_UNSIGNED_BYTE, buf);
+         java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(w, h,
+            java.awt.image.BufferedImage.TYPE_INT_ARGB);
+         for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+               int i = ((h - 1 - y) * w + x) * 4;      // GL reads bottom-up
+               int r = buf.get(i) & 0xFF;
+               int gg = buf.get(i + 1) & 0xFF;
+               int b = buf.get(i + 2) & 0xFF;
+               int a = buf.get(i + 3) & 0xFF;
+               img.setRGB(x, y, (a << 24) | (r << 16) | (gg << 8) | b);
+            }
+         }
+         java.io.File out = new java.io.File(mc.gameDirectory, "apex-title.png");
+         javax.imageio.ImageIO.write(img, "png", out);
+         System.out.println("[apex-shot] wrote " + out.getAbsolutePath() + " " + w + "x" + h);
+      } catch (Throwable t) {
+         System.out.println("[apex-shot] could not read the framebuffer: " + t.getClass().getName() + ": " + t.getMessage());
       }
    }
 
