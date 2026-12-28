@@ -24,7 +24,7 @@ repositories {
 dependencies {
     minecraft "com.mojang:minecraft:1.21.11"
     mappings loom.officialMojangMappings()
-    modImplementation "net.fabricmc:fabric-loader:0.17.2"
+    modImplementation "net.fabricmc:fabric-loader:0.16.10"
     // the version Minecraft itself ships; used to read a mod's mixin targets
     compileOnly "org.ow2.asm:asm:9.7.1"
 }
