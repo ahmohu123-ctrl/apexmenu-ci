@@ -606,12 +606,15 @@ public abstract class ShellScreen extends Screen {
             g.fill(cx - t / 2, y + s - t - 1, cx + t / 2 + 1, y + s, color);
             g.fill(x + s / 4, y + s - 2, x + s - s / 4, y + s, color);
          }
-         case 3 -> {   // bolt
-            for (int i = 0; i < s / 2 + 1; i++) {
-               g.fill(cx - t + i / 2, y + i, cx + t - i / 2, y + i + 1, color);
+         case 3 -> {   // bolt: two solid halves that step across, reading as lightning
+            int half = s / 2;
+            for (int i = 0; i < half; i++) {
+               int shift = i / 2;
+               g.fill(cx - t + shift, y + i, cx + t + shift, y + i + 1, color);
             }
-            for (int i = 0; i < s / 2 + 1; i++) {
-               g.fill(cx - t + (s / 2 - i) / 2, cy + i, cx + t - (s / 2 - i) / 2, cy + i + 1, color);
+            for (int i = 0; i < s - half; i++) {
+               int shift = (s - half - i) / 2;
+               g.fill(cx - t + shift, y + half + i, cx + t + shift, y + half + i + 1, color);
             }
          }
          case 4 -> {   // keyboard
