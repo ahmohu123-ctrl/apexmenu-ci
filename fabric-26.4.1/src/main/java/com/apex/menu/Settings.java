@@ -105,6 +105,7 @@ public final class Settings {
             var1.add(key("bind.update", "Menu", "Open Update Screen", "Shortcut stored by APEX", "NONE"));
             var1.add(action("bind.vanilla", "Vanilla", "Minecraft Controls...", "Open the vanilla controls screen"));
             var1.add(toggle("menu.vanillaPause", "Vanilla", "Vanilla Pause Menu", "Use Minecraft's own pause screen, with APEX CLIENT SETTINGS inside it", "false"));
+            var1.add(toggle("menu.vanillaTitle", "Vanilla", "Vanilla Title Screen", "Use Minecraft's own title screen instead of the APEX one", "false"));
             break;
          case 6:
             var1.add(action("prof.update", "Profiles", "Check for Updates", "Open the APEX update screen"));
