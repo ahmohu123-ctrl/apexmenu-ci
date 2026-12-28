@@ -1,0 +1,77 @@
+name: mods-frame
+# The mods panel photographed in a real Fabric client rather than loom's development
+# runtime. The development runtime rejects every third-party jar (Sodium, Lithium, even
+# Fabric API), so a frame taken there can only show an empty grid; a real 1.21.11 client
+# with the real loader accepts them and gives the picture a launcher-made instance gives.
+on:
+  push:
+    paths:
+      - 'scripts/real-client.sh'
+      - '.github/workflows/mods-frame.yml'
+  workflow_dispatch:
+jobs:
+  mods:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: stamp version from version.txt
+        run: bash scripts/set-version.sh
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '9.9.4'
+      - name: build our jar
+        run: |
+          cd fabric-1.21.11
+          gradle build --no-daemon -x test
+          ls -l build/libs
+      - name: system deps
+        run: |
+          sudo apt-get update -o Acquire::Retries=3 || true
+          sudo apt-get install -y xvfb xdotool scrot imagemagick libopenal1 libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils x11-utils openbox python3 jq
+      - name: stage the real mods
+        run: |
+          mkdir -p /tmp/mods-stage
+          cp fabric-1.21.11/build/libs/*.jar /tmp/mods-stage/ 2>/dev/null || true
+          for project in sodium lithium; do
+            url=$(curl -s "https://api.modrinth.com/v2/project/$project/version?game_versions=%5B%221.21.11%22%5D&loaders=%5B%22fabric%22%5D" | jq -r '.[0].files[0].url // empty')
+            echo "$project -> $url"
+            if [ -n "$url" ]; then curl -sL "$url" -o "/tmp/mods-stage/$(basename "$url")"; fi
+          done
+          ls -l /tmp/mods-stage
+      - name: a launcher that is a real client
+        run: |
+          cat > /tmp/launch-real.sh <<'SH'
+          #!/bin/bash
+          export MODS_DIR=/tmp/mods-stage
+          exec bash "$GITHUB_WORKSPACE/scripts/real-client.sh" /tmp/real-client
+          SH
+          chmod +x /tmp/launch-real.sh
+          cat /tmp/launch-real.sh
+      - name: photograph the mods panel
+        env:
+          APEX_W: '1920'
+          APEX_H: '1080'
+          APEX_SCREEN: 'mods'
+        run: |
+          bash scripts/record-title.sh /tmp/launch-real.sh \
+            "real-1.21.11-g2" /tmp/real-client 2
+      - name: what came out
+        if: always()
+        run: |
+          ls -l shots || true
+          for f in shots/*.png; do [ -f "$f" ] && identify "$f" || true; done
+          for log in /tmp/client-real-1.21.11-g2.log /tmp/real-client/logs/latest.log; do
+            [ -f "$log" ] || continue
+            echo "== $log"
+            grep -a -A20 "Exception\|apex-screen\|Incompatible" "$log" | head -60 || true
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mods-frame-real
+          path: shots/
