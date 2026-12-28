@@ -467,7 +467,9 @@ public abstract class ShellScreen extends Screen {
 
    /** Text is drawn at whole multiples of the font's own 9px line, never a fraction of it. */
    protected int textFactor(int size) {
-      return Math.max(1, Math.round(size / 9.0F));
+      // the GUI is already in GUI units: a run drawn at 1x is whole pixels on screen at
+      // every guiScale, so nothing is scaled here. Size still drives spacing and width.
+      return 1;
    }
 
    protected int textWidth(String text, int size) {

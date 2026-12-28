@@ -332,7 +332,7 @@ public class ApexPauseScreen extends Screen {
    // ---------------------------------------------------------------- type
    private int spacedWidth(String text, int size, int tracking) {
       int w = 0;
-      float factor = Math.max(1, Math.round(size / 9.0F));
+      float factor = 1.0F;
       for (int i = 0; i < text.length(); i++) {
          w += Math.round(this.font.width(String.valueOf(text.charAt(i))) * factor) + tracking;
       }
@@ -340,12 +340,12 @@ public class ApexPauseScreen extends Screen {
    }
 
    private void spaced(GuiGraphics g, String text, int x, int y, int size, int tracking, int color) {
-      float scale = Math.max(1, Math.round(size / 9.0F));
+      float scale = 1.0F;   // no scaled text: whole pixels at every guiScale
       int cx = x;
       for (int i = 0; i < text.length(); i++) {
          String ch = String.valueOf(text.charAt(i));
          g.pose().pushMatrix();
-         g.pose().translate(cx, y + (int) scale - 1);
+         g.pose().translate(cx, y);
          g.pose().scale(scale, scale);
          Draw.textRaw(g, this.font, ch, 0, 0, color);
          g.pose().popMatrix();

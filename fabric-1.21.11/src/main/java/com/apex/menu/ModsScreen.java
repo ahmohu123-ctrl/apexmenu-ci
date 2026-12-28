@@ -664,7 +664,7 @@ public class ModsScreen extends Screen {
    }
 
    private int fontFactor(int size) {
-      return Math.max(1, Math.round(size / 9.0F));
+      return 1;   // no scaled text: a run at 1x is whole pixels at every guiScale
    }
 
    private int textWidth(String text, int size) {
