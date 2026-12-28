@@ -25,7 +25,7 @@ public class SettingsScreen extends ShellScreen {
       { "cosm.accent", "cosm.radius", "cosm.opacity", "cosm.glow" },
       { "hud.background", "hud.coords", "hud.keystrokes", "keys.background", "keys.size", "keys.sprint", "hud.fps", "hud.fpsstyle", "hud.ping" },
       { "perf.fpscap", "perf.dist", "perf.particles", "perf.shadows", "perf.bob" },
-      { "bind.open", "bind.update", "bind.vanilla" },
+      { "bind.vanilla" },
       { "prof.save", "prof.update" },
       {}
    };
