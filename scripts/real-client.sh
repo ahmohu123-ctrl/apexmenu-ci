@@ -49,6 +49,26 @@ mkdir -p "assets/indexes"
 [ -f "assets/indexes/$asset_index.json" ] || \
    curl -sf "$(jq -r '.assetIndex.url' version.json)" -o "assets/indexes/$asset_index.json"
 
+echo "== assets (the client will not reach its title screen without them)"
+export ASSET_INDEX="$asset_index"
+python3 - <<'PYX'
+import concurrent.futures, json, os, urllib.request
+index = json.load(open(f"assets/indexes/{os.environ['ASSET_INDEX']}.json"))
+objects = list(index["objects"].values())
+
+def fetch(entry):
+    h = entry["hash"]
+    path = f"assets/objects/{h[:2]}/{h}"
+    if os.path.exists(path):
+        return
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    urllib.request.urlretrieve(f"https://resources.download.minecraft.net/{h[:2]}/{h}", path)
+
+with concurrent.futures.ThreadPoolExecutor(16) as pool:
+    list(pool.map(fetch, objects))
+print("assets:", len(objects))
+PYX
+
 echo "== fabric loader $LOADER"
 [ -f fabric-installer.jar ] || curl -sf -o fabric-installer.jar \
    https://maven.fabricmc.net/net/fabricmc/fabric-installer/1.0.1/fabric-installer-1.0.1.jar
