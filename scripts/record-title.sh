@@ -43,7 +43,7 @@ export DISPLAY=:99
 export LIBGL_ALWAYS_SOFTWARE=1
 export XDG_RUNTIME_DIR=/tmp/xdg
 # APEX_SCREEN=pause photographs the ESC screen instead of the title screen
-export JAVA_TOOL_OPTIONS="-Dapexmenu.verify=true -Dapexmenu.screen=${APEX_SCREEN:-pause}"
+export JAVA_TOOL_OPTIONS="-Dapexmenu.verify=true -Dapexmenu.screen=${APEX_SCREEN:-pause} -Dapexmenu.after=${APEX_AFTER:-sections}"
 # 26.4.1 asks for a 4.6 core context. llvmpipe under Xvfb reports 4.5, and the client
 # answered "Couldn't find matching GLX visual" and never drew: tell mesa to offer 4.6
 export MESA_GL_VERSION_OVERRIDE="${MESA_GL_VERSION_OVERRIDE:-4.6}"
@@ -122,6 +122,13 @@ if [ -n "$SHOT" ]; then
   cp "$SHOT" "$SHOTS/title-$LABEL.png"
   echo "client screenshot: $SHOT"
 fi
+# every frame the client wrote for itself, kept under its own name: the pause card, the
+# section behind it, and anything else a screen writes
+for f in "$GAMEDIR"/apex-*.png; do
+  [ -f "$f" ] || continue
+  cp "$f" "$SHOTS/$LABEL-$(basename "$f")"
+  echo "kept $(basename "$f")"
+done
 # the fallback: the display itself, which is black here unless something changed
 if [ -z "$SHOT" ]; then
   scrot -o "$SHOTS/title-$LABEL.png" 2>/dev/null || true

@@ -162,7 +162,12 @@ public class ApexScreen extends Screen {
    }
 
    @Override
+   private int framesDrawn;
+
    public void render(GuiGraphics var1, int mouseX, int mouseY, float partialTick) {
+      if (VERIFY && ++this.framesDrawn == 5) {
+         ApexTitleScreen.writeFrameTo("apex-mods.png");
+      }
       // the blur the config promises: this screen draws its own widgets, so it
       // never called super.render and the setting was never read
       this.renderBackground(var1, mouseX, mouseY, partialTick);

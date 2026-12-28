@@ -218,8 +218,24 @@ public class ApexPauseScreen extends Screen {
          if (this.framesDrawn == 1 || this.framesDrawn % 60 == 0) {
             System.out.println("[apex-pause] frame " + this.framesDrawn);
          }
+         // a frame has no pointer in it, so the second row is held focused: the halo
+         // has to be in the picture, not described in a report
+         if (this.framesDrawn == 2) {
+            for (Object child : this.children()) {
+               if (child instanceof ApexButton) {
+                  ApexButton b = (ApexButton) child;
+                  if (b.getMessage().getString().startsWith("APEX CLIENT SETTINGS")) {
+                     this.mouseMoved(b.getX() + b.getWidth() / 2.0, b.getY() + b.getHeight() / 2.0);
+                  }
+               }
+            }
+         }
          if (this.framesDrawn == 5) {
             ApexTitleScreen.writeFrameTo("apex-pause.png");
+         }
+         // then one of the sections, open, so the frame shows the panel behind it
+         if (this.framesDrawn == 40 && "sections".equals(System.getProperty("apexmenu.after"))) {
+            net.minecraft.client.Minecraft.getInstance().setScreen(new ApexScreen(0));
          }
       }
       float var2 = Ease.outCubic(Math.min(1.0F, (float)(System.nanoTime() - this.openNanos) / 1.8E8F));
