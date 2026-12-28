@@ -54,21 +54,19 @@ public final class Overlays {
 
       if (var1.player != null) {
          Font var2 = var1.font;
-         int var3 = var0.guiWidth();
          int var4 = var0.guiHeight();
          int var5 = Math.max(50, Math.min(150, cfg().num("keys.size", 100)));
          boolean var6 = cfg().bool("keys.background", true) && cfg().bool("hud.background", true);
-         int var7 = 6;
          if (cfg().bool("hud.fps", true)) {
-            var7 = drawFps(var0, var2, 6, var7, cfg().str("hud.fpsstyle", "Boxed"), var6) + 4;
+            element(var0, "fps", 2, 2, () -> drawFps(var0, var2, 0, 0, cfg().str("hud.fpsstyle", "Boxed"), var6));
          }
 
          if (cfg().bool("hud.ping", false)) {
-            var7 = drawPing(var0, var2, 6, var7, var6) + 4;
+            element(var0, "ping", 2, 7, () -> drawPing(var0, var2, 0, 0, var6));
          }
 
          if (cfg().bool("hud.coords", false)) {
-            var7 = drawCoords(var0, var2, 6, var7, var6, var1) + 4;
+            element(var0, "coords", 2, 12, () -> drawCoords(var0, var2, 0, 0, var6, var1));
          }
 
          if (cfg().bool("hud.keystrokes", true) && cfg().bool("keys.show", true)) {
@@ -78,6 +76,24 @@ public final class Overlays {
             drawKeystrokes(var0, var1, var2, 6, var4 - var10 - 6, var8, var9, var6);
          }
       }
+   }
+
+   // Every overlay sits where the player put it. The position is a percentage of
+   // the screen and the size is a percentage of the text's own size, so a player
+   // who moves the FPS counter to the corner keeps it there when the window, the
+   // resolution or the gui scale changes. The defaults are the old stack.
+   private static void element(Surface var0, String var1, int var2, int var3, Runnable var4) {
+      int var5 = var0.guiWidth();
+      int var6 = var0.guiHeight();
+      int var7 = Math.round(var5 * Math.max(0, Math.min(100, cfg().num("hud." + var1 + ".x", var2))) / 100.0F);
+      int var8 = Math.round(var6 * Math.max(0, Math.min(100, cfg().num("hud." + var1 + ".y", var3))) / 100.0F);
+      float var9 = Math.max(0.5F, Math.min(3.0F, cfg().num("hud." + var1 + ".scale", 100) / 100.0F));
+      var pose = var0.pose();
+      pose.pushMatrix();
+      pose.translate((float)var7, (float)var8);
+      pose.scale(var9, var9);
+      var4.run();
+      pose.popMatrix();
    }
 
    private static int drawFps(Surface var0, Font var1, int var2, int var3, String var4, boolean var5) {

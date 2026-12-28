@@ -60,11 +60,20 @@ public final class Settings {
          case 1:
             var1.add(toggle("hud.background", "General", "HUD Background", "Soft panel behind every overlay", "true"));
             var1.add(toggle("hud.coords", "General", "Coordinates", "Show XYZ under the overlays", "false"));
+            var1.add(slider("hud.coords.x", "General", "Coordinates X", "Across the screen, in percent", 0, 100, "2"));
+            var1.add(slider("hud.coords.y", "General", "Coordinates Y", "Down the screen, in percent", 0, 100, "12"));
+            var1.add(slider("hud.coords.scale", "General", "Coordinates Size", "Text size, in percent", 50, 300, "100"));
             var1.add(toggle("hud.keystrokes", "Keystrokes", "Keystrokes Mod", "WASD keys, lit while pressed", "true"));
             var1.add(drop("hud.layout", "Keystrokes", "Layout", "Key arrangement", "Default Layout", "Default Layout", "Compact", "Minimal"));
             var1.add(toggle("hud.fps", "FPS & Ping", "FPS Counter", "Live frames per second", "true"));
             var1.add(drop("hud.fpsstyle", "FPS & Ping", "Style", "How the counter is drawn", "Boxed", "Boxed", "Plain"));
+            var1.add(slider("hud.fps.x", "FPS & Ping", "FPS X", "Across the screen, in percent", 0, 100, "2"));
+            var1.add(slider("hud.fps.y", "FPS & Ping", "FPS Y", "Down the screen, in percent", 0, 100, "2"));
+            var1.add(slider("hud.fps.scale", "FPS & Ping", "FPS Size", "Text size, in percent", 50, 300, "100"));
             var1.add(toggle("hud.ping", "FPS & Ping", "Ping Counter", "Server latency in ms", "false"));
+            var1.add(slider("hud.ping.x", "FPS & Ping", "Ping X", "Across the screen, in percent", 0, 100, "2"));
+            var1.add(slider("hud.ping.y", "FPS & Ping", "Ping Y", "Down the screen, in percent", 0, 100, "7"));
+            var1.add(slider("hud.ping.scale", "FPS & Ping", "Ping Size", "Text size, in percent", 50, 300, "100"));
             var1.add(soon("hud.minimap", "Minimap & Radar", "Minimap & Radar", "Not in this build yet"));
             var1.add(soon("hud.armor", "Armor Status", "Armor Status", "Not in this build yet"));
             var1.add(soon("hud.crosshair", "Crosshair", "Crosshair Editor", "Not in this build yet"));
