@@ -87,7 +87,7 @@ jobs:
           APEX_W: '1920'
           APEX_H: '1080'
           APEX_SCREEN: 'settings'
-          APEX_CATEGORY: 'Performance'
+          APEX_CATEGORY: 'Keybinds'
         run: |
           rm -rf fabric-1.21.11/run/mods
           bash scripts/record-title.sh /tmp/launch-1211.sh \
