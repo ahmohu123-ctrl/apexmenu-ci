@@ -11,6 +11,9 @@ on:
     paths:
       - 'fabric-1.21.11/src/main/java/com/apex/menu/ApexTitleScreen.java'
       - 'fabric-1.21.11/src/main/java/com/apex/menu/ApexPauseScreen.java'
+      - 'fabric-1.21.11/src/main/java/com/apex/menu/ShellScreen.java'
+      - 'fabric-1.21.11/src/main/java/com/apex/menu/SettingsScreen.java'
+      - 'fabric-1.21.11/src/main/java/com/apex/menu/ModsScreen.java'
       - 'scripts/record-title.sh'
       - '.github/workflows/capture-title-1211.yml'
   workflow_dispatch:
