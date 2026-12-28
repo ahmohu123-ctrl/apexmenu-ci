@@ -168,7 +168,7 @@ public class ApexPauseScreen extends Screen {
       int vSize = Math.max(7, Math.round(this.height * 0.015F));
       String version = "v" + ApexMenu.VERSION;
       this.spaced(g, version, cx - this.spacedWidth(version, vSize, 1) / 2,
-         y + markSize + Math.round(this.ph * 0.026F), vSize, 1, CYAN);
+         y + capHeight + Math.round(this.ph * 0.026F), vSize, 1, CYAN);
 
       // the divider, fading out at both ends
       int dy = this.py + Math.round(this.ph * 0.163F);
