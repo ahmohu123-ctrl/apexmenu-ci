@@ -258,7 +258,8 @@ public class ApexPauseScreen extends Screen {
       this.spaced(g, text, tx, y + (h - size) / 2, size, tracking, label);
    }
 
-   // line icons, drawn as shapes so they stay sharp at any size
+   // line icons, drawn as shapes so they stay sharp at any size, and redrawn once to
+   // match the filled forms in his reference rather than the thin outline set
    private void icon(GuiGraphics g, int kind, int x, int y, int s, int color) {
       int t = Math.max(1, s / 8);
       switch (kind) {
