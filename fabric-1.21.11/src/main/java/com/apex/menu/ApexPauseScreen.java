@@ -193,8 +193,13 @@ public class ApexPauseScreen extends Screen {
       var1.fill(this.px + 16, this.py + this.head - 12, this.px + this.pw - 16, this.py + this.head - 11, Theme.withAlpha(-14339541, 0.8F));
    }
 
+   private int framesDrawn;
+
    @Override
    public void render(GuiGraphics var1, int mouseX, int mouseY, float partialTick) {
+      if (VERIFY && ++this.framesDrawn == 200) {
+         ApexTitleScreen.writeFrameTo("apex-pause.png");
+      }
       float var2 = Ease.outCubic(Math.min(1.0F, (float)(System.nanoTime() - this.openNanos) / 1.8E8F));
       if (this.closing) {
          float var20 = 1.0F - Ease.clamp((float)(System.nanoTime() - this.closeNanos) / 1.6E8F, 0.0F, 1.0F);

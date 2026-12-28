@@ -42,7 +42,7 @@ grep -E '^(guiScale|overrideWidth|overrideHeight):' "$GAMEDIR/options.txt" || tr
 export DISPLAY=:99
 export LIBGL_ALWAYS_SOFTWARE=1
 export XDG_RUNTIME_DIR=/tmp/xdg
-export JAVA_TOOL_OPTIONS="-Dapexmenu.verify=true"
+export JAVA_TOOL_OPTIONS="-Dapexmenu.verify=true -Dapexmenu.screen=${APEX_SCREEN:-pause}"
 # 26.4.1 asks for a 4.6 core context. llvmpipe under Xvfb reports 4.5, and the client
 # answered "Couldn't find matching GLX visual" and never drew: tell mesa to offer 4.6
 export MESA_GL_VERSION_OVERRIDE="${MESA_GL_VERSION_OVERRIDE:-4.6}"
@@ -114,7 +114,7 @@ sleep 3
 newest_shot() {
   # the mod writes the frame itself in verify mode, because this container gives the
   # client no window for F2 or scrot to reach
-  ls -t "$GAMEDIR"/apex-title.png "$GAMEDIR"/screenshots/*.png "$GAMEDIR"/screens/*.png 2>/dev/null | head -1
+  ls -t "$GAMEDIR"/apex-pause.png "$GAMEDIR"/apex-title.png "$GAMEDIR"/screenshots/*.png "$GAMEDIR"/screens/*.png 2>/dev/null | head -1
 }
 SHOT=$(newest_shot)
 if [ -n "$SHOT" ]; then

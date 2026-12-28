@@ -206,7 +206,12 @@ public class ApexTitleScreen extends Screen {
       // not in the X tree and a display grab comes back black, so the frame is read out
       // of the framebuffer here, once the menu has finished fading in.
       if (this.framesDrawn == 200) {
-         writeFrame();
+         writeFrameTo("apex-title.png");
+      }
+      // the harness can ask for the ESC screen instead of the title screen, so the pause
+      // screen is photographed the same way: no window, no key, straight from the frame
+      if (this.framesDrawn == 120 && "pause".equals(System.getProperty("apexmenu.screen"))) {
+         net.minecraft.client.Minecraft.getInstance().setScreen(new ApexPauseScreen());
       }
       if (this.framesDrawn == 1 || this.framesDrawn % 60 == 0) {
          System.out.println("[apex-render] frame " + this.framesDrawn + " screen=" + this.getClass().getSimpleName()
@@ -219,7 +224,7 @@ public class ApexTitleScreen extends Screen {
     * manager, no screenshot key, no display server involved - the pixels are read where
     * they are rendered and saved as a PNG next to the game.
     */
-   private void writeFrame() {
+   static void writeFrameTo(String fileName) {
       try {
          Minecraft mc = Minecraft.getInstance();
          int w = mc.getWindow().getWidth();
@@ -240,7 +245,7 @@ public class ApexTitleScreen extends Screen {
                img.setRGB(x, y, (a << 24) | (r << 16) | (gg << 8) | b);
             }
          }
-         java.io.File out = new java.io.File(mc.gameDirectory, "apex-title.png");
+         java.io.File out = new java.io.File(mc.gameDirectory, fileName);
          javax.imageio.ImageIO.write(img, "png", out);
          System.out.println("[apex-shot] wrote " + out.getAbsolutePath() + " " + w + "x" + h);
       } catch (Throwable t) {
