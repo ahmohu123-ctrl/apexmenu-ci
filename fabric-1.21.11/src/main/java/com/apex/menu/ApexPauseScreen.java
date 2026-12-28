@@ -413,7 +413,7 @@ public class ApexPauseScreen extends Screen {
             mc.setScreen(null);
             mc.mouseHandler.grabMouse();
          }
-         case SETTINGS -> mc.setScreen(new ApexScreen());
+         case SETTINGS -> mc.setScreen(new SettingsScreen());
          case MODS -> mc.setScreen(new ModsScreen());
          case HUD -> mc.setScreen(new ApexScreen(1));
          case OPTIONS -> mc.setScreen(new OptionsScreen(this, mc.options));
