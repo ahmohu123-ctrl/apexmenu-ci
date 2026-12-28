@@ -101,6 +101,11 @@ public class ApexPauseScreen extends Screen {
    // ---------------------------------------------------------------- drawing
    @Override
    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partial) {
+      // the world behind is blurred and dimmed the way vanilla does it, so the card sits
+      // on the game rather than on a flat wash
+      if (com.apex.menu.ui.Blur.once()) {
+         super.renderBackground(g, mouseX, mouseY, partial);
+      }
    }
 
    @Override
@@ -122,15 +127,13 @@ public class ApexPauseScreen extends Screen {
          this.hovered = this.hit(mouseX, mouseY);
       }
 
-      // the world behind is dimmed, not replaced: the card sits on the game
-      g.fill(0, 0, this.width, this.height, 0x66000000);
-
       float open = Ease.outCubic(Math.min(1.0F, (System.nanoTime() - this.openNanos) / 1.8E8F));
 
       // the card: dark translucent, a faint light border, and a soft light along the top
       Draw.roundedRect(g, this.px, this.py, this.pw, this.ph, 14, 0xE6121218);
-      g.fillGradient(this.px + 1, this.py + 1, this.px + this.pw - 1, this.py + Math.round(this.ph * 0.06F),
-         0x30BFD8FF, 0x00BFD8FF);
+      g.fillGradient(this.px + 1, this.py + 1, this.px + this.pw - 1, this.py + Math.round(this.ph * 0.11F),
+         0x5ABFD8FF, 0x00BFD8FF);
+      g.fill(this.px + 14, this.py, this.px + this.pw - 14, this.py + 1, 0x77DCEBFF);
       Draw.roundedBorder(g, this.px, this.py, this.pw, this.ph, 14, 0x33FFFFFF);
 
       this.header(g, open);
@@ -255,39 +258,67 @@ public class ApexPauseScreen extends Screen {
    private void icon(GuiGraphics g, int kind, int x, int y, int s, int color) {
       int t = Math.max(1, s / 8);
       switch (kind) {
-         case BACK -> Draw.triangle(g, x + s / 2, y, s, color);
-         case SETTINGS -> {
-            g.fill(x + s / 3, y, x + 2 * s / 3, y + s, color);
-            g.fill(x, y + s / 3, x + s, y + 2 * s / 3, color);
-            g.fill(x + s / 3 + t, y + s / 3 + t, x + 2 * s / 3 - t, y + 2 * s / 3 - t, 0xFF1A2A1F);
+         case BACK -> {   // a filled play triangle
+            int mid = s / 2;
+            for (int r = 0; r < s; r++) {
+               int w = Math.max(1, s - 2 * Math.abs(r - mid));
+               g.fill(x, y + r, x + w, y + r + 1, color);
+            }
          }
-         case MODS -> {
-            g.fill(x, y + s / 3, x + s, y + s, color);
-            g.fill(x + s / 3, y, x + 2 * s / 3, y + s / 3, color);
-            g.fill(x + s / 4 + t, y + s / 2, x + 3 * s / 4 - t, y + s - t, 0xFF20201F);
+         case SETTINGS -> {   // a gear: a ring with teeth
+            int cx = x + s / 2;
+            int cy = y + s / 2;
+            int r = s / 2;
+            int inner = Math.max(1, r - t);
+            for (int yy = -r; yy <= r; yy++) {
+               for (int xx = -r; xx <= r; xx++) {
+                  int d2 = xx * xx + yy * yy;
+                  if (d2 <= r * r && d2 >= inner * inner) {
+                     g.fill(cx + xx, cy + yy, cx + xx + 1, cy + yy + 1, color);
+                  }
+               }
+            }
+            for (int k = 0; k < 8; k++) {
+               double a = Math.PI * k / 4.0;
+               int px = cx + (int) Math.round(Math.cos(a) * (r + t / 2.0));
+               int py = cy + (int) Math.round(Math.sin(a) * (r + t / 2.0));
+               g.fill(px - t / 2, py - t / 2, px + t / 2 + 1, py + t / 2 + 1, color);
+            }
          }
-         case HUD -> {
+         case MODS -> {   // a puzzle piece
+            g.fill(x + s / 4, y, x + 3 * s / 4, y + s / 4, color);
+            g.fill(x, y + s / 4, x + s, y + s, color);
+         }
+         case HUD -> {   // a window with its title bar
             g.fill(x, y, x + s, y + t, color);
             g.fill(x, y + s - t, x + s, y + s, color);
             g.fill(x, y, x + t, y + s, color);
             g.fill(x + s - t, y, x + s, y + s, color);
-            g.fill(x + s / 3, y + s / 3, x + 2 * s / 3, y + s / 2, color);
+            g.fill(x + t, y + s / 3, x + s - t, y + s / 3 + 1, color);
          }
-         case OPTIONS -> {
-            g.fill(x, y + s / 5, x + s, y + s / 5 + t, color);
-            g.fill(x, y + 3 * s / 5, x + s, y + 3 * s / 5 + t, color);
-            g.fill(x + s / 4, y + s / 5 - t, x + s / 4 + 2 * t, y + s / 5 + 2 * t, color);
-            g.fill(x + 3 * s / 4, y + 3 * s / 5 - t, x + 3 * s / 4 + 2 * t, y + 3 * s / 5 + 2 * t, color);
-         }
-         default -> {   // power
-            int r = s / 2;
-            g.fill(x + r - t, y, x + r + t, y + r, color);
-            for (int i = 0; i < 24; i++) {
-               double a = Math.PI * (0.28 + 1.44 * i / 23.0);
-               int ax = x + r + (int) Math.round(Math.cos(a) * r);
-               int ay = y + r + (int) Math.round(Math.sin(a) * r);
-               g.fill(ax, ay, ax + t, ay + t, color);
+         case OPTIONS -> {   // three sliders
+            for (int i = 0; i < 3; i++) {
+               int ly = y + (i + 1) * s / 4;
+               g.fill(x, ly, x + s, ly + t, color);
+               int kx = x + (i == 0 ? s / 4 : i == 1 ? 2 * s / 3 : s / 2);
+               g.fill(kx - t / 2, ly - t, kx + t / 2 + 1, ly + 2 * t, color);
             }
+         }
+         default -> {   // power: a ring with a gap and its stem
+            int cx = x + s / 2;
+            int cy = y + s / 2 + 1;
+            int r = Math.max(2, s / 2 - 1);
+            int inner = Math.max(1, r - t);
+            for (int yy = -r; yy <= r; yy++) {
+               for (int xx = -r; xx <= r; xx++) {
+                  int d2 = xx * xx + yy * yy;
+                  boolean gap = yy < 0 && Math.abs(xx) <= t;
+                  if (d2 <= r * r && d2 >= inner * inner && !gap) {
+                     g.fill(cx + xx, cy + yy, cx + xx + 1, cy + yy + 1, color);
+                  }
+               }
+            }
+            g.fill(cx - t / 2, y, cx + t / 2 + 1, cy, color);
          }
       }
    }

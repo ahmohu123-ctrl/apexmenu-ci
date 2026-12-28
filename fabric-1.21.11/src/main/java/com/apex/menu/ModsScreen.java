@@ -160,6 +160,10 @@ public class ModsScreen extends Screen {
    // ---------------------------------------------------------------- drawing
    @Override
    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partial) {
+      // the world behind the window is blurred and dimmed, as the reference shows
+      if (com.apex.menu.ui.Blur.once()) {
+         super.renderBackground(g, mouseX, mouseY, partial);
+      }
    }
 
    @Override
@@ -171,8 +175,6 @@ public class ModsScreen extends Screen {
          }
       }
       this.hoveredNav = this.hit(this.navBoxes, mouseX, mouseY);
-
-      g.fill(0, 0, this.width, this.height, 0x99000000);
 
       float open = Ease.outCubic(Math.min(1.0F, (System.nanoTime() - this.openNanos) / 1.8E8F));
       int lift = Math.round((1.0F - open) * 10 * this.scale);
