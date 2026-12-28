@@ -45,6 +45,19 @@ public class SettingsScreen extends ShellScreen {
    }
 
    @Override
+   protected void init() {
+      String wanted = System.getProperty("apexmenu.category");
+      if (wanted != null) {
+         for (String name : CATEGORIES) {
+            if (name.equalsIgnoreCase(wanted)) {
+               this.category = name;
+            }
+         }
+      }
+      super.init();
+   }
+
+   @Override
    protected List<String> categories() {
       return List.of(CATEGORIES);
    }
