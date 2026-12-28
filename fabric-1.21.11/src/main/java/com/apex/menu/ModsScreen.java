@@ -305,8 +305,12 @@ public class ModsScreen extends Screen {
       int w = this.pw - this.px(MAIN_X) - this.px(14);
       int h = this.ph - this.px(91) - this.px(60);
 
-      this.text(g, "MODS & ADDONS", x, y, this.px(22), TEXT, true);
-      this.text(g, "Manage installed client modifications and enhancements", x, y + this.px(30),
+      g.pose().pushMatrix();
+      g.pose().translate(x, y + this.px(12));
+      g.pose().scale(2.0F, 2.0F);
+      Draw.textRaw(g, this.font, "MODS & ADDONS", 0, 0, TEXT);
+      g.pose().popMatrix();
+      this.text(g, "Manage installed client modifications and enhancements", x, y + this.px(44),
          this.px(12), TEXT_DIM, false);
 
       List<ModEntry> list = this.shown();
@@ -758,60 +762,12 @@ public class ModsScreen extends Screen {
       g.fill(x + size - 1, y + size - 1, x + size + 1, y + size + 1, TEXT_DIM);
    }
 
-   // the same solid glyph language as the settings sidebar, in this panel's own order
+   // the same shapes as the settings sidebar, in this panel's own order
    private void navIcon(GuiGraphics g, int index, int x, int y, int s, int color) {
-      int q = Math.max(2, s / 5);
-      int cx = x + s / 2;
-      int cy = y + s / 2;
-      switch (index) {
-         case 0 -> {   // cube, for All Mods
-            g.fill(x + s / 4, y, x + s - s / 4, y + s / 3, color);
-            g.fill(x, y + s / 3, x + s, y + s - s / 3, color);
-            g.fill(x + s / 4, y + s - s / 3, x + s - s / 4, y + s, color);
-            g.fill(cx - 1, y + s / 3, cx + 1, y + s - s / 3, 0xFF12151A);
-         }
-         case 1 -> {   // bolt, for Performance
-            int step = Math.max(2, s / 3);
-            g.fill(cx - q, y, cx + q, y + step, color);
-            g.fill(cx - q - step / 2, y + step, cx + q - step / 2, y + 2 * step, color);
-            g.fill(cx - q - step, y + 2 * step, cx + q - step, y + s, color);
-         }
-         case 2 -> {   // eye, for Visuals
-            int lens = Math.max(3, (s * 3) / 5);
-            for (int i = cy - lens / 2; i <= cy + lens / 2; i++) {
-               int d = Math.abs(i - cy);
-               int w = s - (d * s) / Math.max(1, lens);
-               if (w > 1) {
-                  g.fill(cx - w / 2, i, cx + w / 2, i + 1, color);
-               }
-            }
-            g.fill(cx - q / 2, cy - q / 2, cx + q / 2, cy + q / 2, 0xFF12151A);
-         }
-         case 3 -> {   // monitor, for HUD & UI
-            g.fill(x, y, x + s, y + s - 2 * q, color);
-            g.fill(x + q / 2, y + q, x + s - q / 2, y + s - 2 * q - q / 2, 0xFF12151A);
-            g.fill(cx - q / 2, y + s - 2 * q, cx + q / 2 + 1, y + s, color);
-         }
-         case 4 -> {   // sparkles, for Gameplay
-            g.fill(cx - q / 2, y, cx + q / 2, y + s, color);
-            g.fill(x, cy - q / 2, x + s, cy + q / 2, color);
-         }
-         case 5 -> {   // puzzle, for Custom
-            g.fill(x + s / 4, y, x + 3 * s / 4, y + s / 4, color);
-            g.fill(x, y + s / 4, x + s, y + s, color);
-            g.fill(cx - q, cy + q / 2, cx + q, y + s - q, 0xFF12151A);
-         }
-         default -> {  // struck box, for Disabled
-            g.fill(x, y, x + s, y + q / 2, color);
-            g.fill(x, y + s - q / 2, x + s, y + s, color);
-            g.fill(x, y, x + q / 2, y + s, color);
-            g.fill(x + s - q / 2, y, x + s, y + s, color);
-            for (int i = 0; i < s; i++) {
-               g.fill(x + i, y + s - i, x + i + 1, y + s - i + 1, color);
-            }
-         }
-      }
+      int[] shape = { 6, 3, 1, 2, 4, 5, 7 };
+      Glyphs.draw(g, shape[Math.min(index, shape.length - 1)], x, y, s, color);
    }
+
 
 
 }
