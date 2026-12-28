@@ -197,8 +197,14 @@ public class ApexPauseScreen extends Screen {
 
    @Override
    public void render(GuiGraphics var1, int mouseX, int mouseY, float partialTick) {
-      if (VERIFY && ++this.framesDrawn == 200) {
-         ApexTitleScreen.writeFrameTo("apex-pause.png");
+      if (VERIFY) {
+         this.framesDrawn++;
+         if (this.framesDrawn == 1 || this.framesDrawn % 60 == 0) {
+            System.out.println("[apex-pause] frame " + this.framesDrawn);
+         }
+         if (this.framesDrawn == 60) {
+            ApexTitleScreen.writeFrameTo("apex-pause.png");
+         }
       }
       float var2 = Ease.outCubic(Math.min(1.0F, (float)(System.nanoTime() - this.openNanos) / 1.8E8F));
       if (this.closing) {
