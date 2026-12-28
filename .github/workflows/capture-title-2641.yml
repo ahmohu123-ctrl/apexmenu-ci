@@ -1,0 +1,57 @@
+name: capture-title-2641
+# The client's own title screen, captured on the tree it ships from: fabric 26.4.1,
+# assembled from Mojang's metadata (scripts/runtime-2641.py) and launched the way
+# capture-1920 launches it. Both GUI scales come from one dispatch, so the frame
+# that judges the look and the frame that proves it scales are never a run apart.
+# No world is generated: the title screen is the first thing the client draws.
+on:
+  push:
+    paths:
+      - 'fabric-26.4.1/src/main/java/com/apex/menu/ApexTitleScreen.java'
+      - 'scripts/record-title.sh'
+      - '.github/workflows/capture-title-2641.yml'
+  workflow_dispatch:
+jobs:
+  title:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        scale: ['1', '2']
+    steps:
+      - uses: actions/checkout@v4
+      - name: stamp version from version.txt
+        run: bash scripts/set-version.sh
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: system deps
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/*azure* || true
+          sudo apt-get update -o Acquire::Retries=3 || true
+          sudo apt-get install -y xvfb xdotool scrot imagemagick libopenal1 libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils x11-utils python3
+      - name: build the 26.4.1 mod
+        run: bash scripts/build-2641.sh 26.4.1 fabric-26.4.1
+      - name: assemble a 26.4.1 client
+        run: python3 scripts/runtime-2641.py 26.4.1 /tmp/mc2641 fabric-26.4.1/build/libs fabric-26.4.1/build/libs
+      - name: capture the title screen at guiScale ${{ matrix.scale }}
+        env:
+          APEX_W: '1920'
+          APEX_H: '1080'
+        run: bash scripts/record-title.sh /tmp/launch-2641.sh "fabric-26.4.1-g${{ matrix.scale }}" /tmp/mc2641/game "${{ matrix.scale }}"
+      - name: what came out
+        if: always()
+        run: |
+          ls -l shots || true
+          for f in shots/*.png; do [ -f "$f" ] && identify "$f" || true; done
+          grep -a "apex-screen\|apex-verify" /tmp/client-fabric-26.4.1-g${{ matrix.scale }}.log | head -20 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: title-fabric-26.4.1-g${{ matrix.scale }}
+          path: |
+            shots/**
+            /tmp/client-fabric-26.4.1-g${{ matrix.scale }}.log
+          if-no-files-found: warn

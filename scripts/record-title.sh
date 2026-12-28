@@ -24,7 +24,20 @@ if [ -f "$GAMEDIR/options.txt" ]; then
   mv "$GAMEDIR/options.txt.tmp" "$GAMEDIR/options.txt"
 fi
 echo "guiScale:$SCALE" >> "$GAMEDIR/options.txt"
-echo "guiScale set to $SCALE in $GAMEDIR/options.txt"
+# the window has to be the frame size: a client that starts at 854x480 and is
+# grabbed off a 1920x1080 screen is a small picture of a big desktop
+if [ -n "${APEX_W:-}" ]; then
+  grep -v '^overrideWidth:' "$GAMEDIR/options.txt" > "$GAMEDIR/options.txt.tmp" || true
+  mv "$GAMEDIR/options.txt.tmp" "$GAMEDIR/options.txt"
+  echo "overrideWidth:$APEX_W" >> "$GAMEDIR/options.txt"
+fi
+if [ -n "${APEX_H:-}" ]; then
+  grep -v '^overrideHeight:' "$GAMEDIR/options.txt" > "$GAMEDIR/options.txt.tmp" || true
+  mv "$GAMEDIR/options.txt.tmp" "$GAMEDIR/options.txt"
+  echo "overrideHeight:$APEX_H" >> "$GAMEDIR/options.txt"
+fi
+echo "guiScale set to $SCALE in $GAMEDIR/options.txt, window ${APEX_W:-default}x${APEX_H:-default}"
+grep -E '^(guiScale|overrideWidth|overrideHeight):' "$GAMEDIR/options.txt" || true
 
 export DISPLAY=:99
 export LIBGL_ALWAYS_SOFTWARE=1
