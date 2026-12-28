@@ -103,6 +103,11 @@ jobs:
           ls -l shots || true
           for f in shots/*.png; do [ -f "$f" ] && identify "$f" || true; done
           grep -a "apex-screen\|apex-verify" /tmp/client-fabric-1.21.11-g${{ matrix.scale }}.log | head -20 || true
+          for extra in /tmp/client-*-settings.log; do
+            [ -f "$extra" ] || continue
+            echo "== $extra"
+            grep -a -A18 "Exception\|apex-screen" "$extra" | head -60 || true
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
