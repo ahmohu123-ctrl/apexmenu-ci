@@ -674,7 +674,9 @@ public class ModsScreen extends Screen {
    private void text(GuiGraphics g, String text, int x, int y, int size, int color, boolean bold) {
       float s = this.fontFactor(size);
       g.pose().pushMatrix();
-      g.pose().translate(Math.round(x), Math.round(y));
+      // the glyph box starts above the line box, so a scaled run is nudged down by the
+      // scale it gained: without this its top row is cut off
+      g.pose().translate(Math.round(x), Math.round(y) + (int) s - 1);
       g.pose().scale(s, s);
       Draw.textRaw(g, this.font, text, 0, 0, color);
       if (bold) {

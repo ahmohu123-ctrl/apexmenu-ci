@@ -345,7 +345,7 @@ public class ApexPauseScreen extends Screen {
       for (int i = 0; i < text.length(); i++) {
          String ch = String.valueOf(text.charAt(i));
          g.pose().pushMatrix();
-         g.pose().translate(cx, y);
+         g.pose().translate(cx, y + (int) scale - 1);
          g.pose().scale(scale, scale);
          Draw.textRaw(g, this.font, ch, 0, 0, color);
          g.pose().popMatrix();
