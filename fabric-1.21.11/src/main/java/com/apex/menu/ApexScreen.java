@@ -161,9 +161,9 @@ public class ApexScreen extends Screen {
 
    }
 
-   @Override
    private int framesDrawn;
 
+   @Override
    public void render(GuiGraphics var1, int mouseX, int mouseY, float partialTick) {
       if (VERIFY && ++this.framesDrawn == 5) {
          ApexTitleScreen.writeFrameTo("apex-mods.png");
