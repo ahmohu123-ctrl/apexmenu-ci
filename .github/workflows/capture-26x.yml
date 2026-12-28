@@ -43,6 +43,7 @@ jobs:
           APEX_H: '1080'
           APEX_GUI_SCALE: '1'
           APEX_SETTINGS_SHOT: '1'
+          APEX_HUD_MOVED: '1'
         run: |
           bash scripts/record-loader.sh "/tmp/launch-neoforge-26.1.2.sh" "neoforge-26.1.2" "/tmp/mcrt/game" "26.1.2"
       - name: what came out

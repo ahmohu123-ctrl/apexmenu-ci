@@ -24,6 +24,16 @@ if ! bash "$(dirname "$0")/make-verify-world.sh" "$MCVER" "$GAMEDIR"; then
   echo "::error::$LABEL: no world to open. The $MCVER world could not be generated, and without it the client stays on the title screen where the pause screen cannot open - this row proves nothing about the mod until a save exists. The generator's own lines above say why it failed."
   exit 1
 fi
+# A moved HUD, when the row asks for it: the point of the frame is to show that the
+# position and size in the settings file are what the overlay obeys, so the file is
+# written before the client starts and the frame is compared against the defaults.
+if [ "${APEX_HUD_MOVED:-0}" = "1" ]; then
+  mkdir -p "$GAMEDIR/config"
+  cat > "$GAMEDIR/config/apexmenu.json" <<'JSON'
+{"values":{"hud.fps":"true","hud.fps.x":"60","hud.fps.y":"8","hud.fps.scale":"150","hud.fpsstyle":"Boxed","hud.ping":"true","hud.ping.x":"60","hud.ping.y":"20","hud.coords":"true","hud.coords.x":"60","hud.coords.y":"32","hud.background":"true","hud.keystrokes":"true","keys.show":"true"}}
+JSON
+  echo "hud moved: fps at 60%/8% and 150%, ping and coords below it"
+fi
 echo "save: $SAVE (level.dat $(stat -c%s "$SAVE/level.dat" 2>/dev/null || echo '?') bytes, $(find "$SAVE" -name '*.mca' 2>/dev/null | wc -l) chunk files, $(du -sh "$SAVE" 2>/dev/null | cut -f1))"
 SHOTS="$PWD/shots"
 mkdir -p "$SHOTS"
