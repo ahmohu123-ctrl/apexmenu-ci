@@ -86,6 +86,17 @@ jobs:
           [ -f "$log" ] || log=$(ls /tmp/client-*mods*.log 2>/dev/null | head -1)
           echo "log: $log"
           if [ -n "$log" ]; then grep -a -A25 "Incompatible mods found" "$log" | head -40; fi
+      - name: capture the settings screen at guiScale ${{ matrix.scale }}
+        if: matrix.scale == '2'
+        continue-on-error: true
+        env:
+          APEX_W: '1920'
+          APEX_H: '1080'
+          APEX_SCREEN: 'settings'
+        run: |
+          bash scripts/record-title.sh /tmp/launch-1211.sh \
+            "fabric-1.21.11-g${{ matrix.scale }}-settings" \
+            "$GITHUB_WORKSPACE/fabric-1.21.11/run" "${{ matrix.scale }}"
       - name: what came out
         if: always()
         run: |
