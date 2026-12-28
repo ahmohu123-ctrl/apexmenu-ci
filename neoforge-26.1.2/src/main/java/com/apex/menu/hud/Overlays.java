@@ -31,6 +31,8 @@ public final class Overlays {
    private static final int RADIUS = 5;
 
    private static final float NUMBER_SCALE = 2.0F;
+   private static final float LABEL_SCALE = 1.25F;
+   private static final int CAP_BASE = 26;
 
    private static int fpsValue = 0;
    private static long lastFpsSample = 0L;
@@ -107,16 +109,20 @@ public final class Overlays {
       int var8 = axis(var0.guiWidth(), cfg().num("hud." + var2 + ".x", var3));
       int var9 = axis(var0.guiHeight(), cfg().num("hud." + var2 + ".y", var4));
       float var10 = scaleOf(var2);
-      int var11 = Math.round(var1.width(var5) * NUMBER_SCALE * var10);
-      int var12 = Math.round(var1.width(var6) * var10);
-      int var13 = CARD_PAD * 2 + var11 + 3 + var12;
-      int var14 = Math.round(CARD_PAD * 2 + var1.lineHeight * NUMBER_SCALE * var10);
+      float var11 = NUMBER_SCALE * var10;
+      float var12 = LABEL_SCALE * var10;
+      int var13 = Math.round(var1.width(var5) * var11);
+      int var14 = Math.round(var1.width(var6) * var12);
+      int var15 = CARD_PAD * 2 + var13 + 4 + var14;
+      int var16 = Math.round(CARD_PAD * 2 + var1.lineHeight * var11);
       if (var7) {
-         glass(var0, var8, var9, var13, var14);
+         glass(var0, var8, var9, var15, var16);
       }
-      number(var0, var1, var5, var8 + CARD_PAD, var9 + CARD_PAD, NUMBER_SCALE * var10, Theme.TEXT);
-      var0.drawString(var1, var6, var8 + CARD_PAD + var11 + 3,
-         var9 + var14 - CARD_PAD - var1.lineHeight, Theme.TEXT_DIM);
+      number(var0, var1, var5, var8 + CARD_PAD, var9 + CARD_PAD, var11, Theme.TEXT);
+      // centred on the number rather than sitting on its bottom edge: the label is a
+      // unit, not a second line
+      int var17 = var9 + Math.round(CARD_PAD + (var1.lineHeight * var11 - var1.lineHeight * var12) / 2.0F);
+      number(var0, var1, var6, var8 + CARD_PAD + var13 + 4, var17, var12, Theme.TEXT_DIM);
    }
 
    private static void pingCard(Surface var0, Font var1, String var2, int var3, int var4, String var5,
@@ -124,19 +130,21 @@ public final class Overlays {
       int var9 = axis(var0.guiWidth(), cfg().num("hud." + var2 + ".x", var3));
       int var10 = axis(var0.guiHeight(), cfg().num("hud." + var2 + ".y", var4));
       float var11 = scaleOf(var2);
-      int var12 = Math.round(var1.width(var5) * NUMBER_SCALE * var11);
-      int var13 = Math.round(var1.width(var6) * var11);
-      int var14 = CARD_PAD * 2 + var12 + 3 + var13;
-      int var15 = Math.round(CARD_PAD * 2 + var1.lineHeight * NUMBER_SCALE * var11);
+      float var12 = NUMBER_SCALE * var11;
+      float var13 = LABEL_SCALE * var11;
+      int var14 = Math.round(var1.width(var5) * var12);
+      int var15 = Math.round(var1.width(var6) * var13);
+      int var16 = CARD_PAD * 2 + var14 + 4 + var15;
+      int var17 = Math.round(CARD_PAD * 2 + var1.lineHeight * var12);
       if (var7) {
-         glass(var0, var9, var10, var14, var15);
+         glass(var0, var9, var10, var16, var17);
       }
       // green under 80ms, amber under 160, red past that: the colour is the reading,
       // the number is the detail
-      int var16 = var8 < 0 ? Theme.TEXT_DIM : (var8 < 80 ? Theme.ACCENT : (var8 < 160 ? Theme.AMBER : Theme.DANGER));
-      number(var0, var1, var5, var9 + CARD_PAD, var10 + CARD_PAD, NUMBER_SCALE * var11, var16);
-      var0.drawString(var1, var6, var9 + CARD_PAD + var12 + 3,
-         var10 + var15 - CARD_PAD - var1.lineHeight, Theme.TEXT_DIM);
+      int var18 = var8 < 0 ? Theme.TEXT_DIM : (var8 < 80 ? Theme.ACCENT : (var8 < 160 ? Theme.AMBER : Theme.DANGER));
+      number(var0, var1, var5, var9 + CARD_PAD, var10 + CARD_PAD, var12, var18);
+      int var19 = var10 + Math.round(CARD_PAD + (var1.lineHeight * var12 - var1.lineHeight * var13) / 2.0F);
+      number(var0, var1, var6, var9 + CARD_PAD + var14 + 4, var19, var13, Theme.TEXT_DIM);
    }
 
    private static void coordsCard(Surface var0, Font var1, String var2, int var3, int var4, boolean var5,
@@ -144,17 +152,19 @@ public final class Overlays {
       int var7 = axis(var0.guiWidth(), cfg().num("hud." + var2 + ".x", var3));
       int var8 = axis(var0.guiHeight(), cfg().num("hud." + var2 + ".y", var4));
       float var9 = scaleOf(var2);
-      String var10 = String.format("%.0f %.0f %.0f", var6.player.getX(), var6.player.getY(), var6.player.getZ());
-      int var11 = Math.round(var1.width("XYZ ") * var9);
-      int var12 = Math.round(var1.width(var10) * var9);
-      int var13 = CARD_PAD * 2 + var11 + var12 + 3;
-      int var14 = Math.round(CARD_PAD * 2 + var1.lineHeight * var9);
+      float var10 = 1.5F * var9;
+      float var11 = LABEL_SCALE * var9;
+      String var12 = String.format("%.0f %.0f %.0f", var6.player.getX(), var6.player.getY(), var6.player.getZ());
+      int var13 = Math.round(var1.width("XYZ") * var11);
+      int var14 = Math.round(var1.width(var12) * var10);
+      int var15 = CARD_PAD * 2 + var13 + 4 + var14;
+      int var16 = Math.round(CARD_PAD * 2 + var1.lineHeight * var10);
       if (var5) {
-         glass(var0, var7, var8, var13, var14);
+         glass(var0, var7, var8, var15, var16);
       }
-      var0.drawString(var1, "XYZ", var7 + CARD_PAD, var8 + CARD_PAD + (var14 - CARD_PAD * 2 - var1.lineHeight) / 2,
-         Theme.TEXT_DIM);
-      number(var0, var1, var10, var7 + CARD_PAD + var11 + 3, var8 + CARD_PAD, var9, Theme.TEXT);
+      int var17 = var8 + Math.round(CARD_PAD + (var1.lineHeight * var10 - var1.lineHeight * var11) / 2.0F);
+      number(var0, var1, "XYZ", var7 + CARD_PAD, var17, var11, Theme.TEXT_DIM);
+      number(var0, var1, var12, var7 + CARD_PAD + var13 + 4, var8 + CARD_PAD, var10, Theme.TEXT);
    }
 
    // A glass card: the same fill and the same soft border the launcher's panels use,
@@ -184,8 +194,8 @@ public final class Overlays {
       KeyMapping var7 = var1.options.keyLeft;
       KeyMapping var8 = var1.options.keyRight;
       float var9 = var3 / 100.0F;
-      int var10 = Math.round(20 * var9);
-      int var11 = Math.max(2, Math.round(3 * var9));
+      int var10 = Math.round(CAP_BASE * var9);
+      int var11 = Math.max(3, Math.round(4 * var9));
       String var12 = cfg().str("keys.layout", "Default Layout");
       int var13 = axis(var0.guiWidth(), cfg().num("keys.x", 1));
       int var14 = var4 - EDGE - (var10 * 2 + var11);
