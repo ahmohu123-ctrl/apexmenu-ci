@@ -202,7 +202,7 @@ public class ApexPauseScreen extends Screen {
          if (this.framesDrawn == 1 || this.framesDrawn % 60 == 0) {
             System.out.println("[apex-pause] frame " + this.framesDrawn);
          }
-         if (this.framesDrawn == 60) {
+         if (this.framesDrawn == 5) {
             ApexTitleScreen.writeFrameTo("apex-pause.png");
          }
       }
