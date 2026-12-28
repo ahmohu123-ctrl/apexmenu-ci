@@ -213,6 +213,11 @@ public class ApexTitleScreen extends Screen {
       if (this.framesDrawn == 40 && "pause".equals(System.getProperty("apexmenu.screen"))) {
          net.minecraft.client.Minecraft.getInstance().setScreen(new ApexPauseScreen());
       }
+      // and the mods panel, which is a window of its own: photographed the same way, so
+      // its frame does not depend on a click that a headless run cannot make
+      if (this.framesDrawn == 40 && "mods".equals(System.getProperty("apexmenu.screen"))) {
+         net.minecraft.client.Minecraft.getInstance().setScreen(new ModsScreen());
+      }
       if (this.framesDrawn == 1 || this.framesDrawn % 60 == 0) {
          System.out.println("[apex-render] frame " + this.framesDrawn + " screen=" + this.getClass().getSimpleName()
             + " size=" + this.width + "x" + this.height);

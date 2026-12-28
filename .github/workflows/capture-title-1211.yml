@@ -58,6 +58,16 @@ jobs:
           bash scripts/record-title.sh /tmp/launch-1211.sh \
             "fabric-1.21.11-g${{ matrix.scale }}" \
             "$GITHUB_WORKSPACE/fabric-1.21.11/run" "${{ matrix.scale }}"
+      - name: capture the mods panel at guiScale ${{ matrix.scale }}
+        if: matrix.scale == '2'
+        env:
+          APEX_W: '1920'
+          APEX_H: '1080'
+          APEX_SCREEN: 'mods'
+        run: |
+          bash scripts/record-title.sh /tmp/launch-1211.sh \
+            "fabric-1.21.11-g${{ matrix.scale }}-mods" \
+            "$GITHUB_WORKSPACE/fabric-1.21.11/run" "${{ matrix.scale }}"
       - name: what came out
         if: always()
         run: |
