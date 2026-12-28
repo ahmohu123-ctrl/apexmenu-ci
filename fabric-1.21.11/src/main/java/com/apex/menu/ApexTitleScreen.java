@@ -28,8 +28,8 @@ public class ApexTitleScreen extends Screen {
    // row top .4206 of the height, row height .0639, gap .0119, block bottom .864
    private static final float BLOCK_W = 0.3400F;
    private static final float FIRST_Y = 0.3150F;
-   private static final float ROW_H = 0.0760F;
-   private static final float GAP = 0.0140F;
+   private static final float ROW_H = 0.0720F;
+   private static final float GAP = 0.0110F;
    private static final float HALF_GAP = 0.0052F;      // 7px at the reference width
    private static final float PLATE_W = 0.1900F;
    private static final float PLATE_H = 0.0730F;
@@ -54,7 +54,7 @@ public class ApexTitleScreen extends Screen {
 
    private static final String[] LABELS = {
       "SINGLEPLAYER", "MULTIPLAYER", "APEX SERVERS & REALMS",
-      "MOD LIBRARY & MANAGER", "APEX CLIENT SETTINGS", "OPTIONS...", "QUIT GAME"
+      "MOD LIBRARY & MANAGER", "APEX CLIENT SETTINGS", "OPTIONS", "QUIT GAME"
    };
    private static final int[] ICONS = { 0, 1, 2, 3, 4, 5, 6 };
 
@@ -81,20 +81,17 @@ public class ApexTitleScreen extends Screen {
       this.boxes.clear();
       int w = this.width;
       int h = this.height;
+      // seven rows, each the full width of the block: the two half-width cards forced
+      // their labels down to an ellipsis, and a menu row that ends in "..." reads as
+      // broken. A full-width row holds its whole name at the size the label deserves.
       int blockW = Math.round(w * BLOCK_W);
       int x = (w - blockW) / 2;
       int y = Math.round(h * FIRST_Y);
       int rowH = Math.round(h * ROW_H);
       int gap = Math.round(h * GAP);
-      int halfGap = Math.round(w * HALF_GAP);
-      int halfW = (blockW - halfGap) / 2;
-      for (int i = 0; i < 4; i++) {
+      for (int i = 0; i < LABELS.length; i++) {
          this.boxes.add(new int[] { x, y + i * (rowH + gap), blockW, rowH });
       }
-      int pairY = y + 4 * (rowH + gap);
-      this.boxes.add(new int[] { x, pairY, halfW, rowH });
-      this.boxes.add(new int[] { x + halfW + halfGap, pairY, halfW, rowH });
-      this.boxes.add(new int[] { x, pairY + rowH + gap, blockW, rowH });
       if (Boolean.getBoolean("apexmenu.verify")) {
          System.out.println("[apex-screen] title screen opened " + w + "x" + h + " rows=" + this.boxes.size()
             + " class=" + this.getClass().getName());
@@ -181,8 +178,8 @@ public class ApexTitleScreen extends Screen {
       g.fillGradient(0, 0, w, h, 0xFF141826, 0xFF05060A);
       int bw0 = Math.round(w * BLOCK_W);
       int bx0 = (w - bw0) / 2;
-      int by0 = Math.round(h * FIRST_Y) - 20;
-      int bh0 = Math.round(h * (6 * ROW_H + 5 * GAP)) + 40;
+      int by0 = Math.round(h * FIRST_Y) - 18;
+      int bh0 = Math.round(h * (7 * ROW_H + 6 * GAP)) + 40;
       Draw.roundedRect(g, bx0 - 22, by0, bw0 + 44, bh0, 18, 0x12FFFFFF);
       Draw.roundedBorder(g, bx0 - 22, by0, bw0 + 44, bh0, 18, 0x16FFFFFF);
 
@@ -364,8 +361,8 @@ public class ApexTitleScreen extends Screen {
       // left over after the icon decides the cut, and a cut label ends in "..." rather
       // than running into the next card
       float sc = 1.6F;
-      int room = Math.round((rw - 62) / sc);
-      String label = Draw.truncate(this.font, LABELS[index], room);
+      // every label is its whole name; the clearance to the icon is part of the room
+      String label = LABELS[index];
       int cx = x + rw / 2;
       int cy = y + Math.round((rh - this.font.lineHeight * sc) / 2.0F);
       g.pose().pushMatrix();
@@ -374,7 +371,7 @@ public class ApexTitleScreen extends Screen {
       g.pose().popMatrix();
       g.pose().pushMatrix();
       g.pose().scale(sc, sc);
-      this.icon(g, ICONS[index], Math.round((x + rw - 38) / sc), Math.round((y + rh / 2 - 5) / sc),
+      this.icon(g, ICONS[index], Math.round((x + rw - 40) / sc), Math.round((y + rh / 2 - 5) / sc),
          primary || hot ? GREEN_BRIGHT : TEXT_DIM);
       g.pose().popMatrix();
    }
