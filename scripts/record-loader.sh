@@ -54,7 +54,7 @@ export DISPLAY=:99
 # context the forced visual could not match.
 export LIBGL_ALWAYS_SOFTWARE=1
 export XDG_RUNTIME_DIR=/tmp/xdg
-export JAVA_TOOL_OPTIONS="-Dapexmenu.verify=true"
+export JAVA_TOOL_OPTIONS="-Dapexmenu.verify=true${APEX_HUD_WIDE:+ -Dapexmenu.hud.wide=true}"
 mkdir -p /tmp/xdg
 
 # a plain Xvfb screen, exactly as the fabric rows run it. The GLX extension is on

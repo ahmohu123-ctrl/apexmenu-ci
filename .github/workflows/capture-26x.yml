@@ -73,6 +73,21 @@ jobs:
         run: |
           bash scripts/record-loader.sh "/tmp/launch-neoforge-26.1.2.sh" "neoforge-26.1.2" "/tmp/mcrt/game" "26.1.2"
 
+      # the widest values the cards will ever hold, so the label gap is checked against
+      # a four-digit frame rate and a negative three-digit coordinate, not just against
+      # whatever the test world happens to show
+      - name: capture the widest values the cards hold
+        env:
+          APEX_W: '1920'
+          APEX_H: '1080'
+          APEX_GUI_SCALE: '1'
+          APEX_SETTINGS_SHOT: '1'
+          APEX_HUD_SCALE: '100'
+          APEX_HUD_WIDE: '1'
+          APEX_SHOT_SUFFIX: '-wide'
+        run: |
+          bash scripts/record-loader.sh "/tmp/launch-neoforge-26.1.2.sh" "neoforge-26.1.2" "/tmp/mcrt/game" "26.1.2"
+
       - name: what came out
         if: always()
         run: |

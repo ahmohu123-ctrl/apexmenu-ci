@@ -33,6 +33,11 @@ public final class Overlays {
    private static final float NUMBER_SCALE = 2.0F;
    private static final float LABEL_SCALE = 1.25F;
    private static final int CAP_BASE = 26;
+   private static final int LABEL_GAP = 8;
+   // the harness can ask for the widest numbers the cards will ever hold, so the
+   // layout is checked against a four-digit frame rate and a negative three-digit
+   // coordinate instead of only against whatever the test world happens to show
+   private static final boolean WIDE = Boolean.getBoolean("apexmenu.hud.wide");
 
    private static int fpsValue = 0;
    private static long lastFpsSample = 0L;
@@ -79,11 +84,11 @@ public final class Overlays {
       int var4 = var0.guiHeight();
 
       if (cfg().bool("hud.fps", true)) {
-         fpsCard(var0, var2, "fps", 1, 1, Integer.toString(fps()), "FPS", var3);
+         fpsCard(var0, var2, "fps", 1, 1, WIDE ? "1444" : Integer.toString(fps()), "FPS", var3);
       }
       if (cfg().bool("hud.ping", false)) {
          int var5 = ping();
-         pingCard(var0, var2, "ping", 1, 9, var5 < 0 ? "--" : Integer.toString(var5), "MS", var3, var5);
+         pingCard(var0, var2, "ping", 1, 9, WIDE ? "999" : (var5 < 0 ? "--" : Integer.toString(var5)), "MS", var3, var5);
       }
       if (cfg().bool("hud.coords", false)) {
          coordsCard(var0, var2, "coords", 1, 17, var3, var1);
@@ -113,7 +118,7 @@ public final class Overlays {
       float var12 = LABEL_SCALE * var10;
       int var13 = Math.round(var1.width(var5) * var11);
       int var14 = Math.round(var1.width(var6) * var12);
-      int var15 = CARD_PAD * 2 + var13 + 4 + var14;
+      int var15 = CARD_PAD * 2 + var13 + LABEL_GAP + var14;
       int var16 = Math.round(CARD_PAD * 2 + var1.lineHeight * var11);
       if (var7) {
          glass(var0, var8, var9, var15, var16);
@@ -122,7 +127,7 @@ public final class Overlays {
       // centred on the number rather than sitting on its bottom edge: the label is a
       // unit, not a second line
       int var17 = var9 + Math.round(CARD_PAD + (var1.lineHeight * var11 - var1.lineHeight * var12) / 2.0F);
-      number(var0, var1, var6, var8 + CARD_PAD + var13 + 4, var17, var12, Theme.TEXT_DIM);
+      number(var0, var1, var6, var8 + CARD_PAD + var13 + LABEL_GAP, var17, var12, Theme.TEXT_DIM);
    }
 
    private static void pingCard(Surface var0, Font var1, String var2, int var3, int var4, String var5,
@@ -134,7 +139,7 @@ public final class Overlays {
       float var13 = LABEL_SCALE * var11;
       int var14 = Math.round(var1.width(var5) * var12);
       int var15 = Math.round(var1.width(var6) * var13);
-      int var16 = CARD_PAD * 2 + var14 + 4 + var15;
+      int var16 = CARD_PAD * 2 + var14 + LABEL_GAP + var15;
       int var17 = Math.round(CARD_PAD * 2 + var1.lineHeight * var12);
       if (var7) {
          glass(var0, var9, var10, var16, var17);
@@ -144,7 +149,7 @@ public final class Overlays {
       int var18 = var8 < 0 ? Theme.TEXT_DIM : (var8 < 80 ? Theme.ACCENT : (var8 < 160 ? Theme.AMBER : Theme.DANGER));
       number(var0, var1, var5, var9 + CARD_PAD, var10 + CARD_PAD, var12, var18);
       int var19 = var10 + Math.round(CARD_PAD + (var1.lineHeight * var12 - var1.lineHeight * var13) / 2.0F);
-      number(var0, var1, var6, var9 + CARD_PAD + var14 + 4, var19, var13, Theme.TEXT_DIM);
+      number(var0, var1, var6, var9 + CARD_PAD + var14 + LABEL_GAP, var19, var13, Theme.TEXT_DIM);
    }
 
    private static void coordsCard(Surface var0, Font var1, String var2, int var3, int var4, boolean var5,
@@ -154,17 +159,19 @@ public final class Overlays {
       float var9 = scaleOf(var2);
       float var10 = 1.5F * var9;
       float var11 = LABEL_SCALE * var9;
-      String var12 = String.format("%.0f %.0f %.0f", var6.player.getX(), var6.player.getY(), var6.player.getZ());
+      String var12 = WIDE
+         ? "-1024 320 -2048"
+         : String.format("%.0f %.0f %.0f", var6.player.getX(), var6.player.getY(), var6.player.getZ());
       int var13 = Math.round(var1.width("XYZ") * var11);
       int var14 = Math.round(var1.width(var12) * var10);
-      int var15 = CARD_PAD * 2 + var13 + 4 + var14;
+      int var15 = CARD_PAD * 2 + var13 + LABEL_GAP + var14;
       int var16 = Math.round(CARD_PAD * 2 + var1.lineHeight * var10);
       if (var5) {
          glass(var0, var7, var8, var15, var16);
       }
       int var17 = var8 + Math.round(CARD_PAD + (var1.lineHeight * var10 - var1.lineHeight * var11) / 2.0F);
       number(var0, var1, "XYZ", var7 + CARD_PAD, var17, var11, Theme.TEXT_DIM);
-      number(var0, var1, var12, var7 + CARD_PAD + var13 + 4, var8 + CARD_PAD, var10, Theme.TEXT);
+      number(var0, var1, var12, var7 + CARD_PAD + var13 + LABEL_GAP, var8 + CARD_PAD, var10, Theme.TEXT);
    }
 
    // A glass card: the same fill and the same soft border the launcher's panels use,
