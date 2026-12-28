@@ -1,5 +1,6 @@
 package com.apex.menu;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.apex.menu.ui.Draw;
 import com.apex.menu.ui.Sfx;
 import java.util.ArrayList;
@@ -25,7 +26,7 @@ public class SettingsScreen extends ShellScreen {
       { "cosm.accent", "cosm.radius", "cosm.opacity", "cosm.glow" },
       { "hud.background", "hud.coords", "hud.keystrokes", "keys.background", "keys.size", "keys.sprint", "hud.fps", "hud.fpsstyle", "hud.ping" },
       { "perf.fpscap", "perf.dist", "perf.particles", "perf.shadows", "perf.bob" },
-      { "bind.vanilla" },
+      { "bind.open", "bind.update", "bind.vanilla" },
       { "prof.save", "prof.update" },
       {}
    };
@@ -34,6 +35,8 @@ public class SettingsScreen extends ShellScreen {
    private final List<int[]> rowBoxes = new ArrayList<>();
    private int hoveredRow = -1;
    private int dragging = -1;
+   /** Set while the player is choosing a key for this row; the next key press binds it. */
+   private String pendingBind;
 
    public SettingsScreen() {
       super();
@@ -225,11 +228,17 @@ public class SettingsScreen extends ShellScreen {
             }
          }
          case Settings.KEY -> {
-            String bound = ApexMenu.config.str(def.id, def.def);
+            // the key the game actually has, not a stored label: rebind it anywhere and this
+            // row follows, and a mapping that could not be registered reads UNAVAILABLE
+            boolean listening = def.id.equals(this.pendingBind);
+            String bound = listening ? "PRESS A KEY" : Keybinds.label(def.id);
             int pillW = u(120);
             int pillH = u(24);
             int pillX = right - pillW;
-            Draw.roundedRect(g, pillX, y + (h - pillH) / 2, pillW, pillH, u(6), 0x22FFFFFF);
+            Draw.roundedRect(g, pillX, y + (h - pillH) / 2, pillW, pillH, u(6), listening ? 0x3348B07A : 0x22FFFFFF);
+            if (listening) {
+               Draw.roundedBorder(g, pillX, y + (h - pillH) / 2, pillW, pillH, u(6), 0x8848B07A);
+            }
             this.textCentered(g, bound, pillX + pillW / 2, y + (h - 9) / 2, 9, TEXT, false);
          }
          default -> {
@@ -291,7 +300,26 @@ public class SettingsScreen extends ShellScreen {
 
    // ---------------------------------------------------------------- input
    @Override
+   public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+      if (this.pendingBind != null) {
+         String id = this.pendingBind;
+         this.pendingBind = null;
+         if (event.key() == 256) {                 // Esc keeps the key it had
+            this.say("Kept " + Keybinds.label(id) + ".");
+            return true;
+         }
+         if (Keybinds.bind(id, InputConstants.getKey(event))) {
+            this.say("Bound to " + Keybinds.label(id) + ".");
+         }
+         return true;
+      }
+      return super.keyPressed(event);
+   }
+
+   @Override
    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent click, boolean doubled) {
+      // any click ends a key capture that was waiting, so a stray click cannot eat the next key
+      this.pendingBind = null;
       if (click.button() == 0 && !this.isMods()) {
          for (int[] box : this.rowBoxes) {
             if (this.inside(click.x(), click.y(), box[0], box[1], box[2], box[3])) {
@@ -344,7 +372,14 @@ public class SettingsScreen extends ShellScreen {
             ApexMenu.config.set(def.id, def.opts[(at + 1) % def.opts.length]);
             ApexMenu.config.save();
          }
-         case Settings.KEY -> Minecraft.getInstance().setScreen(new OptionsScreen(this, Minecraft.getInstance().options));
+         case Settings.KEY -> {
+            if (Keybinds.isBound(def.id)) {
+               this.pendingBind = def.id;
+               this.say("Press the key you want for this row. Esc keeps the current one.");
+            } else {
+               this.say("This key needs Fabric API, which is missing from the instance.");
+            }
+         }
          default -> {
             if ("prof.save".equals(def.id)) {
                this.say("Settings saved as they are.");

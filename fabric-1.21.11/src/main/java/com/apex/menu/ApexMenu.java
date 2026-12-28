@@ -51,6 +51,9 @@ public class ApexMenu implements ClientModInitializer {
    public static final boolean VERIFY = Boolean.getBoolean("apexmenu.verify");
 
    public void onInitializeClient() {
+      // the client's own keys come up first: the pause screen and the loading screen both
+      // print the real binding, and a key that cannot be registered says so instead
+      Keybinds.init();
       VerifyHook.start();
       config = ApexConfig.load();
       DEBUG = config.bool("debug", false);

@@ -93,8 +93,8 @@ public final class Settings {
             var1.add(toggle("cosm.blur", "Effects", "Menu Blur", "Blur the world behind the menu", "true"));
             break;
          case 5:
-            var1.add(key("bind.open", "Menu", "Open ACLINTE Menu", "Shortcut stored by ACLINTE", "RIGHT SHIFT"));
-            var1.add(key("bind.update", "Menu", "Open Update Screen", "Shortcut stored by ACLINTE", "NONE"));
+            var1.add(key("bind.open", "Menu", "Open ACLINTE Menu", "Opens this menu while you are in game", "RIGHT SHIFT"));
+            var1.add(key("bind.update", "Menu", "Open Update Screen", "Opens the update screen while you are in game", "NONE"));
             var1.add(action("bind.vanilla", "Vanilla", "Minecraft Controls...", "Open the vanilla controls screen"));
             var1.add(toggle("menu.vanillaPause", "Vanilla", "Vanilla Pause Menu", "Use Minecraft's own pause screen, with ACLINTE SETTINGS inside it", "false"));
             break;

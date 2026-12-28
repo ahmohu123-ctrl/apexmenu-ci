@@ -195,6 +195,13 @@ public class PreparingScreen extends Screen {
       String loading = "Loading: " + now + "...";
       this.text(g, loading, (this.width - this.font.width(loading)) / 2, barY + barH + unit * 12, 0xFF9C9CA8);
 
+      // The tip names the key the game actually has. It is only printed because the key is
+      // registered through Fabric API; if that failed, the line says so instead of lying.
+      String tip = Keybinds.available()
+         ? "Press " + Keybinds.openLabel() + " in game to open the " + NAME + " menu"
+         : "Menu key off: Fabric API is missing from this instance";
+      this.text(g, tip, (this.width - this.font.width(tip)) / 2, barY + barH + unit * 26, 0xFF6E6E7C);
+
       int footerDivider = y + h - unit * 54;
       g.fill(x + unit * 14, footerDivider, x + w - unit * 14, footerDivider + 1, 0x22FFFFFF);
       String foot = NAME + " v" + ApexMenu.VERSION;

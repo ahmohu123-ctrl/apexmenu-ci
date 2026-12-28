@@ -20,11 +20,15 @@ repositories {
     // first, because Maven Central rate-limits a full Minecraft resolve from CI
     maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
     mavenCentral()
+    // Fabric API: the supported way to register a key binding and a client tick hook
+    maven { url 'https://maven.fabricmc.net/' }
 }
 dependencies {
     minecraft "com.mojang:minecraft:1.21.11"
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:0.16.10"
+    // pinned to the one Fabric API build that is published for this Minecraft version
+    modImplementation "net.fabricmc.fabric-api:fabric-api:0.141.7+1.21.11"
     // the version Minecraft itself ships; used to read a mod's mixin targets
     compileOnly "org.ow2.asm:asm:9.7.1"
 }
