@@ -152,13 +152,17 @@ public class ApexPauseScreen extends Screen {
       // the leading A is the mark, the rest of the name is white: the reference draws
       // the letter itself in the violet-to-cyan gradient rather than a glyph
       int tracking = Math.max(1, nameSize / 8);
-      int markSize = nameSize;
+      // the mark is the name's first letter, so it is drawn at the cap height of the
+      // text beside it and sits on the same baseline, one pixel of tracking apart
+      int capHeight = Math.round(nameSize * 0.78F);
       String rest = NAME.substring(1);
       int restW = this.spacedWidth(rest, nameSize, tracking);
-      int total = markSize + tracking + restW;
+      int markW = Math.round(capHeight * 0.86F);
+      int total = markW + 1 + restW;
       int x = cx - total / 2;
-      this.mark(g, x, y, markSize);
-      this.spaced(g, rest, x + markSize + tracking, y + (markSize - nameSize) / 2, nameSize, tracking, TEXT);
+      int baseline = y + nameSize - capHeight;
+      this.mark(g, x, baseline, capHeight);
+      this.spaced(g, rest, x + markW + 1, y, nameSize, tracking, TEXT);
 
       // the version under it, in light cyan
       int vSize = Math.max(7, Math.round(this.height * 0.015F));
@@ -348,18 +352,18 @@ public class ApexPauseScreen extends Screen {
 
    // the A silhouette with its slanted crossbar, in the client's cyan-to-magenta
    private void mark(GuiGraphics g, int x, int y, int size) {
-      int thick = Math.max(1, Math.round(size * 0.18F));
+      int thick = Math.max(1, Math.round(size * 0.17F));
+      int w = Math.max(thick * 2 + 1, Math.round(size * 0.86F));
       for (int i = 0; i < size; i++) {
-         float t = i / (float) (size - 1);
+         float t = i / (float) Math.max(1, size - 1);
          int color = blend(0xFF7FE3FF, 0xFFE07FE0, t);
-         int half = Math.round(size * 0.10F + t * size * 0.34F);
-         int l = x + size / 2 - half;
-         int r = x + size / 2 + half;
-         g.fill(l, y + i, l + thick, y + i + 1, color);
-         g.fill(r - thick, y + i, r, y + i + 1, color);
+         int half = Math.round((w - thick) * 0.5F * t);
+         int cx = x + w / 2;
+         g.fill(cx - half - thick / 2, y + i, cx - half + thick - thick / 2, y + i + 1, color);
+         g.fill(cx + half - thick / 2, y + i, cx + half + thick - thick / 2, y + i + 1, color);
       }
-      int barY = y + Math.round(size * 0.64F);
-      g.fill(x, barY, x + size, barY + Math.max(1, Math.round(size * 0.12F)), 0xFFC08BF0);
+      int barY = y + Math.round(size * 0.62F);
+      g.fill(x + Math.round(w * 0.12F), barY, x + w - Math.round(w * 0.12F), barY + Math.max(1, Math.round(size * 0.13F)), 0xFFC08BF0);
    }
 
    private static int blend(int a, int b, float t) {
