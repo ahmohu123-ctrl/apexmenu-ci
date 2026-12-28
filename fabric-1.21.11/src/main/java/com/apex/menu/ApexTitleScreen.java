@@ -210,7 +210,7 @@ public class ApexTitleScreen extends Screen {
       }
       // the harness can ask for the ESC screen instead of the title screen, so the pause
       // screen is photographed the same way: no window, no key, straight from the frame
-      if (this.framesDrawn == 120 && "pause".equals(System.getProperty("apexmenu.screen"))) {
+      if (this.framesDrawn == 40 && "pause".equals(System.getProperty("apexmenu.screen"))) {
          net.minecraft.client.Minecraft.getInstance().setScreen(new ApexPauseScreen());
       }
       if (this.framesDrawn == 1 || this.framesDrawn % 60 == 0) {
