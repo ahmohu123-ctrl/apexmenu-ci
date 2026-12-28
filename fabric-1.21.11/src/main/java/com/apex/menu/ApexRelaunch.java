@@ -1,4 +1,4 @@
-package com.apexmenu;
+package com.apex.menu;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
