@@ -63,7 +63,7 @@ jobs:
         run: |
           set -e
           mkdir -p fabric-1.21.11/run/mods
-          for project in sodium iris lithium; do
+          for project in sodium lithium; do
             url=$(curl -s "https://api.modrinth.com/v2/project/$project/version?game_versions=%5B%221.21.11%22%5D&loaders=%5B%22fabric%22%5D" \
               | jq -r '.[0].files[0].url // empty')
             if [ -n "$url" ]; then
