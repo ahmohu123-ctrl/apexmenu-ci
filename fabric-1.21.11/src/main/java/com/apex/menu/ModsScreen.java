@@ -573,7 +573,13 @@ public class ModsScreen extends Screen {
          this.say("Nothing to apply: these are the mods this session started with.");
          return;
       }
-      this.say("Restart to load " + this.pendingCount() + " changed mod" + (this.pendingCount() == 1 ? "" : "s") + ".");
+      int changed = this.pendingCount();
+      String world = ApexRelaunch.currentWorld();
+      this.say("Restarting for " + changed + " changed mod" + (changed == 1 ? "" : "s") + "...");
+      if (!ApexRelaunch.restart(world)) {
+         this.say("Could not restart from here: quit and start the game again to load " + changed + " change"
+            + (changed == 1 ? "" : "s") + ".");
+      }
    }
 
    private int pendingCount() {
