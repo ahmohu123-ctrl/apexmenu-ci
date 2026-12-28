@@ -1,9 +1,7 @@
 package com.apex.menu.mixin;
 
 import com.apex.menu.SettingsScreen;
-import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -22,11 +20,13 @@ public class MinecraftTickMixin {
    @Inject(method = "tick", at = @At("TAIL"))
    private void apexMenuKey(CallbackInfo info) {
       Minecraft client = (Minecraft) (Object) this;
-      if (client.level == null || client.getWindow() == null) {
+      if (client.level == null) {
          apexHeld = false;
          return;
       }
-      boolean down = InputConstants.isKeyDown(client.getWindow().getWindow(), GLFW.GLFW_KEY_RIGHT_SHIFT);
+      // Screen.hasShiftDown() is the client's own reading of the shift keys; this build
+      // has no public window handle to poll a single key with
+      boolean down = net.minecraft.client.gui.screens.Screen.hasShiftDown();
       if (down && !apexHeld && client.screen == null) {
          client.setScreen(new SettingsScreen());
       }
