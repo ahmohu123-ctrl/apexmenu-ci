@@ -121,12 +121,16 @@ public class PreparingScreen extends Screen {
       int unit = Math.max(1, Math.round(this.height / 750.0F * 1.0F));
 
       Draw.roundedRect(g, x, y, w, h, unit * 16, 0xF00B0D10);
-      Draw.roundedBorder(g, x - 1, y - 1, w + 2, h + 2, unit * 17, 0x5548B07A);
+      Draw.roundedBorder(g, x - 3, y - 3, w + 6, h + 6, unit * 19, 0x2248B07A);
+      Draw.roundedBorder(g, x - 2, y - 2, w + 4, h + 4, unit * 18, 0x3348B07A);
+      Draw.roundedBorder(g, x - 1, y - 1, w + 2, h + 2, unit * 17, 0x7748B07A);
       Draw.roundedBorder(g, x, y, w, h, unit * 16, 0x22FFFFFF);
 
       // the top block: mark, wordmark, version line
-      int mark = unit * 48;
-      int blockW = mark + unit * 10 + this.font.width(NAME.substring(1)) + this.font.width("A") + unit * 6;
+      int mark = unit * 44;
+      int wordSize = unit * 18;                       // the name at title size
+      int wordW = this.font.width(NAME.substring(1)) * 2;
+      int blockW = mark + unit * 10 + Math.round(wordSize * 0.86F) + 1 + wordW;
       int bx = x + (w - blockW) / 2;
       int by = y + unit * 34;
       Draw.roundedRect(g, bx, by, mark, mark, unit * 12, 0xFF17301F);
@@ -134,9 +138,15 @@ public class PreparingScreen extends Screen {
       this.mark(g, bx + mark / 4, by + mark / 5, mark / 2);
 
       int wx = bx + mark + unit * 10;
-      this.mark(g, wx, by + unit * 6, unit * 14);
-      this.text(g, NAME.substring(1), wx + unit * 13, by + unit * 4, 0xFFFFFFFF);
-      int lineY = by + unit * 26;
+      int capHeight = Math.round(wordSize * 0.78F);
+      int markW = Math.round(capHeight * 0.86F);
+      this.mark(g, wx, by + unit * 4 + (wordSize - capHeight), capHeight);
+      g.pose().pushMatrix();
+      g.pose().translate(wx + markW + 1, by + unit * 4);
+      g.pose().scale(2.0F, 2.0F);
+      Draw.textRaw(g, this.font, NAME.substring(1), 0, 0, 0xFFFFFFFF);
+      g.pose().popMatrix();
+      int lineY = by + unit * 30;
       this.text(g, "v" + ApexMenu.VERSION, wx, lineY, 0xFF7FE3FF);
       int vw = this.font.width("v" + ApexMenu.VERSION);
       g.fill(wx + vw + unit * 6, lineY, wx + vw + unit * 6 + 1, lineY + 8, 0x66FFFFFF);
@@ -164,11 +174,22 @@ public class PreparingScreen extends Screen {
       Draw.roundedRect(g, barX, barY, barW, barH, barH / 2, 0xFF14181C);
       int fill = Math.max(0, Math.round((barW - unit * 4) * this.shownProgress));
       if (fill > unit * 6) {
-         Draw.roundedRectGradient(g, barX + unit * 2, barY + unit * 2, fill, barH - unit * 4, (barH - unit * 4) / 2,
-            0xFF57C98C, 0xFF2F7D4F);
+         Draw.roundedRect(g, barX + unit * 2, barY + unit * 2, fill, barH - unit * 4, (barH - unit * 4) / 2, 0xFF8FE6B4);
+         // lighter at the left, deeper at the right, drawn column by column
+         for (int i = 0; i < fill; i++) {
+            float t = i / (float) Math.max(1, fill);
+            int color = 0xFF000000
+               | (Math.round(0x8F + (0x2F - 0x8F) * t) << 16)
+               | (Math.round(0xE6 + (0x7D - 0xE6) * t) << 8)
+               | Math.round(0xB4 + (0x4F - 0xB4) * t);
+            int cx0 = barX + unit * 2 + i;
+            g.fill(cx0, barY + unit * 4, cx0 + 1, barY + barH - unit * 4, color);
+         }
       }
       String pct = Math.round(this.shownProgress * 100) + "%";
-      this.text(g, pct, barX + barW - this.font.width(pct) - unit * 12, barY + (barH - 8) / 2, 0xFF9FE6B4);
+      this.text(g, pct, barX + barW - this.font.width(pct) - unit * 14, barY + (barH - 8) / 2, 0xFFFFFFFF);
+
+      this.sparkles(g, barX, barY, barW, barH, unit);
 
       String now = this.current.isEmpty() ? "Starting" : this.current;
       String loading = "Loading: " + now + "...";
@@ -200,6 +221,21 @@ public class PreparingScreen extends Screen {
 
       if (Boolean.getBoolean("apexmenu.verify") && this.framesDrawn++ == 5) {
          ApexTitleScreen.writeFrameTo("apex-loading.png");
+      }
+   }
+
+   /** Small green sparks around the bar, drifting and fading rather than sitting still. */
+   private void sparkles(GuiGraphics g, int barX, int barY, int barW, int barH, int unit) {
+      double seconds = System.nanoTime() / 1.0E9;
+      for (int i = 0; i < 7; i++) {
+         double phase = seconds * 0.6 + i * 0.9;
+         int px = barX + (int) ((Math.sin(phase * 0.7 + i) * 0.5 + 0.5) * barW);
+         int py = barY - unit * 6 + (int) ((Math.cos(phase + i * 1.7) * 0.5 + 0.5) * (barH + unit * 12));
+         int alpha = (int) (0x40 + 0x80 * (Math.sin(phase * 1.3 + i) * 0.5 + 0.5));
+         int arm = i % 2 == 0 ? unit * 3 : unit * 2;
+         int color = (alpha << 24) | 0x9FE6B4;
+         g.fill(px - arm, py, px + arm, py + 1, color);
+         g.fill(px, py - arm, px + 1, py + arm, color);
       }
    }
 
