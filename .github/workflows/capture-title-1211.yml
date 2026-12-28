@@ -15,6 +15,10 @@ on:
       - 'fabric-1.21.11/src/main/java/com/apex/menu/SettingsScreen.java'
       - 'fabric-1.21.11/src/main/java/com/apex/menu/ModsScreen.java'
       - 'fabric-1.21.11/src/main/java/com/apex/menu/PreparingScreen.java'
+      - 'fabric-1.21.11/src/main/java/com/apex/menu/Keybinds.java'
+      # a dependency change changes what the client loads, so it re-photographs too
+      - 'fabric-1.21.11/build.gradle'
+      - 'fabric-1.21.11/src/main/resources/fabric.mod.json'
       - 'scripts/record-title.sh'
       - '.github/workflows/capture-title-1211.yml'
   workflow_dispatch:
