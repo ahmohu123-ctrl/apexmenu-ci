@@ -26,10 +26,10 @@ public class ApexTitleScreen extends Screen {
    // measured off the reference (1344x756) and expressed as fractions so the
    // whole block scales with the window: block width .320 of the width, first
    // row top .4206 of the height, row height .0639, gap .0119, block bottom .864
-   private static final float BLOCK_W = 0.3200F;
-   private static final float FIRST_Y = 0.4206F;
-   private static final float ROW_H = 0.0639F;
-   private static final float GAP = 0.0119F;
+   private static final float BLOCK_W = 0.3400F;
+   private static final float FIRST_Y = 0.3150F;
+   private static final float ROW_H = 0.0760F;
+   private static final float GAP = 0.0140F;
    private static final float HALF_GAP = 0.0052F;      // 7px at the reference width
    private static final float PLATE_W = 0.1900F;
    private static final float PLATE_H = 0.0730F;
@@ -175,16 +175,24 @@ public class ApexTitleScreen extends Screen {
       int h = this.height;
       // the backdrop: sky above, ground below, drawn as bands so it stays crisp
       // at any window size instead of being a stretched screenshot
-      g.fill(0, 0, w, h, 0xFF8C97AE);
-      g.fillGradient(0, 0, w, Math.round(h * 0.62F), 0xFF9AA6BE, 0xFFB9C2CE);
-      g.fillGradient(0, Math.round(h * 0.62F), w, h, 0xFF6E8A54, 0xFF3C5133);
-      g.fill(0, Math.round(h * 0.60F), w, Math.round(h * 0.61F), 0x40FFFFFF);
+      // dark glass, the same scene the launcher and the HUD sit on: near-black with a
+      // pool of light behind the block so the cards read as glass and not as paint
+      g.fill(0, 0, w, h, 0xFF08090D);
+      g.fillGradient(0, 0, w, h, 0xFF141826, 0xFF05060A);
+      int bw0 = Math.round(w * BLOCK_W);
+      int bx0 = (w - bw0) / 2;
+      int by0 = Math.round(h * FIRST_Y) - 20;
+      int bh0 = Math.round(h * (6 * ROW_H + 5 * GAP)) + 40;
+      Draw.roundedRect(g, bx0 - 22, by0, bw0 + 44, bh0, 18, 0x12FFFFFF);
+      Draw.roundedBorder(g, bx0 - 22, by0, bw0 + 44, bh0, 18, 0x16FFFFFF);
 
       this.plate(g, w, h);
       this.card(g, w, h, mouseX, mouseY);
       this.footer(g, w, h);
 
-      this.hovered = this.hit(mouseX, mouseY);
+      // a frame has no pointer in it, so the verify run holds the first row focused:
+      // the hover state has to be in the picture, not described in a report
+      this.hovered = VERIFY ? 0 : this.hit(mouseX, mouseY);
       for (int i = 0; i < this.boxes.size() && i < LABELS.length; i++) {
          this.row(g, i, i == 0);
       }
@@ -244,16 +252,52 @@ public class ApexTitleScreen extends Screen {
    }
 
    private void plate(GuiGraphics g, int w, int h) {
-      int pw = Math.round(w * PLATE_W);
-      // the box has to hold the lines that go in it, in the face that draws them: the
-      // Arabic line is taller than the Latin one it replaced, and a height taken only
-      // from the reference put the second line's tail through the bottom border
-      int ph = Math.round(h * PLATE_H) + 4;
+      int pw = Math.round(w * 0.2700F);
+      int ph = Math.round(h * 0.0960F);
       int px = (w - pw) / 2;
-      Draw.roundedRect(g, px, PLATE_Y, pw, ph, 6, 0xFF14261E);
-      Draw.roundedBorder(g, px, PLATE_Y, pw, ph, 6, GREEN);
-      Draw.textCentered(g, this.font, "APEX CLIENT  v" + this.version(), px + pw / 2, PLATE_Y + ph / 2 - 9, TEXT);
-      Draw.textCentered(g, this.font, "APEX CLIENT MENU", px + pw / 2, PLATE_Y + ph / 2 + 2, GREEN_BRIGHT);
+      Draw.roundedRect(g, px, PLATE_Y, pw, ph, 8, 0xE612151E);
+      Draw.roundedBorder(g, px, PLATE_Y, pw, ph, 8, ROW_BORDER);
+      int ms = Math.round(ph * 0.54F);
+      int mx = px + 16;
+      int my = PLATE_Y + (ph - ms) / 2;
+      this.mark(g, mx, my, ms);
+      int tx = mx + ms + 14;
+      int centre = (PLATE_Y + ph / 2) / 2;
+      g.pose().pushMatrix();
+      g.pose().scale(2.0F, 2.0F);
+      Draw.textRaw(g, this.font, "APEX CLIENT", tx / 2, centre - 5, TEXT);
+      g.pose().popMatrix();
+      String v = "v" + this.version();
+      Draw.textRaw(g, this.font, v, px + pw - this.font.width(v) - 14, PLATE_Y + ph / 2 - 4, GREEN_BRIGHT);
+   }
+
+   // the mark, drawn as a shape: the A silhouette with the slanted crossbar, in the
+   // same cyan-to-magenta the launcher uses. No bitmap, so it stays sharp at any size.
+   private void mark(GuiGraphics g, int x, int y, int size) {
+      int hh = size;
+      int ww = size;
+      int thick = Math.max(2, Math.round(size * 0.17F));
+      for (int i = 0; i < hh; i++) {
+         float t = i / (float) (hh - 1);
+         int color = blend(0xFF7FE3FF, 0xFFE07FE0, t);
+         int half = Math.round(ww * 0.10F + t * ww * 0.34F);
+         int l = x + ww / 2 - half;
+         int r = x + ww / 2 + half;
+         g.fill(l, y + i, l + thick, y + i + 1, color);
+         g.fill(r - thick, y + i, r, y + i + 1, color);
+      }
+      int barY = y + Math.round(hh * 0.64F);
+      int barH = Math.max(2, Math.round(size * 0.12F));
+      g.fill(x + 1, barY, x + ww - 1, barY + barH, 0xFFC08BF0);
+   }
+
+   private static int blend(int a, int b, float t) {
+      int ar = (a >> 16) & 0xFF, ag = (a >> 8) & 0xFF, ab = a & 0xFF;
+      int br = (b >> 16) & 0xFF, bg = (b >> 8) & 0xFF, bb = b & 0xFF;
+      int rr = Math.round(ar + (br - ar) * t);
+      int gg = Math.round(ag + (bg - ag) * t);
+      int bbb = Math.round(ab + (bb - ab) * t);
+      return 0xFF000000 | (rr << 16) | (gg << 8) | bbb;
    }
 
    private void card(GuiGraphics g, int w, int h, int mouseX, int mouseY) {
@@ -283,14 +327,14 @@ public class ApexTitleScreen extends Screen {
       String left = com.apex.menu.ui.Strings.tr("Minecraft " + ApexMenu.MC)
             + " / " + com.apex.menu.ui.Strings.tr("Apex Client v" + this.version())
             + " / " + com.apex.menu.ui.Strings.tr("Not affiliated with Mojang Studios");
-      Draw.textRaw(g, this.font, left, Math.round(w * 0.008F), h - this.font.lineHeight - Math.round(h * 0.012F), TEXT);
+      Draw.textRaw(g, this.font, left, 18, h - this.font.lineHeight - 14, TEXT);
       String right = this.shadersLine();
       int tw = Draw.measureRaw(this.font, right);
       int pad = 6;
       int pillW = tw + pad * 2;
       int pillH = this.font.lineHeight + 6;
-      int pillX = Math.round(w * 0.989F) - pillW;
-      int pillY = h - pillH - Math.round(h * 0.010F);
+      int pillX = w - pillW - 18;
+      int pillY = h - pillH - 12;
       Draw.roundedRect(g, pillX, pillY, pillW, pillH, 4, PILL);
       Draw.roundedBorder(g, pillX, pillY, pillW, pillH, 4, ROW_BORDER);
       Draw.textRaw(g, this.font, right, pillX + pad, pillY + 3, TEXT);
@@ -299,17 +343,33 @@ public class ApexTitleScreen extends Screen {
    private void row(GuiGraphics g, int index, boolean primary) {
       int[] b = this.boxes.get(index);
       boolean hot = index == this.hovered;
-      int fill = primary ? ROW_HI_FILL : (hot ? ROW_FILL_HOVER : ROW_FILL);
-      Draw.roundedRect(g, b[0], b[1], b[2], b[3], 5, fill);
-      Draw.roundedBorder(g, b[0], b[1], b[2], b[3], 5, primary ? GREEN : ROW_BORDER);
-      if (primary) {
-         // the first row carries the client's green: a second rim inside the first
-         Draw.roundedBorder(g, b[0] + 1, b[1] + 1, b[2] - 2, b[3] - 2, 4, 0x8052966F);
+      int lift = hot ? 1 : 0;
+      int x = b[0];
+      int y = b[1] - lift;
+      int rw = b[2];
+      int rh = b[3];
+      if (hot) {
+         // the halo is what makes the row feel alive under the pointer: a hairline
+         // border alone is a strip of colour, not a card
+         for (int i = 5; i >= 1; i--) {
+            Draw.roundedRect(g, x - i, y - i, rw + i * 2, rh + i * 2, 7 + i, ((6 + i * 3) << 24) | 0x7FE0A6);
+         }
       }
-      int cx = b[0] + b[2] / 2;
-      int cy = b[1] + (b[3] - this.font.lineHeight) / 2;
-      Draw.textCentered(g, this.font, LABELS[index], cx, cy, primary ? GREEN_BRIGHT : TEXT);
-      this.icon(g, ICONS[index], b[0] + b[2] - 18, b[1] + b[3] / 2 - 5, primary ? GREEN_BRIGHT : TEXT_DIM);
+      Draw.roundedRect(g, x, y, rw, rh, 7, primary ? ROW_HI_FILL : (hot ? ROW_FILL_HOVER : ROW_FILL));
+      Draw.roundedBorder(g, x, y, rw, rh, 7, primary || hot ? GREEN : ROW_BORDER);
+      if (primary || hot) {
+         Draw.roundedRect(g, x + 2, y + 6, 3, rh - 12, 1, GREEN_BRIGHT);
+      }
+      int cx = x + rw / 2;
+      int cy = y + (rh - this.font.lineHeight * 2) / 2;
+      g.pose().pushMatrix();
+      g.pose().scale(2.0F, 2.0F);
+      Draw.textCentered(g, this.font, LABELS[index], cx / 2, cy / 2, primary || hot ? GREEN_BRIGHT : TEXT);
+      g.pose().popMatrix();
+      g.pose().pushMatrix();
+      g.pose().scale(2.0F, 2.0F);
+      this.icon(g, ICONS[index], (x + rw - 40) / 2, (y + rh / 2 - 10) / 2, primary || hot ? GREEN_BRIGHT : TEXT_DIM);
+      g.pose().popMatrix();
    }
 
    // small glyphs, drawn so the rows read as the reference without shipping art
