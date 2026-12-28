@@ -62,7 +62,7 @@ jobs:
         if: matrix.scale == '2'
         run: |
           mkdir -p fabric-1.21.11/run/mods
-          for project in fabric-api modmenu; do
+          for project in fabric-api; do
             url=$(curl -s "https://api.modrinth.com/v2/project/$project/version?game_versions=%5B%221.21.11%22%5D&loaders=%5B%22fabric%22%5D" | jq -r '.[0].files[0].url // empty')
             echo "$project -> $url"
             if [ -n "$url" ]; then curl -sL "$url" -o "fabric-1.21.11/run/mods/$(basename "$url")"; fi
