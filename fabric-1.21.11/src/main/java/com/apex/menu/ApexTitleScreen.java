@@ -200,7 +200,7 @@ public class ApexTitleScreen extends Screen {
       // The capture job has no window to photograph: under Xvfb the client's window is
       // not in the X tree and a display grab comes back black, so the frame is read out
       // of the framebuffer here, once the menu has finished fading in.
-      if (this.framesDrawn == 45) {
+      if (this.framesDrawn == 200) {
          writeFrame();
       }
       if (this.framesDrawn == 1 || this.framesDrawn % 60 == 0) {
