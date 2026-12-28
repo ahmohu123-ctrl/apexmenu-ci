@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.resources.Identifier;
 import net.minecraft.client.Minecraft;
 
 /**
@@ -33,7 +34,7 @@ public final class Keybinds {
    /** Called once from the client initializer, before any screen is built. */
    public static void init() {
       try {
-         KeyMapping.Category category = KeyMapping.Category.register("aclinte");
+         KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("apexmenu", "aclinte"));
          open = KeyBindingHelper.registerKeyBinding(
             new KeyMapping("key.aclinte.open", InputConstants.Type.KEYSYM, InputConstants.KEY_RSHIFT, category));
          update = KeyBindingHelper.registerKeyBinding(
