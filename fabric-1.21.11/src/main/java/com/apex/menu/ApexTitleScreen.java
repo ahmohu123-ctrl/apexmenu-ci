@@ -245,7 +245,10 @@ public class ApexTitleScreen extends Screen {
                img.setRGB(x, y, (a << 24) | (r << 16) | (gg << 8) | b);
             }
          }
-         java.io.File out = new java.io.File(mc.gameDirectory, fileName);
+         // an absolute path, and the path is printed: a frame that is not where the
+         // harness looks must say so in the log rather than fail as a blank image
+         java.io.File out = new java.io.File(mc.gameDirectory, fileName).getAbsoluteFile();
+         System.out.println("[apex-shot] writing " + out.getAbsolutePath() + " from " + mc.gameDirectory.getAbsolutePath());
          javax.imageio.ImageIO.write(img, "png", out);
          System.out.println("[apex-shot] wrote " + out.getAbsolutePath() + " " + w + "x" + h);
       } catch (Throwable t) {
