@@ -218,6 +218,9 @@ public class ApexTitleScreen extends Screen {
       if (this.framesDrawn == 40 && "mods".equals(System.getProperty("apexmenu.screen"))) {
          net.minecraft.client.Minecraft.getInstance().setScreen(new ModsScreen());
       }
+      if (this.framesDrawn == 40 && "loading".equals(System.getProperty("apexmenu.screen"))) {
+         net.minecraft.client.Minecraft.getInstance().setScreen(PreparingScreen.startup());
+      }
       if (this.framesDrawn == 40 && "settings".equals(System.getProperty("apexmenu.screen"))) {
          net.minecraft.client.Minecraft.getInstance().setScreen(new SettingsScreen());
       }
