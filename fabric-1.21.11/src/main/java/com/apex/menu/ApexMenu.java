@@ -47,8 +47,6 @@ public class ApexMenu implements ClientModInitializer {
    public static boolean DEBUG = false;
    /** Set while the client still owes the player its start-up screen; the title screen shows it once. */
    public static boolean PREPARE_PENDING = true;
-   /** The client menu key, registered into Minecraft's own key list so it can be rebound. */
-   public static net.minecraft.client.KeyMapping MENU_KEY;
    /** Set by -Dapexmenu.verify=true: prints the numbers a frame is judged by. */
    public static final boolean VERIFY = Boolean.getBoolean("apexmenu.verify");
 
@@ -57,32 +55,6 @@ public class ApexMenu implements ClientModInitializer {
       config = ApexConfig.load();
       DEBUG = config.bool("debug", false);
       applyRuntimeSettings();
-   }
-
-   /**
-    * Registers the menu key once, into Minecraft's own key mapping list, so the vanilla
-    * controls screen can rebind it. The client ships without Fabric API, whose key-binding
-    * helper would otherwise do this; appending to the options array is the same thing.
-    */
-   public static void ensureMenuKey() {
-      if (MENU_KEY != null) {
-         return;
-      }
-      try {
-         net.minecraft.client.Minecraft client = net.minecraft.client.Minecraft.getInstance();
-         if (client == null || client.options == null) {
-            return;
-         }
-         net.minecraft.client.KeyMapping mapping = new net.minecraft.client.KeyMapping(
-            "key.aclinte.menu", org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT_SHIFT, "category.aclinte");
-         net.minecraft.client.KeyMapping[] old = client.options.keyMappings;
-         net.minecraft.client.KeyMapping[] grown = java.util.Arrays.copyOf(old, old.length + 1);
-         grown[old.length] = mapping;
-         client.options.keyMappings = grown;
-         MENU_KEY = mapping;
-      } catch (Throwable e) {
-         System.err.println("[aclinte] could not register the menu key: " + e);
-      }
    }
 
    public static void applyRuntimeSettings() {
