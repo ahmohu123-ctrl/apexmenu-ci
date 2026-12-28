@@ -595,7 +595,7 @@ public abstract class ShellScreen extends Screen {
             g.fill(cx - hole / 2, cy - hole / 2, cx + hole / 2, cy + hole / 2, 0xFF12151A);
          }
          case 1 -> {   // eye: a flat almond with a pupil
-            int lens = Math.max(2, s / 3);
+            int lens = Math.max(3, (s * 3) / 5);
             int top = cy - lens / 2;
             int bottom = cy + lens / 2;
             for (int i = top; i <= bottom; i++) {
