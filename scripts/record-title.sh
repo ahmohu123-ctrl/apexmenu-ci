@@ -85,15 +85,45 @@ if [ -n "$W" ]; then
 fi
 grab() { if [ -n "$GEOM" ]; then scrot -o -a "$GEOM" "$1" 2>/dev/null || scrot -o "$1"; else scrot -o "$1"; fi; }
 
-# two frames: the menu fades in, so the second one is the settled state
+# The display grab came back black: under Xvfb the client draws into a GL surface that
+# is not in the X framebuffer, so scrot photographs an empty screen. The frame has to be
+# the client's own screenshot key - F2 writes a real PNG into the game's screenshots
+# folder - and the display grab is kept only as a fallback that has to prove itself.
 sleep 2
-grab "$SHOTS/title-$LABEL-a.png"
+W=$(xdotool search --name "Minecraft" 2>/dev/null | head -1 || true)
+if [ -z "$W" ]; then
+  W=$(xwininfo -root -tree 2>/dev/null | awk '/0x[0-9a-f]+/ { for (i=1;i<=NF;i++) if ($i ~ /^[0-9]+x[0-9]+\+/) { split($i,a,"+"); split(a[1],b,"x"); if (b[1] >= 400 && b[2] >= 300) { print $1; exit } } }')
+fi
+echo "window for the screenshot key: ${W:-none}"
+if [ -n "$W" ]; then
+  xdotool windowactivate "$W" 2>/dev/null || xdotool windowfocus "$W" 2>/dev/null || true
+  xdotool key --window "$W" F2 2>/dev/null || xdotool key F2
+else
+  xdotool key F2
+fi
+sleep 4
+if [ -n "$W" ]; then xdotool key --window "$W" F2 2>/dev/null || xdotool key F2; fi
 sleep 3
-grab "$SHOTS/title-$LABEL.png"
-for f in "$SHOTS/title-$LABEL-a.png" "$SHOTS/title-$LABEL.png"; do
-  [ -f "$f" ] && echo "frame $f $(identify -format '%wx%h mean=%[mean]' "$f" 2>/dev/null || echo '?')"
+
+newest_shot() {
+  ls -t "$GAMEDIR"/screenshots/*.png "$GAMEDIR"/screens/*.png 2>/dev/null | head -1
+}
+SHOT=$(newest_shot)
+if [ -n "$SHOT" ]; then
+  cp "$SHOT" "$SHOTS/title-$LABEL.png"
+  echo "client screenshot: $SHOT"
+fi
+# the fallback: the display itself, which is black here unless something changed
+if [ -z "$SHOT" ]; then
+  scrot -o "$SHOTS/title-$LABEL.png" 2>/dev/null || true
+  echo "no screenshot from the client; kept the display grab"
+fi
+for f in "$SHOTS/title-$LABEL.png"; do
+  [ -f "$f" ] && echo "frame $f $(identify -format '%wx%h mean=%[mean] std=%[standard-deviation]' "$f" 2>/dev/null || echo '?')"
 done
-if [ ! -s "$SHOTS/title-$LABEL.png" ]; then
-  echo "::error::$LABEL: no frame was written"
+STD=$(identify -format '%[standard-deviation]' "$SHOTS/title-$LABEL.png" 2>/dev/null | cut -d. -f1)
+if [ ! -s "$SHOTS/title-$LABEL.png" ] || [ "${STD:-0}" -eq 0 ]; then
+  echo "::error::$LABEL: the frame is blank (standard deviation ${STD:-0}). The title screen reported itself, so the client drew it - what failed is the grab. Pressing F2 must write a PNG into $GAMEDIR/screenshots."
   exit 1
 fi
+echo "captured $LABEL at guiScale $SCALE"
