@@ -146,6 +146,11 @@ for a in vj["arguments"]["jvm"]:
     for piece in expand(a):
         if piece.startswith("-XstartOnFirstThread"):
             continue
+        if piece == "-cp":
+            # the classpath flag comes from the version json, and the launcher line
+            # below writes its own -cp: keeping both produced "Error: -cp requires
+            # class path specification" and a client that never started
+            continue
         if "${" in piece:
             # the natives placeholders are for a launcher that unpacks them into a
             # directory; here the natives jars are on the classpath already

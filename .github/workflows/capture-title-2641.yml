@@ -9,6 +9,7 @@ on:
     paths:
       - 'fabric-26.4.1/src/main/java/com/apex/menu/ApexTitleScreen.java'
       - 'scripts/record-title.sh'
+      - 'scripts/runtime-2641.py'
       - '.github/workflows/capture-title-2641.yml'
   workflow_dispatch:
 jobs:
