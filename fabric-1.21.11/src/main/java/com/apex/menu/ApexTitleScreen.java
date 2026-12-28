@@ -360,15 +360,22 @@ public class ApexTitleScreen extends Screen {
       if (primary || hot) {
          Draw.roundedRect(g, x + 2, y + 6, 3, rh - 12, 1, GREEN_BRIGHT);
       }
+      // the label is drawn larger than the vanilla face, but it has to fit: the width
+      // left over after the icon decides the cut, and a cut label ends in "..." rather
+      // than running into the next card
+      float sc = 1.6F;
+      int room = Math.round((rw - 62) / sc);
+      String label = Draw.truncate(this.font, LABELS[index], room);
       int cx = x + rw / 2;
-      int cy = y + (rh - this.font.lineHeight * 2) / 2;
+      int cy = y + Math.round((rh - this.font.lineHeight * sc) / 2.0F);
       g.pose().pushMatrix();
-      g.pose().scale(2.0F, 2.0F);
-      Draw.textCentered(g, this.font, LABELS[index], cx / 2, cy / 2, primary || hot ? GREEN_BRIGHT : TEXT);
+      g.pose().scale(sc, sc);
+      Draw.textCentered(g, this.font, label, Math.round(cx / sc), Math.round(cy / sc), primary || hot ? GREEN_BRIGHT : TEXT);
       g.pose().popMatrix();
       g.pose().pushMatrix();
-      g.pose().scale(2.0F, 2.0F);
-      this.icon(g, ICONS[index], (x + rw - 40) / 2, (y + rh / 2 - 10) / 2, primary || hot ? GREEN_BRIGHT : TEXT_DIM);
+      g.pose().scale(sc, sc);
+      this.icon(g, ICONS[index], Math.round((x + rw - 38) / sc), Math.round((y + rh / 2 - 5) / sc),
+         primary || hot ? GREEN_BRIGHT : TEXT_DIM);
       g.pose().popMatrix();
    }
 
