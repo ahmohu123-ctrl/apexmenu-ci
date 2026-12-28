@@ -15,6 +15,7 @@ import net.minecraft.client.Minecraft;
  * to a marker file so a launcher can pick the restart up if it starts the game itself.
  */
 public final class ApexRelaunch {
+
    private ApexRelaunch() {
    }
 
