@@ -120,7 +120,12 @@ public class PreparingScreen extends Screen {
       int y = (this.height - h) / 2;
       int unit = Math.max(1, Math.round(this.height / 750.0F * 1.0F));
 
-      Draw.roundedRect(g, x, y, w, h, unit * 16, 0xF00B0D10);
+      // The card is glass. Whatever is behind it has to be soft first: this screen opens on
+      // top of the title screen, whose wordmark is huge and sits exactly where the card's
+      // middle does, so without this dim it read straight through the card. The pause screen
+      // never showed the problem because the world behind it was blurred and dark.
+      g.fill(0, 0, this.width, this.height, 0xB8080A0C);
+      Draw.roundedRect(g, x, y, w, h, unit * 16, 0xF40B0D10);
       Draw.roundedBorder(g, x - 3, y - 3, w + 6, h + 6, unit * 19, 0x2248B07A);
       Draw.roundedBorder(g, x - 2, y - 2, w + 4, h + 4, unit * 18, 0x3348B07A);
       Draw.roundedBorder(g, x - 1, y - 1, w + 2, h + 2, unit * 17, 0x7748B07A);
