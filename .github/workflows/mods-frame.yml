@@ -1,8 +1,12 @@
 name: mods-frame
 # The mods panel photographed in a real Fabric client rather than loom's development
-# runtime. The development runtime rejects every third-party jar (Sodium, Lithium, even
-# Fabric API), so a frame taken there can only show an empty grid; a real 1.21.11 client
-# with the real loader accepts them and gives the picture a launcher-made instance gives.
+# runtime. The development runtime rejects every third-party jar, so a frame taken there
+# can only show an empty grid; a real 1.21.11 client with loader 0.17.3 accepts Fabric API,
+# Sodium and Lithium and gives the picture a launcher-made instance gives.
+#
+# The X grab of that window comes back black in this container, so the frame is taken from
+# the client's own framebuffer instead: ModsScreen writes apex-mods.png itself when
+# -Dapexmenu.verify=true, which needs no display server at all.
 on:
   push:
     paths:
@@ -32,7 +36,7 @@ jobs:
       - name: system deps
         run: |
           sudo apt-get update -o Acquire::Retries=3 || true
-          sudo apt-get install -y xvfb xdotool scrot imagemagick libopenal1 libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils x11-utils openbox python3 jq
+          sudo apt-get install -y xvfb imagemagick libopenal1 libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils x11-utils python3 jq
       - name: stage the real mods
         run: |
           mkdir -p /tmp/mods-stage
@@ -51,24 +55,25 @@ jobs:
           exec bash "$GITHUB_WORKSPACE/scripts/real-client.sh" /tmp/real-client
           SH
           chmod +x /tmp/launch-real.sh
-          cat /tmp/launch-real.sh
-      - name: photograph the mods panel
-        env:
-          APEX_W: '1920'
-          APEX_H: '1080'
-          APEX_SCREEN: 'mods'
+      - name: photograph the mods panel from the client's own framebuffer
         run: |
-          bash scripts/record-title.sh /tmp/launch-real.sh \
-            "real-1.21.11-g2" /tmp/real-client 2
-      - name: what came out
+          mkdir -p shots
+          export JAVA_TOOL_OPTIONS="-Dapexmenu.verify=true -Dapexmenu.screen=mods"
+          Xvfb :99 -screen 0 1920x1080x24 &
+          sleep 2
+          export DISPLAY=:99
+          timeout 300 bash /tmp/launch-real.sh > /tmp/real-launch.log 2>&1 || true
+          cp /tmp/real-client/apex-*.png shots/ 2>/dev/null || true
+          cp /tmp/real-client/screenshots/*.png shots/ 2>/dev/null || true
+          ls -l shots || true
+          for f in shots/*.png; do [ -f "$f" ] && identify -format '%f %wx%h mean=%[fx:mean]\n' "$f" || true; done
+      - name: what the client said
         if: always()
         run: |
-          ls -l shots || true
-          for f in shots/*.png; do [ -f "$f" ] && identify "$f" || true; done
-          for log in /tmp/client-real-1.21.11-g2.log /tmp/real-client/logs/latest.log; do
+          for log in /tmp/real-launch.log /tmp/real-client/logs/latest.log; do
             [ -f "$log" ] || continue
             echo "== $log"
-            grep -a -A20 "Exception\|apex-screen\|Incompatible" "$log" | head -60 || true
+            grep -a -A20 "Exception\|apex-screen\|Incompatible\|Caused by" "$log" | head -80 || true
           done
       - uses: actions/upload-artifact@v4
         if: always()
