@@ -202,6 +202,9 @@ public class ApexPauseScreen extends Screen {
       Draw.roundedRect(var1, this.px, this.py, this.pw, this.ph, 8, apexPanel);
       Draw.roundedRect(var1, this.px + 1, this.py + 1, this.pw - 2, 1, 0, Theme.withAlpha(872415231, apexFade));
       Draw.roundedBorder(var1, this.px, this.py, this.pw, this.ph, 8, Theme.withAlpha(-14339541, apexFade));
+      // a lighter edge along the top is what makes the card read as glass rather than
+      // a filled rectangle, the same trick the title screen's plate uses
+      var1.fill(this.px + 10, this.py + 1, this.px + this.pw - 10, this.py + 2, Theme.withAlpha(0x33FFFFFF, apexFade));
       Draw.roundedBorder(var1, this.px - 1, this.py - 1, this.pw + 2, this.ph + 2, 9, Theme.withAlpha(575987834, apexFade));
       var1.fill(this.px + 16, this.py + this.head - 12, this.px + this.pw - 16, this.py + this.head - 11, Theme.withAlpha(-14339541, 0.8F));
    }
@@ -272,7 +275,9 @@ public class ApexPauseScreen extends Screen {
       var1.pose().scale(ws, ws);
       Draw.text(var1, this.font, left, 0, 0, -1379860);
       var1.pose().popMatrix();
-      Draw.triangle(var1, x0 + lw + gap + mark / 2, y0 + 2, mark, -11214726);
+      // the client's mark, not a triangle: the same A the title screen and the launcher
+      // draw, so the pause screen carries the same logo at its own size
+      this.mark(var1, x0 + lw + gap, y0 + 1, mark);
       var1.pose().pushMatrix();
       var1.pose().translate(x0 + lw + gap + mark + gap, y0);
       var1.pose().scale(ws, ws);
@@ -322,5 +327,31 @@ public class ApexPauseScreen extends Screen {
          lanStatus = "LAN failed: " + var2.getClass().getSimpleName();
       }
       lanStatusAt = System.currentTimeMillis();
+   }
+
+   // the A silhouette with its slanted crossbar, in the client's cyan-to-magenta: drawn
+   // as a shape so it stays sharp at any size
+   private void mark(GuiGraphics g, int x, int y, int size) {
+      int thick = Math.max(1, Math.round(size * 0.18F));
+      for (int i = 0; i < size; i++) {
+         float t = i / (float) (size - 1);
+         int color = blend(0xFF7FE3FF, 0xFFE07FE0, t);
+         int half = Math.round(size * 0.10F + t * size * 0.34F);
+         int l = x + size / 2 - half;
+         int r = x + size / 2 + half;
+         g.fill(l, y + i, l + thick, y + i + 1, color);
+         g.fill(r - thick, y + i, r, y + i + 1, color);
+      }
+      int barY = y + Math.round(size * 0.64F);
+      g.fill(x, barY, x + size, barY + Math.max(1, Math.round(size * 0.12F)), 0xFFC08BF0);
+   }
+
+   private static int blend(int a, int b, float t) {
+      int ar = (a >> 16) & 0xFF, ag = (a >> 8) & 0xFF, ab = a & 0xFF;
+      int br = (b >> 16) & 0xFF, bg = (b >> 8) & 0xFF, bb = b & 0xFF;
+      return 0xFF000000
+         | (Math.round(ar + (br - ar) * t) << 16)
+         | (Math.round(ag + (bg - ag) * t) << 8)
+         | Math.round(ab + (bb - ab) * t);
    }
 }
