@@ -27,7 +27,7 @@ public class ApexPauseScreen extends Screen {
    private static final String NAME = "ACLINTE";
 
    private static final String[] LABELS = {
-      "BACK TO GAME", "SETTINGS", "MODS", "HUD OVERLAYS", "OPTIONS...", "DISCONNECT / QUIT TO TITLE"
+      "BACK TO GAME", NAME + " SETTINGS", "MODS", "HUD OVERLAYS", "OPTIONS...", "DISCONNECT / QUIT TO TITLE"
    };
    private static final int BACK = 0;
    private static final int SETTINGS = 1;
@@ -116,7 +116,7 @@ public class ApexPauseScreen extends Screen {
             ApexTitleScreen.writeFrameTo("apex-pause.png");
          }
          if (this.framesDrawn == 40 && "sections".equals(System.getProperty("apexmenu.after"))) {
-            Minecraft.getInstance().setScreen(new ApexScreen(0));
+            Minecraft.getInstance().setScreen(new ModsScreen());
          }
       } else {
          this.hovered = this.hit(mouseX, mouseY);
@@ -376,7 +376,7 @@ public class ApexPauseScreen extends Screen {
             mc.mouseHandler.grabMouse();
          }
          case SETTINGS -> mc.setScreen(new ApexScreen());
-         case MODS -> mc.setScreen(new ApexScreen(0));
+         case MODS -> mc.setScreen(new ModsScreen());
          case HUD -> mc.setScreen(new ApexScreen(1));
          case OPTIONS -> mc.setScreen(new OptionsScreen(this, mc.options));
          default -> mc.disconnect(new TitleScreen(), false);

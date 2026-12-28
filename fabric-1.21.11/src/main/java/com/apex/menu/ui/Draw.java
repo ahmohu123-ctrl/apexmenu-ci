@@ -170,6 +170,15 @@ public final class Draw {
       }
    }
 
+   /** A left-pointing triangle, the mirror of triangle(), for a back arrow. */
+   public static void triangleLeft(GuiGraphics var0, int var1, int var2, int var3, int var4) {
+      int var5 = var3 / 2;
+      for (int var6 = 0; var6 < var3; var6++) {
+         int var7 = Math.abs(var6 - var5);
+         var0.fill(var1 + var7, var2 + var6, var1 + var3, var2 + var6 + 1, var4);
+      }
+   }
+
    public static String truncate(Font var0, String var1, int var2) {
       // measured the way the line is drawn: an Arabic label is shaped before it reaches
       // the font, so measuring the raw string cuts it at the wrong letter. The line is

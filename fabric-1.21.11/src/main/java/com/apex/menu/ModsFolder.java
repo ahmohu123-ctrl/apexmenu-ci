@@ -15,6 +15,12 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import net.fabricmc.loader.api.FabricLoader;
 
+/**
+ * The instance's own mods folder. A disabled mod is a jar that is not in it: it sits in
+ * mods-disabled next door, so the loader cannot pick it up on the next start, and the
+ * player can put it back with one click. Jars the player disabled before this existed
+ * carry the .jar.disabled suffix in place and are read as disabled too.
+ */
 public final class ModsFolder {
    private ModsFolder() {
    }
@@ -23,142 +29,169 @@ public final class ModsFolder {
       return FabricLoader.getInstance().getGameDir().resolve("mods");
    }
 
+   public static Path disabledDir() {
+      return FabricLoader.getInstance().getGameDir().resolve("mods-disabled");
+   }
+
    public static List<ModEntry> scan() {
-      ArrayList<ModEntry> var0 = new ArrayList<ModEntry>();
-      Path var1 = dir();
-      if (!Files.isDirectory(var1)) {
-         return var0;
-      } else {
-         try (DirectoryStream<Path> var2 = Files.newDirectoryStream(var1)) {
-            for (Path var4 : var2) {
-               String var5 = var4.getFileName().toString();
-               boolean var6;
-               if (var5.endsWith(".jar.disabled")) {
-                  var6 = false;
-                  String var7 = var5.substring(0, var5.length() - 9);
-               } else {
-                  if (!var5.endsWith(".jar")) {
-                     continue;
-                  }
+      ArrayList<ModEntry> out = new ArrayList<>();
+      collect(dir(), true, out);
+      collect(disabledDir(), false, out);
+      out.sort(Comparator.comparing(m -> m.label().toLowerCase()));
+      return out;
+   }
 
-                  var6 = true;
-               }
-
-               String var23 = null;
-               String var8 = null;
-
-               try (ZipFile var9 = new ZipFile(var4.toFile())) {
-                  ZipEntry var10 = var9.getEntry("fabric.mod.json");
-                  if (var10 != null) {
-                     try (InputStreamReader var11 = new InputStreamReader(var9.getInputStream(var10), StandardCharsets.UTF_8)) {
-                        JsonObject var12 = JsonParser.parseReader(var11).getAsJsonObject();
-                        if (var12.has("name")) {
-                           var23 = var12.get("name").getAsString();
-                        }
-
-                        if (var12.has("version")) {
-                           var8 = var12.get("version").getAsString();
-                        }
-                     }
-                  }
-
-                  // A Forge or NeoForge jar has no fabric.mod.json, so this used to list
-                  // the player's mods with no name and no version at all.
-                  if (var23 == null) {
-                     String[] var25 = tomlMeta(var9);
-                     if (var25[0] != null) {
-                        var23 = var25[0];
-                     }
-                     if (var8 == null) {
-                        var8 = var25[1];
-                     }
-                  }
-               } catch (Exception var20) {
-                  System.err.println("[apex-mods] could not read the jar " + var5 + ": " + var20);
-               }
-
-               long var24 = 0L;
-
-               try {
-                  var24 = Files.size(var4);
-               } catch (Exception var15) {
-               }
-
-               var0.add(new ModEntry(var5, var23, var8, var6, var4, var24));
+   private static void collect(Path folder, boolean enabled, List<ModEntry> out) {
+      if (!Files.isDirectory(folder)) {
+         return;
+      }
+      try (DirectoryStream<Path> stream = Files.newDirectoryStream(folder)) {
+         for (Path file : stream) {
+            String fileName = file.getFileName().toString();
+            boolean live = enabled;
+            if (fileName.endsWith(".jar.disabled")) {
+               live = false;
+            } else if (!fileName.endsWith(".jar")) {
+               continue;
             }
-         } catch (Exception var22) {
-         }
+            String name = null;
+            String version = null;
+            String id = null;
+            String description = null;
 
-         var0.sort(Comparator.comparing(var0x -> var0x.label().toLowerCase()));
-         return var0;
+            try (ZipFile zip = new ZipFile(file.toFile())) {
+               ZipEntry entry = zip.getEntry("fabric.mod.json");
+               if (entry != null) {
+                  try (InputStreamReader reader = new InputStreamReader(zip.getInputStream(entry), StandardCharsets.UTF_8)) {
+                     JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
+                     if (json.has("name")) {
+                        name = json.get("name").getAsString();
+                     }
+                     if (json.has("version")) {
+                        version = json.get("version").getAsString();
+                     }
+                     if (json.has("id")) {
+                        id = json.get("id").getAsString();
+                     }
+                     if (json.has("description")) {
+                        description = json.get("description").getAsString();
+                     }
+                  }
+               }
+
+               // A Forge or NeoForge jar has no fabric.mod.json, so this used to list
+               // the player's mods with no name and no version at all.
+               if (name == null || description == null) {
+                  String[] meta = tomlMeta(zip);
+                  if (name == null) {
+                     name = meta[0];
+                  }
+                  if (version == null) {
+                     version = meta[1];
+                  }
+                  if (description == null) {
+                     description = meta[2];
+                  }
+                  if (id == null) {
+                     id = meta[3];
+                  }
+               }
+            } catch (Exception e) {
+               System.err.println("[apex-mods] could not read the jar " + fileName + ": " + e);
+            }
+
+            long size = 0L;
+            try {
+               size = Files.size(file);
+            } catch (Exception ignored) {
+            }
+
+            out.add(new ModEntry(fileName, name, version, live, file, size, id, description));
+         }
+      } catch (Exception e) {
+         System.err.println("[apex-mods] could not read " + folder + ": " + e);
       }
    }
 
-   public static boolean toggle(ModEntry var0) {
+   /** Moves the jar out of the load path, or back into it. Returns the state it ended in. */
+   public static boolean setEnabled(ModEntry entry, boolean wanted) {
       try {
-         Path var1 = var0.path;
-         String var2 = var1.getFileName().toString();
-         Path var3;
-         if (var2.endsWith(".jar.disabled")) {
-            var3 = var1.resolveSibling(var2.substring(0, var2.length() - 9));
-         } else {
-            var3 = var1.resolveSibling(var2 + ".disabled");
-         }
+         String fileName = entry.path.getFileName().toString();
+         String base = fileName.endsWith(".disabled")
+            ? fileName.substring(0, fileName.length() - 9)
+            : fileName;
 
-         if (Files.exists(var3)) {
-            return false;
-         } else {
-            Files.move(var1, var3);
+         if (wanted) {
+            Path target = dir().resolve(base);
+            Files.createDirectories(dir());
+            if (Files.exists(target)) {
+               return entry.enabled;
+            }
+            Files.move(entry.path, target);
             return true;
          }
-      } catch (Exception var4) {
+
+         Path target = disabledDir().resolve(base);
+         Files.createDirectories(disabledDir());
+         if (Files.exists(target)) {
+            return entry.enabled;
+         }
+         Files.move(entry.path, target);
          return false;
+      } catch (Exception e) {
+         System.err.println("[apex-mods] could not move " + entry.path + ": " + e);
+         return entry.enabled;
       }
+   }
+
+   public static boolean toggle(ModEntry entry) {
+      return setEnabled(entry, !entry.enabled);
    }
 
    public static void openFolder() {
       try {
-         Path var0 = dir();
-         Files.createDirectories(var0);
-         Desktop.getDesktop().open(var0.toFile());
-      } catch (Throwable var1) {
+         Path folder = dir();
+         Files.createDirectories(folder);
+         Desktop.getDesktop().open(folder.toFile());
+      } catch (Throwable ignored) {
       }
    }
 
    /** Forge and NeoForge jars carry their name and version in a toml, not in JSON. */
-   private static String[] tomlMeta(ZipFile var0) {
-      String[] var1 = new String[2];
-      String[] var2 = new String[]{"META-INF/neoforge.mods.toml", "META-INF/mods.toml"};
+   private static String[] tomlMeta(ZipFile zip) {
+      String[] out = new String[4];
+      String[] candidates = {"META-INF/neoforge.mods.toml", "META-INF/mods.toml"};
 
-      for (String var3 : var2) {
-         ZipEntry var4 = var0.getEntry(var3);
-         if (var4 == null) {
+      for (String candidate : candidates) {
+         ZipEntry entry = zip.getEntry(candidate);
+         if (entry == null) {
             continue;
          }
-
-         try (java.io.InputStream var5 = var0.getInputStream(var4)) {
-            String var6 = new String(var5.readAllBytes(), StandardCharsets.UTF_8);
-            var1[0] = tomlValue(var6, "displayName");
-            if (var1[0] == null) {
-               var1[0] = tomlValue(var6, "modId");
+         try (java.io.InputStream in = zip.getInputStream(entry)) {
+            String text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            out[0] = tomlValue(text, "displayName");
+            out[3] = tomlValue(text, "modId");
+            if (out[0] == null) {
+               out[0] = out[3];
             }
-            String var7 = tomlValue(var6, "version");
-            if (var7 != null && !var7.contains("${")) {
-               var1[1] = var7;
+            String version = tomlValue(text, "version");
+            if (version != null && !version.contains("${")) {
+               out[1] = version;
             }
-            return var1;
-         } catch (Exception var9) {
-            System.err.println("[apex-mods] could not read " + var3 + " in " + var0.getName() + ": " + var9);
+            out[2] = tomlValue(text, "description");
+            return out;
+         } catch (Exception e) {
+            System.err.println("[apex-mods] could not read " + candidate + " in " + zip.getName() + ": " + e);
          }
       }
 
-      return var1;
+      return out;
    }
 
-   private static String tomlValue(String var0, String var1) {
-      java.util.regex.Matcher var2 = java.util.regex.Pattern
-         .compile("(?m)^\\s*" + var1 + "\\s*=\\s*\"([^\"]*)\"")
-         .matcher(var0);
-      return var2.find() ? var2.group(1) : null;
+   private static String tomlValue(String text, String key) {
+      java.util.regex.Matcher matcher = java.util.regex.Pattern
+         .compile("(?m)^\\s*" + key + "\\s*=\\s*\"([^\"]*)\"")
+         .matcher(text);
+      return matcher.find() ? matcher.group(1) : null;
    }
 }

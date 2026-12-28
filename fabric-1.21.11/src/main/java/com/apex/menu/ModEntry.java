@@ -9,14 +9,24 @@ public class ModEntry {
    public final boolean enabled;
    public final Path path;
    public final long size;
+   public final String id;
+   public final String description;
+   public final String category;
 
    public ModEntry(String var1, String var2, String var3, boolean var4, Path var5, long var6) {
+      this(var1, var2, var3, var4, var5, var6, null, null);
+   }
+
+   public ModEntry(String var1, String var2, String var3, boolean var4, Path var5, long var6, String var8, String var9) {
       this.fileName = var1;
       this.name = var2;
       this.version = var3;
       this.enabled = var4;
       this.path = var5;
       this.size = var6;
+      this.id = var8;
+      this.description = var9;
+      this.category = Categories.of(var2, var8, var9);
    }
 
    public String label() {
