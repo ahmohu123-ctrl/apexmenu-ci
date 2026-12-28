@@ -73,7 +73,9 @@ public class PreparingScreen extends Screen {
          // every step has run: hand off, do not linger
          if (this.finished >= this.steps.size()) {
             Minecraft client = Minecraft.getInstance();
-            if (client.screen == this) {
+            // a capture run keeps the screen up so it can be photographed; a player's
+            // client hands straight off to the world
+            if (client.screen == this && !Boolean.getBoolean("apexmenu.verify")) {
                client.setScreen(null);
             }
          }
