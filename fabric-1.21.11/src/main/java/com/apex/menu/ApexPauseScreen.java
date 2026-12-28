@@ -58,6 +58,7 @@ public class ApexPauseScreen extends Screen {
    private int pw;
    private int ph;
 
+   // the row that opens the mods panel hands it the instance the game is already in
    public ApexPauseScreen() {
       super(Component.literal(NAME));
    }
