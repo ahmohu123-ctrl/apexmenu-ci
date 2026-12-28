@@ -608,7 +608,8 @@ public class ModsScreen extends Screen {
    }
 
    @Override
-   public boolean keyPressed(int key, int scancode, int modifiers) {
+   public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+      int key = event.key();
       if (this.searchFocused) {
          if (key == 259 && !this.query.isEmpty()) {
             this.query = this.query.substring(0, this.query.length() - 1);
@@ -625,17 +626,18 @@ public class ModsScreen extends Screen {
             return true;
          }
       }
-      return super.keyPressed(key, scancode, modifiers);
+      return super.keyPressed(event);
    }
 
    @Override
-   public boolean charTyped(char ch, int modifiers) {
-      if (this.searchFocused && this.query.length() < 40 && !Character.isISOControl(ch)) {
+   public boolean charTyped(net.minecraft.client.input.CharacterEvent event) {
+      char ch = (char) event.codepoint();
+      if (this.searchFocused && this.query.length() < 40 && ch >= ' ' && ch != 127) {
          this.query += ch;
          this.scroll = 0;
          return true;
       }
-      return super.charTyped(ch, modifiers);
+      return super.charTyped(event);
    }
 
    @Override
