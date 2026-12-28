@@ -127,4 +127,6 @@ jobs:
           path: |
             shots/**
             /tmp/client-fabric-1.21.11-g${{ matrix.scale }}.log
+            /tmp/client-*-settings.log
+            /tmp/client-*-loading.log
           if-no-files-found: warn
