@@ -577,63 +577,66 @@ public abstract class ShellScreen extends Screen {
    }
 
    protected void navIcon(GuiGraphics g, int index, int x, int y, int s, int color) {
-      // solid silhouettes, not outlines: at 15px an outline is a smudge, a filled shape
-      // still reads as what it is
+      // built from filled rectangles on whole pixels, because an outline at this size is
+      // mush: the silhouette has to carry the shape
+      int q = Math.max(2, s / 5);
       int cx = x + s / 2;
       int cy = y + s / 2;
-      int t = Math.max(2, s / 6);
       switch (index) {
-         case 0 -> {   // gear
-            disc(g, cx, cy, s / 2, color);
-            g.fill(cx - t / 2, y - 1, cx + t / 2 + 1, y + t, color);
-            g.fill(cx - t / 2, y + s - t, cx + t / 2 + 1, y + s + 1, color);
-            g.fill(x - 1, cy - t / 2, x + t, cy + t / 2 + 1, color);
-            g.fill(x + s - t, cy - t / 2, x + s + 1, cy + t / 2 + 1, color);
-            disc(g, cx, cy, Math.max(1, s / 5), 0xFF101215);
+         case 0 -> {   // gear: a filled square, four nubs, a hole in the middle
+            int a = s / 3;
+            g.fill(x + a, y + a, x + s - a, y + s - a, color);
+            g.fill(x, y + a + 1, x + a, y + s - a - 1, color);
+            g.fill(x + s - a, y + a + 1, x + s, y + s - a - 1, color);
+            g.fill(x + a + 1, y, x + s - a - 1, y + a, color);
+            g.fill(x + a + 1, y + s - a, x + s - a - 1, y + s, color);
+            g.fill(cx - q / 2, cy - q / 2, cx + q / 2, cy + q / 2, 0xFF12151A);
          }
-         case 1 -> {   // eye
-            for (int i = 0; i < s; i++) {
-               int w = s - Math.abs(i - s / 2) * 2;
+         case 1 -> {   // eye: two triangles meeting at a point, and a dot
+            for (int i = 0; i < s / 2 + 1; i++) {
+               int w = s - i * 2;
                if (w > 0) {
                   g.fill(cx - w / 2, y + i, cx + w / 2, y + i + 1, color);
+                  g.fill(cx - w / 2, y + s - 1 - i, cx + w / 2, y + s - i, color);
                }
             }
-            disc(g, cx, cy, Math.max(1, s / 4), 0xFF101215);
-            disc(g, cx, cy, Math.max(1, s / 8), color);
+            g.fill(cx - q / 2, cy - q / 2, cx + q / 2, cy + q / 2, color);
          }
-         case 2 -> {   // monitor
-            g.fill(x, y, x + s, y + s - t - 1, color);
-            g.fill(cx - t / 2, y + s - t - 1, cx + t / 2 + 1, y + s, color);
-            g.fill(x + s / 4, y + s - 2, x + s - s / 4, y + s, color);
+         case 2 -> {   // monitor: a filled screen with a gap, and a stand
+            g.fill(x, y, x + s, y + s - 2 * q, color);
+            g.fill(x + q / 2, y + q, x + s - q / 2, y + s - 2 * q - q / 2, 0xFF12151A);
+            g.fill(cx - q / 2, y + s - 2 * q, cx + q / 2 + 1, y + s, color);
          }
-         case 3 -> {   // bolt: two solid halves that step across, reading as lightning
-            int half = s / 2;
-            for (int i = 0; i < half; i++) {
-               int shift = i / 2;
-               g.fill(cx - t + shift, y + i, cx + t + shift, y + i + 1, color);
+         case 3 -> {   // bolt: three filled steps
+            int step = Math.max(2, s / 3);
+            g.fill(cx - q, y, cx + q, y + step, color);
+            g.fill(cx - q - step / 2, y + step, cx + q - step / 2, y + 2 * step, color);
+            g.fill(cx - q - step, y + 2 * step, cx + q - step, y + s, color);
+         }
+         case 4 -> {   // keyboard: a filled bar with three dots
+            g.fill(x, y + s / 3, x + s, y + s - s / 3, color);
+            int dot = Math.max(1, s / 8);
+            for (int i = 0; i < 3; i++) {
+               int dx = x + s / 4 + i * (s / 4) - dot / 2;
+               g.fill(dx, cy - dot / 2, dx + dot, cy - dot / 2 + dot, 0xFF12151A);
             }
-            for (int i = 0; i < s - half; i++) {
-               int shift = (s - half - i) / 2;
-               g.fill(cx - t + shift, y + half + i, cx + t + shift, y + half + i + 1, color);
-            }
          }
-         case 4 -> {   // keyboard
-            g.fill(x, y + s / 4, x + s, y + 3 * s / 4, color);
-            g.fill(x + t, cy - 1, x + s - t, cy + 1, 0xFF101215);
-         }
-         case 5 -> {   // person
-            disc(g, cx, y + s / 3, Math.max(1, s / 4), color);
+         case 5 -> {   // person: a circle over a trapezoid
+            disc(g, cx, y + s / 3, Math.max(2, s / 4), color);
             for (int i = 0; i < s / 2; i++) {
                int w = s - i;
                g.fill(cx - w / 2, y + s / 2 + i, cx + w / 2, y + s / 2 + i + 1, color);
             }
          }
-         default -> {  // cube
-            g.fill(x, y + s / 3, x + s, y + s, color);
+         default -> {  // cube: a hexagon with a notch
             g.fill(x + s / 4, y, x + s - s / 4, y + s / 3, color);
+            g.fill(x, y + s / 3, x + s, y + s - s / 3, color);
+            g.fill(x + s / 4, y + s - s / 3, x + s - s / 4, y + s, color);
+            g.fill(cx - 1, y + s / 3, cx + 1, y + s - s / 3, 0xFF12151A);
          }
       }
    }
+
 
    /** A filled disc, the building block of the small glyphs. */
    protected void disc(GuiGraphics g, int cx, int cy, int r, int color) {

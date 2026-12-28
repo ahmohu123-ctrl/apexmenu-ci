@@ -216,11 +216,11 @@ public class SettingsScreen extends ShellScreen {
             int pillH = u(24);
             int pillX = right - pillW;
             int pillY = y + (h - pillH) / 2;
-            Draw.roundedRect(g, pillX, pillY, pillW, pillH, u(6), 0x22FFFFFF);
-            Draw.roundedBorder(g, pillX, pillY, pillW, pillH, u(6), 0x2AFFFFFF);
+            Draw.roundedRect(g, pillX, pillY, pillW, pillH, u(6), 0xF012161B);
+            Draw.roundedBorder(g, pillX, pillY, pillW, pillH, u(6), 0x33FFFFFF);
             this.text(g, this.fit(value, pillW - u(26), 9), pillX + u(10), pillY + (pillH - 9) / 2, 9, TEXT, false);
-            int cx = pillX + pillW - u(13);
-            for (int i = 0; i < u(4); i++) {
+            int cx = pillX + pillW - u(12);
+            for (int i = 0; i < u(3); i++) {
                g.fill(cx - u(4) + i, pillY + pillH / 2 - u(2) + i, cx + u(4) - i, pillY + pillH / 2 - u(1) + i, TEXT_DIM);
             }
          }
