@@ -4,6 +4,12 @@ name: capture-26x
 # upscaling anywhere. APEX_W/APEX_H reach both the Xvfb screen and the client's
 # own overrideWidth/overrideHeight through runtime-loader.py.
 on:
+  push:
+    paths:
+      - 'fabric-26.4.1/src/main/java/com/apex/menu/hud/**'
+      - 'neoforge-26.1.2/src/main/java/com/apex/menu/hud/**'
+      - 'scripts/record-loader.sh'
+      - '.github/workflows/capture-26x.yml'
   workflow_dispatch:
     inputs:
       hud_scale:
@@ -54,6 +60,19 @@ jobs:
           APEX_HUD_SCALE: ${{ github.event.inputs.hud_scale || '100' }}
         run: |
           bash scripts/record-loader.sh "/tmp/launch-neoforge-26.1.2.sh" "neoforge-26.1.2" "/tmp/mcrt/game" "26.1.2"
+      # the same world again at 150%, so the two frames that judge the look come from
+      # one run instead of two dispatches a person has to remember to make
+      - name: capture the same frame at 150 percent
+        env:
+          APEX_W: '1920'
+          APEX_H: '1080'
+          APEX_GUI_SCALE: '1'
+          APEX_SETTINGS_SHOT: '1'
+          APEX_HUD_SCALE: '150'
+          APEX_SHOT_SUFFIX: '-150'
+        run: |
+          bash scripts/record-loader.sh "/tmp/launch-neoforge-26.1.2.sh" "neoforge-26.1.2" "/tmp/mcrt/game" "26.1.2"
+
       - name: what came out
         if: always()
         run: |

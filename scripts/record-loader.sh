@@ -42,6 +42,7 @@ JSON
 fi
 echo "save: $SAVE (level.dat $(stat -c%s "$SAVE/level.dat" 2>/dev/null || echo '?') bytes, $(find "$SAVE" -name '*.mca' 2>/dev/null | wc -l) chunk files, $(du -sh "$SAVE" 2>/dev/null | cut -f1))"
 SHOTS="$PWD/shots"
+SUF="${APEX_SHOT_SUFFIX:-}"
 mkdir -p "$SHOTS"
 rm -f "$LOG"
 
@@ -140,7 +141,7 @@ grab() { if [ -n "$GEOM" ]; then scrot -o -a "$GEOM" "$1" 2>/dev/null || scrot -
 
 # 3. the world before the screen is asked for. This frame is the control: the
 #    screen has to change it, or the screen is not on the screen.
-BEFORE="$SHOTS/world-$LABEL.png"
+BEFORE="$SHOTS/world-$LABEL$SUF.png"
 # the hook speaks the moment the world is joined, and the client keeps drawing the
 # loading screen for a few seconds after that: the first world frame was a
 # "Loading terrain" screen with no HUD on it, which proves nothing about the HUD.
@@ -150,7 +151,7 @@ echo "world frame $BEFORE mean=$(identify -format '%[mean]' "$BEFORE" 2>/dev/nul
 # a second frame later still, so a HUD element that fades in or samples its value
 # over half a second is caught after it has settled
 sleep 6
-HUD="$SHOTS/hud-$LABEL.png"
+HUD="$SHOTS/hud-$LABEL$SUF.png"
 grab "$HUD"
 echo "hud frame $HUD mean=$(identify -format '%[mean]' "$HUD" 2>/dev/null || echo '?')"
 
