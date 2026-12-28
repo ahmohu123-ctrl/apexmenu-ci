@@ -34,18 +34,18 @@ public class ModsScreen extends Screen {
    private static final int PANEL_X = 167;
    private static final int PANEL_Y = 55;
    private static final int PANEL_W = 1001;
-   private static final int PANEL_H = 640;
-   private static final int BAR_H = 80;
+   private static final int PANEL_H = 596;
+   private static final int BAR_H = 78;
    private static final int SIDE_X = 14;
-   private static final int SIDE_Y = 91;
+   private static final int SIDE_Y = 94;
    private static final int SIDE_W = 239;
-   private static final int SIDE_ROW_H = 44;
+   private static final int SIDE_ROW_H = 40;
    private static final int MAIN_X = 267;
    private static final int CARD_W = 200;
    private static final int CARD_H = 125;
    private static final int CARD_GAP_X = 26;
    private static final int CARD_GAP_Y = 27;
-   private static final int GRID_Y = 177;
+   private static final int GRID_Y = 196;
    private static final int GRID_COLS = 3;
 
    private static final int GREEN = 0xFF3A9A63;
@@ -100,7 +100,7 @@ public class ModsScreen extends Screen {
       int y = sideY + Math.round(8 * this.scale);
       for (int i = 0; i < Categories.SIDEBAR.size(); i++) {
          this.navBoxes.add(new int[] { sideX + Math.round(8 * this.scale), y, sideW - Math.round(16 * this.scale), rowH, i });
-         y += rowH + Math.round(2 * this.scale);
+         y += rowH + Math.round(3 * this.scale);
       }
 
       if (VERIFY) {
@@ -205,7 +205,7 @@ public class ModsScreen extends Screen {
       this.mark(g, x + tile / 4, y + tile / 5, tile / 2);
 
       int nameSize = this.px(17);
-      int nx = x + tile + this.px(12);
+      int nx = x + tile + this.px(18);
       int nw = this.markWidth(nameSize);
       this.mark(g, nx, y + this.px(2), nameSize);
       this.text(g, NAME.substring(1), nx + nw + this.px(2), y + this.px(2), nameSize, 0xFFFFFFFF, true);
@@ -221,7 +221,7 @@ public class ModsScreen extends Screen {
          this.searchFocused ? 0x884FC98A : 0x22FFFFFF);
       this.magnifier(g, fieldX + this.px(8), fieldY + fieldH / 2 - this.px(4), this.px(9));
       String shown = this.query.isEmpty() ? "Search mods..." : this.query;
-      this.text(g, shown, fieldX + this.px(22), fieldY + (fieldH - this.px(11)) / 2, this.px(11),
+      this.text(g, shown, fieldX + this.px(28), fieldY + (fieldH - this.px(11)) / 2, this.px(11),
          this.query.isEmpty() ? TEXT_FAINT : TEXT, false);
 
       int dashX = this.px + this.pw - this.px(20) - this.px(42);
@@ -263,7 +263,7 @@ public class ModsScreen extends Screen {
          int iy = by + (bh - iconSize) / 2;
          this.navIcon(g, i, ix, iy, iconSize, selected ? GREEN_LINE : TEXT_DIM);
 
-         int labelSize = this.px(13);
+         int labelSize = this.px(14);
          int textX = ix + iconSize + this.px(11);
          int textW = bw - (textX - bx) - this.px(38);
          List<String> lines = this.wrap(label, textW, labelSize);
@@ -301,7 +301,7 @@ public class ModsScreen extends Screen {
 
    private void main(GuiGraphics g, int mouseX, int mouseY, int lift) {
       int x = this.px + this.px(MAIN_X);
-      int y = this.py + lift + this.px(91);
+      int y = this.py + lift + this.px(104);
       int w = this.pw - this.px(MAIN_X) - this.px(14);
       int h = this.ph - this.px(91) - this.px(60);
 
@@ -424,7 +424,7 @@ public class ModsScreen extends Screen {
 
    private void bottomBar(GuiGraphics g, int mouseX, int mouseY, int lift) {
       int h = this.px(34);
-      int y = this.py + lift + this.ph - h - this.px(14);
+      int y = this.py + lift + this.ph - h - this.px(20);
       int applyW = this.px(136);
       int backW = this.px(176);
       int applyX = this.px + this.pw - this.px(14) - applyW;
@@ -759,45 +759,51 @@ public class ModsScreen extends Screen {
    private void navIcon(GuiGraphics g, int index, int x, int y, int s, int color) {
       int t = Math.max(1, s / 8);
       switch (index) {
-         case 0 -> {   // all mods: a cube
+         case 0 -> {   // a cube, for every mod
             g.fill(x, y + s / 4, x + s, y + s / 4 + t, color);
             g.fill(x, y + 3 * s / 4 - t, x + s, y + 3 * s / 4, color);
             g.fill(x, y + s / 4, x + t, y + 3 * s / 4, color);
             g.fill(x + s - t, y + s / 4, x + s, y + 3 * s / 4, color);
             g.fill(x + s / 2 - t / 2, y, x + s / 2 + t, y + s / 4, color);
          }
-         case 1 -> {   // performance: a bolt
+         case 1 -> {   // a bolt, for performance
             for (int i = 0; i < s / 2; i++) {
                g.fill(x + s / 2 - i / 2, y + i, x + s / 2 - i / 2 + t, y + i + 1, color);
-            }
-            for (int i = 0; i < s / 2; i++) {
                g.fill(x + i / 2, y + s / 2 + i, x + i / 2 + t, y + s / 2 + i + 1, color);
             }
             g.fill(x + s / 4, y + s / 2 - t, x + s / 2, y + s / 2, color);
          }
-         case 2 -> {   // visuals: a palette
-            g.fill(x, y + s / 4, x + s, y + s / 4 + t, color);
-            g.fill(x, y + 3 * s / 4 - t, x + s, y + 3 * s / 4, color);
-            g.fill(x, y + s / 4, x + t, y + 3 * s / 4, color);
-            g.fill(x + s - t, y + s / 4, x + s, y + 3 * s / 4, color);
-            g.fill(x + s / 3, y + s / 3, x + s / 3 + t, y + s / 3 + t, color);
+         case 2 -> {   // a palette with its thumb hole, for visuals
+            int cx = x + s / 2;
+            int cy = y + s / 2;
+            int r = s / 2;
+            int inner = Math.max(1, r - t);
+            for (int yy = -r; yy <= r; yy++) {
+               for (int xx = -r; xx <= r; xx++) {
+                  int d2 = xx * xx + yy * yy;
+                  if (d2 <= r * r && d2 >= inner * inner) {
+                     g.fill(cx + xx, cy + yy, cx + xx + 1, cy + yy + 1, color);
+                  }
+               }
+            }
+            g.fill(cx - s / 6, cy + s / 6, cx - s / 6 + t, cy + s / 6 + t, color);
          }
-         case 3 -> {   // hud: a window
-            g.fill(x, y, x + s, y + t, color);
-            g.fill(x, y + s - t, x + s, y + s, color);
-            g.fill(x, y, x + t, y + s, color);
-            g.fill(x + s - t, y, x + s, y + s, color);
+         case 3 -> {   // a monitor, for the HUD
+            g.fill(x, y, x + s, y + 3 * s / 4, color);
+            g.fill(x + t, y + t, x + s - t, y + 3 * s / 4 - t, 0xFF1A1D22);
+            g.fill(x + s / 3, y + 3 * s / 4, x + 2 * s / 3, y + s, color);
          }
-         case 4 -> {   // gameplay: sparkles
-            g.fill(x + s / 2 - t / 2, y, x + s / 2 + t, y + s / 2, color);
-            g.fill(x + s / 2 - t / 2, y + s / 2, x + s / 2 + t, y + s, color);
+         case 4 -> {   // sparkles, for gameplay tweaks
+            g.fill(x + s / 2 - t / 2, y, x + s / 2 + t, y + s, color);
             g.fill(x, y + s / 2 - t / 2, x + s, y + s / 2 + t, color);
+            g.fill(x + s / 4, y + s / 4, x + s / 4 + t, y + s / 4 + t, color);
          }
-         case 5 -> {   // custom: a puzzle piece
-            g.fill(x, y + s / 3, x + s, y + s, color);
-            g.fill(x + s / 3, y, x + 2 * s / 3, y + s / 3, color);
+         case 5 -> {   // a puzzle piece, for add-ons
+            g.fill(x + s / 4, y, x + 3 * s / 4, y + s / 4, color);
+            g.fill(x, y + s / 4, x + s, y + s, color);
+            g.fill(x + s / 3, y + s / 3, x + 2 * s / 3, y + 3 * s / 4, 0xFF1A1D22);
          }
-         default -> {  // disabled: a struck-through box
+         default -> {  // a struck-through box, for the disabled
             g.fill(x, y, x + s, y + t, color);
             g.fill(x, y + s - t, x + s, y + s, color);
             g.fill(x, y, x + t, y + s, color);
@@ -808,4 +814,5 @@ public class ModsScreen extends Screen {
          }
       }
    }
+
 }
