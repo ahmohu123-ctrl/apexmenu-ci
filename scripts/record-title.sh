@@ -42,6 +42,7 @@ grep -E '^(guiScale|overrideWidth|overrideHeight):' "$GAMEDIR/options.txt" || tr
 export DISPLAY=:99
 export LIBGL_ALWAYS_SOFTWARE=1
 export XDG_RUNTIME_DIR=/tmp/xdg
+# APEX_SCREEN=pause photographs the ESC screen instead of the title screen
 export JAVA_TOOL_OPTIONS="-Dapexmenu.verify=true -Dapexmenu.screen=${APEX_SCREEN:-pause}"
 # 26.4.1 asks for a 4.6 core context. llvmpipe under Xvfb reports 4.5, and the client
 # answered "Couldn't find matching GLX visual" and never drew: tell mesa to offer 4.6
