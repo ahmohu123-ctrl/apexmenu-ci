@@ -45,10 +45,12 @@ public class ApexPauseScreen extends Screen {
       this.openNanos = System.nanoTime();
       Minecraft var0 = Minecraft.getInstance();
       int var0rows = 2 + (var0.player != null ? 1 : 0) + 1 + (var0.hasSingleplayerServer() ? 1 : 0) + 1;
-      this.pw = 300;
-      int var0head = 70;
-      int var0rowH = 22;
-      int var0gap = 7;
+      // the panel is the title screen's block, not a small card in the middle: same
+      // width and the same row height, so the two screens read as one product
+      this.pw = Math.max(320, Math.round(this.width * 0.34F));
+      int var0head = Math.max(74, Math.round(this.height * 0.11F));
+      int var0rowH = Math.max(24, Math.round(this.height * 0.072F));
+      int var0gap = Math.max(6, Math.round(this.height * 0.011F));
       this.ph = var0head + var0rows * var0rowH + (var0rows - 1) * var0gap + 28;
       int var0avail = this.height - 16 - 52; // the hotbar and the hearts row are drawn in the same units
 
@@ -82,6 +84,15 @@ public class ApexPauseScreen extends Screen {
       var3 += var4 + var5;
       this.addRenderableWidget(
          new ApexButton(var1, var3, var2, var4, "APEX CLIENT SETTINGS", ApexButton.Style.PRIMARY, () -> var6.setScreen(new ApexScreen()))
+      );
+      var3 += var4 + var5;
+      // his two sections, as real doors: each opens its own panel in the settings screen
+      int varSec = (var2 - 6) / 2;
+      this.addRenderableWidget(
+         new ApexButton(var1, var3, varSec, var4, "MODS", ApexButton.Style.NORMAL, () -> var6.setScreen(new ApexScreen(0)))
+      );
+      this.addRenderableWidget(
+         new ApexButton(var1 + varSec + 6, var3, varSec, var4, "HUD OVERLAYS", ApexButton.Style.NORMAL, () -> var6.setScreen(new ApexScreen(1)))
       );
       var3 += var4 + var5;
       int var7 = (var2 - 6) / 2;
