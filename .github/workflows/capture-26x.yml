@@ -5,6 +5,13 @@ name: capture-26x
 # own overrideWidth/overrideHeight through runtime-loader.py.
 on:
   workflow_dispatch:
+    inputs:
+      hud_scale:
+        description: "HUD size in percent (100 is the comfortable default)"
+        default: "100"
+      hud_moved:
+        description: "Move the HUD away from the corner before the shot (1) or leave it (0)"
+        default: "0"
 jobs:
   capture:
     runs-on: ubuntu-latest
@@ -43,7 +50,8 @@ jobs:
           APEX_H: '1080'
           APEX_GUI_SCALE: '1'
           APEX_SETTINGS_SHOT: '1'
-          APEX_HUD_MOVED: '1'
+          APEX_HUD_MOVED: ${{ github.event.inputs.hud_moved || '0' }}
+          APEX_HUD_SCALE: ${{ github.event.inputs.hud_scale || '100' }}
         run: |
           bash scripts/record-loader.sh "/tmp/launch-neoforge-26.1.2.sh" "neoforge-26.1.2" "/tmp/mcrt/game" "26.1.2"
       - name: what came out

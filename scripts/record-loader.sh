@@ -24,15 +24,21 @@ if ! bash "$(dirname "$0")/make-verify-world.sh" "$MCVER" "$GAMEDIR"; then
   echo "::error::$LABEL: no world to open. The $MCVER world could not be generated, and without it the client stays on the title screen where the pause screen cannot open - this row proves nothing about the mod until a save exists. The generator's own lines above say why it failed."
   exit 1
 fi
-# A moved HUD, when the row asks for it: the point of the frame is to show that the
-# position and size in the settings file are what the overlay obeys, so the file is
-# written before the client starts and the frame is compared against the defaults.
-if [ "${APEX_HUD_MOVED:-0}" = "1" ]; then
+# The HUD as the frame should show it: the size the workflow asked for, and either
+# where the player left it or moved across the screen, so a frame proves the settings
+# file is what the overlay obeys.
+if [ -n "${APEX_HUD_SCALE:-}" ] || [ "${APEX_HUD_MOVED:-0}" = "1" ]; then
   mkdir -p "$GAMEDIR/config"
-  cat > "$GAMEDIR/config/apexmenu.json" <<'JSON'
-{"values":{"hud.fps":"true","hud.fps.x":"60","hud.fps.y":"8","hud.fps.scale":"150","hud.fpsstyle":"Boxed","hud.ping":"true","hud.ping.x":"60","hud.ping.y":"20","hud.coords":"true","hud.coords.x":"60","hud.coords.y":"32","hud.background":"true","hud.keystrokes":"true","keys.show":"true"}}
+  SCALE="${APEX_HUD_SCALE:-100}"
+  if [ "${APEX_HUD_MOVED:-0}" = "1" ]; then
+    FX=60; FY=8; PX=60; PY=20; CX=60; CY=32
+  else
+    FX=1; FY=1; PX=1; PY=9; CX=1; CY=17
+  fi
+  cat > "$GAMEDIR/config/apexmenu.json" <<JSON
+{"values":{"hud.fps":"true","hud.fps.x":"$FX","hud.fps.y":"$FY","hud.fps.scale":"$SCALE","hud.fpsstyle":"Boxed","hud.ping":"true","hud.ping.x":"$PX","hud.ping.y":"$PY","hud.ping.scale":"$SCALE","hud.coords":"true","hud.coords.x":"$CX","hud.coords.y":"$CY","hud.coords.scale":"$SCALE","hud.background":"true","hud.keystrokes":"true","keys.show":"true","keys.size":"$SCALE"}}
 JSON
-  echo "hud moved: fps at 60%/8% and 150%, ping and coords below it"
+  echo "hud: scale $SCALE, moved=$([ "${APEX_HUD_MOVED:-0}" = "1" ] && echo yes || echo no)"
 fi
 echo "save: $SAVE (level.dat $(stat -c%s "$SAVE/level.dat" 2>/dev/null || echo '?') bytes, $(find "$SAVE" -name '*.mca' 2>/dev/null | wc -l) chunk files, $(du -sh "$SAVE" 2>/dev/null | cut -f1))"
 SHOTS="$PWD/shots"
