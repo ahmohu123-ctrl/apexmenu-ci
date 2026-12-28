@@ -170,6 +170,9 @@ public final class Overlays {
    // A glass card: the same fill and the same soft border the launcher's panels use,
    // with a lighter top edge so it reads as a pane rather than a rectangle.
    private static void glass(Surface var0, int var1, int var2, int var3, int var4) {
+      // a dark base first: Theme.CARD is translucent enough to lose the number over a
+      // bright sky, which is exactly where an FPS counter has to be readable
+      Draw.roundedRect(var0, var1, var2, var3, var4, RADIUS, 0xE6141720);
       Draw.roundedRect(var0, var1, var2, var3, var4, RADIUS, Theme.CARD);
       var0.fillGradient(var1 + 1, var2 + 1, var1 + var3 - 1, var2 + Math.max(2, var4 / 2),
          Theme.withAlpha(-1, 0.06F), Theme.withAlpha(-1, 0.0F));
@@ -226,13 +229,15 @@ public final class Overlays {
          var0.fillGradient(var2 + 1, var3 + 1 + var8, var2 + var4 - 1, var3 + var4 / 2 + var8,
             Theme.withAlpha(-1, 0.18F), Theme.withAlpha(-1, 0.0F));
          Draw.roundedBorder(var0, var2, var3 + var8, var4, var4, RADIUS, Theme.withAlpha(-1, 0.55F));
-         Draw.textCentered(var0, var1, var5, var2 + var4 / 2, var3 + var8 + (var4 - var1.lineHeight) / 2, -1);
+         number(var0, var1, var5, var2 + var4 / 2 - Math.round(var1.width(var5) * 1.4F / 2.0F),
+            var3 + var8 + Math.round((var4 - var1.lineHeight * 1.4F) / 2.0F), 1.4F, -1);
       } else {
          Draw.roundedRect(var0, var2, var3, var4, var4, RADIUS, Theme.CARD);
          var0.fillGradient(var2 + 1, var3 + 1, var2 + var4 - 1, var3 + var4 / 2,
             Theme.withAlpha(-1, 0.08F), Theme.withAlpha(-1, 0.0F));
          Draw.roundedBorder(var0, var2, var3, var4, var4, RADIUS, Theme.BORDER_SOFT);
-         Draw.textCentered(var0, var1, var5, var2 + var4 / 2, var3 + (var4 - var1.lineHeight) / 2, Theme.TEXT_DIM);
+         number(var0, var1, var5, var2 + var4 / 2 - Math.round(var1.width(var5) * 1.4F / 2.0F),
+            var3 + Math.round((var4 - var1.lineHeight * 1.4F) / 2.0F), 1.4F, Theme.TEXT_DIM);
       }
    }
 }
