@@ -40,7 +40,12 @@ jobs:
       - name: stage the real mods
         run: |
           mkdir -p /tmp/mods-stage
-          cp fabric-1.21.11/build/libs/*.jar /tmp/mods-stage/ 2>/dev/null || true
+          ls -l fabric-1.21.11/build/libs
+          # the remapped mod jar is the one without -sources or -dev in its name
+          for jar in fabric-1.21.11/build/libs/*.jar; do
+            case "$jar" in *-sources.jar|*-dev.jar) continue;; esac
+            cp "$jar" /tmp/mods-stage/
+          done
           for project in fabric-api sodium lithium; do
             url=$(curl -s "https://api.modrinth.com/v2/project/$project/version?game_versions=%5B%221.21.11%22%5D&loaders=%5B%22fabric%22%5D" | jq -r '.[0].files[0].url // empty')
             echo "$project -> $url"
@@ -73,7 +78,8 @@ jobs:
           for log in /tmp/real-launch.log /tmp/real-client/logs/latest.log; do
             [ -f "$log" ] || continue
             echo "== $log"
-            grep -a -A20 "Exception\|apex-screen\|Incompatible\|Caused by" "$log" | head -80 || true
+            grep -a "apexmenu\|apex-screen\|Loading .* mods\|Incompatible" "$log" | head -20 || true
+            grep -a -A20 "Exception\|Caused by" "$log" | head -40 || true
           done
       - uses: actions/upload-artifact@v4
         if: always()
