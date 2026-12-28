@@ -51,7 +51,13 @@ mkdir -p /tmp/xdg
 Xvfb :99 -screen 0 "${APEX_W:-1920}x${APEX_H:-1080}x24" +extension GLX +render -noreset > /tmp/xvfb.log 2>&1 &
 XPID=$!
 sleep 3
-trap 'kill $CPID 2>/dev/null; kill $XPID 2>/dev/null' EXIT
+# a window manager, so the client's window is mapped and has an id: without one the X
+# tree came back with nothing to search, F2 reached no window, and the only frame left
+# was a black display grab
+openbox > /tmp/openbox.log 2>&1 &
+WPID=$!
+sleep 2
+trap 'kill $CPID 2>/dev/null; kill $WPID 2>/dev/null; kill $XPID 2>/dev/null' EXIT
 
 bash "$LAUNCH" > "$LOG" 2>&1 &
 CPID=$!
