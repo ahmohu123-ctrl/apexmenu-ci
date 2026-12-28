@@ -218,6 +218,11 @@ public class ApexTitleScreen extends Screen {
       if (this.framesDrawn == 40 && "mods".equals(System.getProperty("apexmenu.screen"))) {
          net.minecraft.client.Minecraft.getInstance().setScreen(new ModsScreen());
       }
+      // the start-up screen, once, the first time the client reaches a menu
+      if (ApexMenu.PREPARE_PENDING && this.framesDrawn == 2) {
+         ApexMenu.PREPARE_PENDING = false;
+         net.minecraft.client.Minecraft.getInstance().setScreen(PreparingScreen.startup());
+      }
       if (this.framesDrawn == 40 && "loading".equals(System.getProperty("apexmenu.screen"))) {
          net.minecraft.client.Minecraft.getInstance().setScreen(PreparingScreen.startup());
       }

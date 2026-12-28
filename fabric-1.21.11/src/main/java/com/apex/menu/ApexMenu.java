@@ -45,6 +45,8 @@ public class ApexMenu implements ClientModInitializer {
    // buried the real error in the log we ask him to send. Set "debug": "true" in
    // config/apexmenu.json to get it back.
    public static boolean DEBUG = false;
+   /** Set while the client still owes the player its start-up screen; the title screen shows it once. */
+   public static boolean PREPARE_PENDING = true;
    /** Set by -Dapexmenu.verify=true: prints the numbers a frame is judged by. */
    public static final boolean VERIFY = Boolean.getBoolean("apexmenu.verify");
 
