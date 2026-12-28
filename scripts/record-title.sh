@@ -43,8 +43,12 @@ export DISPLAY=:99
 export LIBGL_ALWAYS_SOFTWARE=1
 export XDG_RUNTIME_DIR=/tmp/xdg
 export JAVA_TOOL_OPTIONS="-Dapexmenu.verify=true"
+# 26.4.1 asks for a 4.6 core context. llvmpipe under Xvfb reports 4.5, and the client
+# answered "Couldn't find matching GLX visual" and never drew: tell mesa to offer 4.6
+export MESA_GL_VERSION_OVERRIDE="${MESA_GL_VERSION_OVERRIDE:-4.6}"
+export MESA_GLSL_VERSION_OVERRIDE="${MESA_GLSL_VERSION_OVERRIDE:-460}"
 mkdir -p /tmp/xdg
-Xvfb :99 -screen 0 "${APEX_W:-1920}x${APEX_H:-1080}x24" > /tmp/xvfb.log 2>&1 &
+Xvfb :99 -screen 0 "${APEX_W:-1920}x${APEX_H:-1080}x24" +extension GLX +render -noreset > /tmp/xvfb.log 2>&1 &
 XPID=$!
 sleep 3
 trap 'kill $CPID 2>/dev/null; kill $XPID 2>/dev/null' EXIT
