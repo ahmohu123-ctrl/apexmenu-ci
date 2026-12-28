@@ -279,8 +279,10 @@ public abstract class ShellScreen extends Screen {
       int w = this.panelW - u(MAIN_X) - u(14);
       int h = this.panelH - u(MAIN_Y) - u(60);
 
-      this.text(g, this.heading(), x, y, u(22), TEXT, true);
-      this.text(g, this.subtitle(), x, y + u(30), u(12), TEXT_DIM, false);
+      // the title is the one run drawn above 1x: an integer 2x, translated to whole
+      // pixels first, with the air the reference leaves under the divider
+      this.textScaled(g, this.heading(), x, y + u(12), 2, TEXT);
+      this.text(g, this.subtitle(), x, y + u(44), 9, TEXT_DIM, false);
 
       int bodyY = y + u(58);
       int bodyH = y + h - bodyY;
@@ -491,6 +493,15 @@ public abstract class ShellScreen extends Screen {
       g.pose().popMatrix();
    }
 
+   /** A run at a whole multiple of the font line, drawn from an integer origin. */
+   protected void textScaled(GuiGraphics g, String text, int x, int y, int factor, int color) {
+      g.pose().pushMatrix();
+      g.pose().translate(Math.round(x), Math.round(y));
+      g.pose().scale(factor, factor);
+      Draw.textRaw(g, this.font, text, 0, 0, color);
+      g.pose().popMatrix();
+   }
+
    protected void textCentered(GuiGraphics g, String text, int cx, int y, int size, int color, boolean bold) {
       this.text(g, text, cx - this.textWidth(text, size) / 2, y, size, color, bold);
    }
@@ -566,60 +577,75 @@ public abstract class ShellScreen extends Screen {
    }
 
    protected void navIcon(GuiGraphics g, int index, int x, int y, int s, int color) {
-      int t = Math.max(1, s / 8);
-      switch (index % 8) {
-         case 0 -> {   // a cube
-            g.fill(x, y + s / 4, x + s, y + s / 4 + t, color);
-            g.fill(x, y + 3 * s / 4 - t, x + s, y + 3 * s / 4, color);
-            g.fill(x, y + s / 4, x + t, y + 3 * s / 4, color);
-            g.fill(x + s - t, y + s / 4, x + s, y + 3 * s / 4, color);
-            g.fill(x + s / 2 - t / 2, y, x + s / 2 + t, y + s / 4, color);
+      int t = Math.max(1, s / 7);
+      int cx = x + s / 2;
+      int cy = y + s / 2;
+      switch (index) {
+         case 0 -> {   // gear: a ring with four teeth, for General
+            ring(g, cx, cy, s / 2 - t / 2, t, color, false);
+            g.fill(cx - t / 2, y, cx + t / 2 + 1, y + t + 1, color);
+            g.fill(cx - t / 2, y + s - t - 1, cx + t / 2 + 1, y + s, color);
+            g.fill(x, cy - t / 2, x + t + 1, cy + t / 2 + 1, color);
+            g.fill(x + s - t - 1, cy - t / 2, x + s, cy + t / 2 + 1, color);
          }
-         case 1 -> {   // a bolt
-            for (int i = 0; i < s / 2; i++) {
-               g.fill(x + s / 2 - i / 2, y + i, x + s / 2 - i / 2 + t, y + i + 1, color);
-               g.fill(x + i / 2, y + s / 2 + i, x + i / 2 + t, y + s / 2 + i + 1, color);
-            }
-            g.fill(x + s / 4, y + s / 2 - t, x + s / 2, y + s / 2, color);
-         }
-         case 2 -> {   // a palette
-            g.fill(x, y + s / 4, x + s, y + s / 4 + t, color);
-            g.fill(x, y + 3 * s / 4 - t, x + s, y + 3 * s / 4, color);
-            g.fill(x, y + s / 4, x + t, y + 3 * s / 4, color);
-            g.fill(x + s - t, y + s / 4, x + s, y + 3 * s / 4, color);
-            g.fill(x + s / 3, y + s / 3, x + s / 3 + t, y + s / 3 + t, color);
-         }
-         case 3 -> {   // a window
-            g.fill(x, y, x + s, y + t, color);
-            g.fill(x, y + s - t, x + s, y + s, color);
-            g.fill(x, y, x + t, y + s, color);
-            g.fill(x + s - t, y, x + s, y + s, color);
-            g.fill(x + t, y + s / 3, x + s - t, y + s / 3 + 1, color);
-         }
-         case 4 -> {   // sparkles
-            g.fill(x + s / 2 - t / 2, y, x + s / 2 + t, y + s / 2, color);
-            g.fill(x + s / 2 - t / 2, y + s / 2, x + s / 2 + t, y + s, color);
-            g.fill(x, y + s / 2 - t / 2, x + s, y + s / 2 + t, color);
-         }
-         case 5 -> {   // a puzzle piece
-            g.fill(x + s / 4, y, x + 3 * s / 4, y + s / 4, color);
-            g.fill(x, y + s / 4, x + s, y + s, color);
-         }
-         case 6 -> {   // sliders
-            for (int i = 0; i < 3; i++) {
-               int ly = y + (i + 1) * s / 4;
-               g.fill(x, ly, x + s, ly + t, color);
-            }
-         }
-         default -> {  // a struck-through box
-            g.fill(x, y, x + s, y + t, color);
-            g.fill(x, y + s - t, x + s, y + s, color);
-            g.fill(x, y, x + t, y + s, color);
-            g.fill(x + s - t, y, x + s, y + s, color);
+         case 1 -> {   // eye, for Visuals
             for (int i = 0; i < s; i++) {
-               g.fill(x + i, y + s - i, x + i + 1, y + s - i + 1, color);
+               int dy = Math.abs(i - s / 2);
+               int w = s - dy * 2;
+               if (w <= 0) continue;
+               int lx = cx - w / 2;
+               g.fill(lx, y + i, lx + Math.max(1, t / 2 + 1), y + i + 1, color);
+               g.fill(lx + w - Math.max(1, t / 2 + 1), y + i, lx + w, y + i + 1, color);
+            }
+            g.fill(cx - t, cy - t, cx + t, cy + t, color);
+         }
+         case 2 -> {   // monitor, for the HUD
+            g.fill(x, y, x + s, y + t, color);
+            g.fill(x, y + s - 2 * t, x + s, y + s - t, color);
+            g.fill(x, y, x + t, y + s - t, color);
+            g.fill(x + s - t, y, x + s, y + s - t, color);
+            g.fill(cx - t, y + s - t, cx + t, y + s, color);
+         }
+         case 3 -> {   // bolt, for Performance
+            for (int i = 0; i < s / 2; i++) {
+               g.fill(cx - i / 2, y + i, cx - i / 2 + t, y + i + 1, color);
+               g.fill(cx - s / 2 + i / 2, y + s / 2 + i, cx - s / 2 + i / 2 + t, y + s / 2 + i + 1, color);
+            }
+            g.fill(cx - t, cy - t, cx + t, cy, color);
+         }
+         case 4 -> {   // keyboard, for Keybinds
+            g.fill(x, y + s / 4, x + s, y + s / 4 + t, color);
+            g.fill(x, y + 3 * s / 4 - t, x + s, y + 3 * s / 4, color);
+            g.fill(x, y + s / 4, x + t, y + 3 * s / 4, color);
+            g.fill(x + s - t, y + s / 4, x + s, y + 3 * s / 4, color);
+            g.fill(cx - 2 * t, cy - t / 2, cx + 2 * t, cy + t / 2 + 1, color);
+         }
+         case 5 -> {   // a person, for Profiles
+            g.fill(cx - s / 4, y, cx + s / 4, y + s / 2, color);
+            g.fill(x, y + 3 * s / 5, x + s, y + s, color);
+         }
+         default -> {  // a cube, for Mods
+            g.fill(x, y + s / 4, x + s, y + s / 4 + t, color);
+            g.fill(x, y + 3 * s / 4 - t, x + s, y + 3 * s / 4, color);
+            g.fill(x, y + s / 4, x + t, y + 3 * s / 4, color);
+            g.fill(x + s - t, y + s / 4, x + s, y + 3 * s / 4, color);
+            g.fill(cx - t / 2, y, cx + t / 2 + 1, y + s / 4, color);
+         }
+      }
+   }
+
+   /** A ring of the given thickness, optionally with a gap at the top. */
+   protected void ring(GuiGraphics g, int cx, int cy, int r, int thickness, int color, boolean gapTop) {
+      int inner = Math.max(1, r - thickness);
+      for (int yy = -r; yy <= r; yy++) {
+         for (int xx = -r; xx <= r; xx++) {
+            int d2 = xx * xx + yy * yy;
+            boolean gap = gapTop && yy < 0 && Math.abs(xx) <= thickness;
+            if (d2 <= r * r && d2 >= inner * inner && !gap) {
+               g.fill(cx + xx, cy + yy, cx + xx + 1, cy + yy + 1, color);
             }
          }
       }
    }
+
 }

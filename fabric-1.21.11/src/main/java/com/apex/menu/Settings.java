@@ -76,7 +76,7 @@ public final class Settings {
             var1.add(drop("perf.particles", "Rendering", "Particles", "Particle density", "All", "All", "Decreased", "Minimal"));
             var1.add(toggle("perf.shadows", "Entities", "Entity Shadows", "Shadow under each entity", "true"));
             var1.add(toggle("perf.bob", "Entities", "View Bobbing", "Camera bob while walking", "true"));
-            var1.add(toggle("perf.anim", "Rendering", "APEX Animations", "Motion inside APEX screens", "true"));
+            var1.add(toggle("perf.anim", "Rendering", "ACLINTE Animations", "Motion inside ACLINTE screens", "true"));
             break;
          case 3:
             var1.add(toggle("keys.show", "Overlay", "Keystrokes Overlay", "Master switch for the overlay", "true"));
@@ -86,20 +86,20 @@ public final class Settings {
             var1.add(toggle("keys.sprint", "Overlay", "Sprint Key", "Show the sprint key", "false"));
             break;
          case 4:
-            var1.add(drop("cosm.accent", "Theme", "Accent Color", "Highlight colour", "Apex Green", "Apex Green", "Cyan", "Violet", "Amber"));
+            var1.add(drop("cosm.accent", "Theme", "Accent Color", "Highlight colour", "ACLINTE Green", "ACLINTE Green", "Cyan", "Violet", "Amber"));
             var1.add(slider("cosm.radius", "Panel", "Corner Radius", "Roundness of panels and rows", 0, 12, "6"));
             var1.add(slider("cosm.opacity", "Panel", "Panel Opacity", "Darkness of the glass panels", 40, 100, "88"));
             var1.add(toggle("cosm.glow", "Effects", "Glow Effects", "Soft glow on active elements", "true"));
             var1.add(toggle("cosm.blur", "Effects", "Menu Blur", "Blur the world behind the menu", "true"));
             break;
          case 5:
-            var1.add(key("bind.open", "Menu", "Open APEX Menu", "Shortcut stored by APEX", "RIGHT SHIFT"));
-            var1.add(key("bind.update", "Menu", "Open Update Screen", "Shortcut stored by APEX", "NONE"));
+            var1.add(key("bind.open", "Menu", "Open ACLINTE Menu", "Shortcut stored by ACLINTE", "RIGHT SHIFT"));
+            var1.add(key("bind.update", "Menu", "Open Update Screen", "Shortcut stored by ACLINTE", "NONE"));
             var1.add(action("bind.vanilla", "Vanilla", "Minecraft Controls...", "Open the vanilla controls screen"));
-            var1.add(toggle("menu.vanillaPause", "Vanilla", "Vanilla Pause Menu", "Use Minecraft's own pause screen, with APEX CLIENT SETTINGS inside it", "false"));
+            var1.add(toggle("menu.vanillaPause", "Vanilla", "Vanilla Pause Menu", "Use Minecraft's own pause screen, with ACLINTE SETTINGS inside it", "false"));
             break;
          case 6:
-            var1.add(action("prof.update", "Profiles", "Check for Updates", "Open the APEX update screen"));
+            var1.add(action("prof.update", "Profiles", "Check for Updates", "Open the ACLINTE update screen"));
             var1.add(action("prof.save", "Profiles", "Save Current Settings", "Store this setup as a profile"));
       }
 
