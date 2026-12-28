@@ -28,5 +28,11 @@ public class HudMixin {
    @Inject(method = {"render"}, at = {@At("TAIL")})
    private void apex$renderOverlays(GuiGraphics var1, DeltaTracker var2, CallbackInfo var3) {
       Overlays.render(var1);
+      // the menu key is read where the client already ticks a frame
+      com.apex.menu.ApexMenu.ensureMenuKey();
+      if (com.apex.menu.ApexMenu.MENU_KEY != null && var4.level != null && var4.screen == null
+         && com.apex.menu.ApexMenu.MENU_KEY.consumeClick()) {
+         var4.setScreen(new com.apex.menu.SettingsScreen());
+      }
    }
 }
